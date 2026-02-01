@@ -392,20 +392,32 @@ class PartyLedgerPdfPage extends StatelessWidget {
     return pdf.save();
   }
 
-  Future<void> _sharePdf() async {
-    final pdfBytes = await _buildPdf(PdfPageFormat.a4.landscape);
-    await Printing.sharePdf(
-        bytes: pdfBytes, 
-        filename: '${partyName}_Ledger_${DateFormat('ddMMyyyy').format(DateTime.now())}.pdf'
-    );
+  Future<void> _sharePdf(BuildContext context) async {
+    try {
+      final pdfBytes = await _buildPdf(PdfPageFormat.a4.landscape);
+      await Printing.sharePdf(
+          bytes: pdfBytes, 
+          filename: '${partyName}_Ledger_${DateFormat('ddMMyyyy').format(DateTime.now())}.pdf'
+      );
+    } catch (e) {
+      if (context.mounted) {
+         ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error generating PDF: $e'), backgroundColor: Colors.red));
+      }
+    }
   }
 
-  Future<void> _printPdf() async {
-    final pdfBytes = await _buildPdf(PdfPageFormat.a4.landscape);
-     await Printing.layoutPdf(
-      onLayout: (PdfPageFormat format) async => pdfBytes,
-      name: '${partyName}_Ledger',
-    );
+  Future<void> _printPdf(BuildContext context) async {
+    try {
+      final pdfBytes = await _buildPdf(PdfPageFormat.a4.landscape);
+      await Printing.layoutPdf(
+        onLayout: (PdfPageFormat format) async => pdfBytes,
+        name: '${partyName}_Ledger',
+      );
+    } catch (e) {
+       if (context.mounted) {
+         ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error printing PDF: $e'), backgroundColor: Colors.red));
+      }
+    }
   }
 
   @override
@@ -454,9 +466,9 @@ class PartyLedgerPdfPage extends StatelessWidget {
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
             onSelected: (value) async {
               if (value == 'share') {
-                await _sharePdf();
+                await _sharePdf(context);
               } else if (value == 'print') {
-                await _printPdf();
+                await _printPdf(context);
               }
             },
             itemBuilder: (BuildContext context) => <PopupMenuEntry<String>>[

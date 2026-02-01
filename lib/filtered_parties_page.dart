@@ -396,14 +396,23 @@ class _FilteredPartiesPageState extends State<FilteredPartiesPage> {
             color: Colors.transparent,
             child: InkWell(
               borderRadius: BorderRadius.circular(20),
-              onTap: () {
+              onTap: () async {
                 if (_isSelectionMode) {
                   _toggleSelection(id);
                 } else {
-                  Navigator.push(
+                  final result = await Navigator.push(
                     context,
                     MaterialPageRoute(builder: (context) => PartyDetailsPage(partyName: party['name'])),
                   );
+                  if (result == true && mounted) {
+                    setState(() {
+                       // Force stream rebuild or just set state to trigger update if stream is auto-updating
+                       // Since stream is from DB, simple setState might not trigger re-fetch if not listening
+                       // But the stream is a subscription to DB changes usually.
+                       // Let's check init state.
+                       // It listens to 'getPartiesWithBalanceStream'.
+                    });
+                  }
                 }
               },
               onLongPress: () {

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/services.dart';
 import 'dart:io';
+import 'dart:convert';
 import 'package:file_picker/file_picker.dart';
 import 'database_helper.dart';
 
@@ -53,6 +54,9 @@ class TransactionEntry {
   bool isDateChanged;
   DateTime selectedDate;
   Set<String> highlightedFields; // New: Track highlighted fields
+                                 // Map of Standard Header (e.g. "RATE") to Color Int
+  final Map<String, int> cellColors; 
+  final Set<String> resolvedFields = {}; // Fields modified by user
 
   TransactionEntry({
     required this.partyNameController,
@@ -72,6 +76,7 @@ class TransactionEntry {
     DateTime? selectedDate,
     Set<String>? highlightedFields,
     this.highlightColor,
+    this.cellColors = const {},
   }) : selectedDate = selectedDate ?? DateTime.now(),
        highlightedFields = highlightedFields ?? {};
 
@@ -140,6 +145,24 @@ class _AddTransactionPageState extends State<AddTransactionPage> {
          highlightedFields = widget.transaction!['highlighted_fields'].toString().split(',').toSet();
       }
       final int? highlightColor = isPending ? (widget.transaction!['highlight_color'] as int?) : null;
+      
+      Map<String, int> cellColors = {};
+      if (isPending && widget.transaction!['cell_colors'] != null) {
+         try {
+           final raw = widget.transaction!['cell_colors'];
+           if (raw is String && raw.isNotEmpty) {
+              final decoded = jsonDecode(raw);
+              if (decoded is Map) {
+                decoded.forEach((k, v) {
+                   if (v is int) cellColors[k.toString()] = v;
+                });
+              }
+           }
+           debugPrint('DB_LOAD: Loaded cellColors=${cellColors.keys.toList()}');
+         } catch (e) {
+           debugPrint('Error parsing cell_colors: $e');
+         }
+      }
 
       _entries.add(TransactionEntry(
         partyNameController: TextEditingController(text: widget.transaction!['party_name'] ?? widget.partyName ?? ''),
@@ -156,6 +179,7 @@ class _AddTransactionPageState extends State<AddTransactionPage> {
         otherExpensesController: TextEditingController(),
         highlightedFields: highlightedFields,
         highlightColor: highlightColor,
+        cellColors: cellColors,
       ));
       
       _populateEntry(_entries[0], widget.transaction!);
@@ -227,6 +251,7 @@ class _AddTransactionPageState extends State<AddTransactionPage> {
         otherExpensesController: TextEditingController(),
         selectedDate: lastDate,
         isDateChanged: lastDateChanged,
+        cellColors: {},
       ));
     });
   }
@@ -292,7 +317,7 @@ class _AddTransactionPageState extends State<AddTransactionPage> {
 
       // Load highlighted fields
       if (data['highlighted_fields'] != null) {
-        final fields = (data['highlighted_fields'] as String).split(',');
+        final fields = (data['highlighted_fields'] as String).split(',').map((e) => e.trim());
         entry.highlightedFields.addAll(fields.where((f) => f.isNotEmpty));
       }
   }
@@ -494,6 +519,40 @@ class _AddTransactionPageState extends State<AddTransactionPage> {
         credit = double.tryParse(entry.creditAmountController.text) ?? 0.0;
       }
 
+      // --- PARTIAL RESOLUTION LOGIC ---
+      // Filter out resolved fields from cellColors and highlightedFields
+      final Map<String, int> remainingColors = Map.from(entry.cellColors);
+      final Set<String> remainingHighlights = Set.from(entry.highlightedFields);
+
+      for (final resolvedKey in entry.resolvedFields) {
+          final standardKey = _mapToStandardKey(resolvedKey);
+          
+          final targetKey = resolvedKey.trim().toLowerCase();
+          final targetStandardKey = standardKey.toLowerCase();
+          
+          // Remove from Cell Colors: aggressive strategy using key iteration
+          final keysToRemove = remainingColors.keys.where((k) {
+              final currentKey = k.toString().trim().toLowerCase();
+              return currentKey == targetKey || currentKey == targetStandardKey;
+          }).toList();
+          
+          for (var k in keysToRemove) {
+             remainingColors.remove(k);
+          }
+          
+          // Remove from Highlights logic (Set removal needs robust matching too)
+          // Use removeWhere to catch case variations
+          remainingHighlights.removeWhere((h) {
+             final currentH = h.trim().toLowerCase();
+             return currentH == targetKey || currentH == targetStandardKey;
+          });
+      }
+      
+      // Determine if still pending
+      final int isPending = (remainingColors.isNotEmpty || remainingHighlights.isNotEmpty) ? 1 : 0;
+      
+      debugPrint('DB_SAVE: remainingColors=$remainingColors isPending=$isPending');
+      
       final transactionData = {
         'party_id': partyId,
         'date': entry.selectedDate.toIso8601String(),
@@ -509,9 +568,12 @@ class _AddTransactionPageState extends State<AddTransactionPage> {
         'other_expenses': entry.isDebit ? double.tryParse(entry.otherExpensesController.text) : null,
         'total_debit': entry.isDebit ? totalDebit : 0,
         'credit': entry.isDebit ? 0 : credit,
-        'highlighted_fields': null,
-        'highlight_color': null,
-        'is_pending': 0, // Resolve on save
+        'highlighted_fields': isPending == 1 && remainingHighlights.isNotEmpty ? remainingHighlights.join(',') : null,
+        // Only keep row highlight if NO fields were resolved/touched by user.
+        // If the user touched anything (resolvedFields > 0), clear the generic row color to give visual feedback.
+        'highlight_color': isPending == 1 ? entry.highlightColor : null,
+        'cell_colors': isPending == 1 && remainingColors.isNotEmpty ? jsonEncode(remainingColors) : null,
+        'is_pending': isPending, 
       };
 
       if (_editingId != null && _entries.length == 1) {
@@ -551,6 +613,7 @@ class _AddTransactionPageState extends State<AddTransactionPage> {
         _exitWithData();
       },
       child: Scaffold(
+      resizeToAvoidBottomInset: true,
       appBar: AppBar(
         title: Text(_editingId != null ? 'Edit Transaction' : 'Add Transactions'),
         actions: [
@@ -569,6 +632,7 @@ class _AddTransactionPageState extends State<AddTransactionPage> {
         left: false,
         top: false,
         child: SingleChildScrollView(
+        physics: const BouncingScrollPhysics(),
         padding: const EdgeInsets.all(16.0),
         child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -680,19 +744,68 @@ class _AddTransactionPageState extends State<AddTransactionPage> {
   }
 
   Color? _getFieldColor(TransactionEntry entry, String fieldKey) {
-    if (entry.highlightedFields.contains(fieldKey)) {
-       // Use highlight color if available, else default amber.
+    final keyUpper = fieldKey.trim().toUpperCase();
+    final isResolved = entry.resolvedFields.any((r) => r.trim().toUpperCase() == keyUpper);
+    
+    // Debug when we have cell colors
+    if (entry.cellColors.isNotEmpty && (fieldKey == 'CTNS' || fieldKey == 'Amount' || fieldKey == 'Rate')) {
+      debugPrint('COLOR_CHECK: field="$fieldKey" resolved=$isResolved cellColors.keys=${entry.cellColors.keys.toList()}');
+    }
+    
+    if (isResolved) return null;
+
+    final standardKey = _mapToStandardKey(fieldKey);
+    if (entry.cellColors.containsKey(standardKey)) {
+       final colorInt = entry.cellColors[standardKey];
+       if (colorInt != null) return Color(colorInt);
+    }
+    
+    final targetKey = fieldKey.trim();
+    final targetStandardKey = standardKey;
+    
+    final isHighlighted = entry.highlightedFields.any((h) {
+        final currentH = h.trim();
+        return currentH.toLowerCase() == targetKey.toLowerCase() || 
+               currentH.toLowerCase() == targetStandardKey.toLowerCase() ||
+               currentH.toUpperCase() == targetStandardKey;
+    });
+
+    if (isHighlighted) {
        final baseColor = entry.highlightColor != null ? Color(entry.highlightColor!) : Colors.amber.shade100;
        
-       // If the color is already very light (high luminance), use it as is (or slightly transparent).
-       // If it's dark/strong, make it transparent.
        if (baseColor.computeLuminance() > 0.85) {
-          return baseColor; // It's already a tint, show fully.
+          return baseColor; 
        } else {
-          return baseColor.withValues(alpha: 0.3); // It's a strong color, tint it.
+          try {
+            return baseColor.withValues(alpha: 0.3);
+          } catch (e) {
+            return baseColor.withOpacity(0.3);
+          }
        }
     }
+    
     return null;
+  }
+  
+  String _mapToStandardKey(String uiLabel) {
+     final up = uiLabel.toUpperCase();
+     if (up == 'RATE') return 'RATE';
+     if (up == 'AMOUNT') return 'AMOUNT';
+     if (up == 'CTNS') return 'CTNS';
+     if (up == 'DETAILS') return 'DETAILS';
+     if (up == 'CBM/KG') return 'CBM/KG';
+     if (up == 'CBM RATE' || up == 'CBM/KG RATE') return 'CBM/KG RATE';
+     if (up == 'T.RATE') return 'T.RATE';
+     if (up == 'CBM RATE') return 'CBM RATE';
+     if (up == 'OTHER EXP.' || up == 'OTHER EXP' || up == 'OTHER EXPENSES') return 'OTHER EXPENSES';
+     if (up == 'INVOICE NO.' || up == 'INVOICE NO') return 'INVOICE NO.';
+     if (up == 'GST') return 'GST';
+     if (up == 'CREDIT AMOUNT' || up == 'CREDIT') return 'CREDIT';
+     if (up == 'PARTY NAME') return 'PARTY NAME';
+     if (up == 'DATE') return 'DATE';
+     if (up == 'TOTAL DEBIT') return 'TOTAL DEBIT';
+     if (up == 'TOTAL AMOUNT') return 'AMOUNT'; 
+     return up;
   }
 
   Widget _buildDebitFields(TransactionEntry entry) {
@@ -791,6 +904,31 @@ class _AddTransactionPageState extends State<AddTransactionPage> {
       inputFormatters: inputFormatters,
       validator: validator,
       textCapitalization: TextCapitalization.characters,
+      onChanged: (value) {
+          // Mark as resolved when user edits
+          // We need to find the entry index to rebuild or just use a ValueNotifier (optimization),
+          // but for now setState is fine for this scale.
+          final index = _entries.indexWhere((e) => e.partyNameController == controller || 
+               e.detailsController == controller || e.amountController == controller ||
+               e.rateController == controller || e.ctnsController == controller ||
+               e.cbmkgController == controller || e.cbmRateController == controller ||
+               e.tRateController == controller || e.invoiceController == controller ||
+               e.gstController == controller || e.otherExpensesController == controller ||
+               e.creditAmountController == controller
+          );
+          
+          if (index != -1) {
+             final entry = _entries[index];
+             final fieldKey = label.trim().toUpperCase();
+             
+             if (!entry.resolvedFields.any((r) => r.trim().toUpperCase() == fieldKey)) {
+                 debugPrint('RESOLVE: Adding "$fieldKey" to resolvedFields');
+                 setState(() {
+                    entry.resolvedFields.add(fieldKey);
+                 });
+             }
+          }
+      },
     );
   }
 

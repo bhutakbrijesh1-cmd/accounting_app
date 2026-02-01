@@ -11,6 +11,7 @@ import 'package:digital_accounts/number_formatting.dart';
 import 'package:digital_accounts/party_ledger_pdf_page.dart';
 import 'package:digital_accounts/sticky_table_header_delegate.dart';
 import 'package:digital_accounts/oem_report_pdf_page.dart';
+import 'package:digital_accounts/party_notes_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -18,8 +19,9 @@ import 'package:intl/intl.dart';
 
 class PartyDetailsPage extends StatefulWidget {
   final String partyName;
+  final int? highlightTxId;
 
-  const PartyDetailsPage({super.key, required this.partyName});
+  const PartyDetailsPage({super.key, required this.partyName, this.highlightTxId});
 
   @override
   State<PartyDetailsPage> createState() => _PartyDetailsPageState();
@@ -43,6 +45,8 @@ class _PartyDetailsPageState extends State<PartyDetailsPage> with TickerProvider
   final Set<int> _selectedIds = {};
   List<Map<String, dynamic>> _currentTransactions = [];
   bool _isFocusMode = false;
+  bool _initialScrollDone = false;
+
   // Linked Scroll Controllers for Sync
   final ScrollController _headerScrollCtrl = ScrollController();
   final ScrollController _bodyScrollCtrl = ScrollController();
@@ -68,6 +72,13 @@ class _PartyDetailsPageState extends State<PartyDetailsPage> with TickerProvider
     super.initState();
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.manual, overlays: SystemUiOverlay.values);
     _currentPartyName = widget.partyName;
+    
+    // Auto-select and expand highlighted transaction
+    if (widget.highlightTxId != null) {
+      _selectedTxId = widget.highlightTxId;
+      _expandedTxId = widget.highlightTxId;
+    }
+
     _refreshData();
     _scrollController.addListener(_onScroll);
     
@@ -1045,7 +1056,12 @@ class _PartyDetailsPageState extends State<PartyDetailsPage> with TickerProvider
 
     await dbHelper.flagTransactionAsPending(id, fields: selectedFields.toList(), color: selectedColor);
     
+    _refreshData(); // Refresh UI immediately
+
     if (mounted) {
+      setState(() {
+        _hasChanges = true;
+      });
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Transaction Highlighted Updated')),
       );
@@ -1081,14 +1097,15 @@ class _PartyDetailsPageState extends State<PartyDetailsPage> with TickerProvider
       }
 
       await DatabaseHelper.instance.deleteTransaction(txId);
-      if (mounted) {
-        setState(() {
-          _pendingDeletions.remove(txId);
-          _deleteTimers.remove(txId);
-        });
-      }
-    });
-  }
+    if (mounted) {
+      setState(() {
+        _pendingDeletions.remove(txId);
+        _deleteTimers.remove(txId);
+        _hasChanges = true; // Mark that changes were made via delete
+      });
+    }
+  });
+}
 
   void _deleteMultipleTransactions(Set<int> ids) {
     if (ids.isEmpty) return;
@@ -1198,8 +1215,15 @@ class _PartyDetailsPageState extends State<PartyDetailsPage> with TickerProvider
       ),
     );
 
-    if (!mounted) return;
+  if (!mounted) return;
+  
+  if (result == true) {
+     _refreshData();
+     setState(() {
+       _hasChanges = true;
+     });
   }
+}
 
   void _enterSelectionMode(int txId) {
     setState(() {
@@ -1320,8 +1344,15 @@ class _PartyDetailsPageState extends State<PartyDetailsPage> with TickerProvider
       ),
     );
 
-    if (!mounted) return;
+  if (!mounted) return;
+  
+  if (result == true) {
+     _refreshData();
+     setState(() {
+       _hasChanges = true;
+     });
   }
+}
 
   Future<void> _showPdfGenerationDialog(List<Map<String, dynamic>> allTransactions) async {
     DateTime? startDate;
@@ -2760,25 +2791,34 @@ class _PartyDetailsPageState extends State<PartyDetailsPage> with TickerProvider
       },
       child: Scaffold(
         backgroundColor: Colors.grey[50],
+        resizeToAvoidBottomInset: true,
         body: SafeArea(
           left: false,
           top: false,
-          child: StreamBuilder<Map<String, dynamic>>(
-            stream: _partyDataStream,
-            builder: (context, snapshot) {
-              if (snapshot.connectionState == ConnectionState.waiting) {
-                return const Center(child: CircularProgressIndicator());
-              } else if (snapshot.hasError) {
-                return Center(child: Text('Error: ${snapshot.error}'));
+          child: RefreshIndicator(
+            onRefresh: () async {
+              _refreshData();
+              await Future.delayed(const Duration(milliseconds: 300));
+            },
+            child: StreamBuilder<Map<String, dynamic>>(
+              stream: _partyDataStream,
+              builder: (context, snapshot) {
+                if (snapshot.connectionState == ConnectionState.waiting && !snapshot.hasData) {
+                  return const Center(child: CircularProgressIndicator());
+                } else if (snapshot.hasError) {
+                  return Center(child: Text('Error: ${snapshot.error}'));
+                }
+  
+              final partyData = snapshot.data ?? (snapshot.hasData ? snapshot.data! : <String, dynamic>{});
+              if (partyData.isEmpty) {
+                 return const Center(child: CircularProgressIndicator());
               }
-
-            final partyData = snapshot.data!;
-            final totalDebit = partyData['total_debit'] as double;
-            final totalCredit = partyData['total_credit'] as double;
-            final balance = partyData['balance'] as double;
+              final totalDebit = partyData['total_debit'] as double;
+              final totalCredit = partyData['total_credit'] as double;
+              final balance = partyData['balance'] as double;
             final transactions =
                 List<Map<String, dynamic>>.from(partyData['transactions'])
-                    .where((tx) => !_pendingDeletions.contains(tx['id']))
+                    // .where((tx) => !_pendingDeletions.contains(tx['id'])) // User requested 5s visible delay
                     .toList();
             _currentTransactions = transactions;
             // Initialize filtered transactions (apply existing filters if any, or just copy)
@@ -2793,6 +2833,26 @@ class _PartyDetailsPageState extends State<PartyDetailsPage> with TickerProvider
                _filteredTransactions = List.from(transactions);
             }
 
+            // Auto-Scroll Logic
+            if (widget.highlightTxId != null && !_initialScrollDone && transactions.isNotEmpty) {
+               final index = transactions.indexWhere((tx) => tx['id'] == widget.highlightTxId);
+               if (index != -1) {
+                  _initialScrollDone = true;
+                  WidgetsBinding.instance.addPostFrameCallback((_) {
+                      if (_scrollController.hasClients) {
+                          // Approximate offset: Header (300) + (Index * ItemHeight(120))
+                          // This is rough but likely brings it into view
+                          final double estimatedOffset = 300.0 + (index * 120.0); 
+                          _scrollController.animateTo(
+                             estimatedOffset, 
+                             duration: const Duration(milliseconds: 800), 
+                             curve: Curves.easeOutCubic
+                          );
+                      }
+                  });
+               }
+            }
+
             return CustomScrollView(
               controller: _scrollController,
               slivers: [
@@ -2805,38 +2865,30 @@ class _PartyDetailsPageState extends State<PartyDetailsPage> with TickerProvider
                             child: Text('No transactions for this party.'))),
                   )
                 else if (_isTableView) ...[
-                   SliverLayoutBuilder(
-                    builder: (BuildContext context, SliverConstraints constraints) {
-                       final double availableWidth = constraints.crossAxisExtent;
-                       final double tableWidth = _isSelectionMode ? 1113.0 : 1073.0;
-                       
-                       double scale = 1.0;
-                       if (availableWidth > 0 && tableWidth > 0) {
-                          scale = availableWidth / tableWidth;
-                       }
-                       
-                       double headerHeight = 80.0 * scale;
-                       if (headerHeight <= 0 || headerHeight.isNaN || headerHeight.isInfinite) {
-                          headerHeight = 80.0;
-                       }
-                       
-                       return SliverPersistentHeader(
-                        pinned: true,
-                        delegate: StickyTableHeaderDelegate(
-                          minHeaderHeight: headerHeight,
-                          maxHeaderHeight: headerHeight,
-                          child: Container(
-                            color: const Color(0xFFF8FAFC),
-                            child: _buildSmartTableHeader(),
-                          ),
+                  (() {
+                    final double tableWidth = _isSelectionMode ? 1113 : 1073;
+                    final double screenWidth = MediaQuery.of(context).size.width;
+                    final double scale = screenWidth / tableWidth;
+                    final double headerHeight = 80 * scale;
+                    
+                    return SliverPersistentHeader(
+                      pinned: true,
+                      delegate: StickyTableHeaderDelegate(
+                        minHeaderHeight: headerHeight,
+                        maxHeaderHeight: headerHeight,
+                        child: Container(
+                          height: headerHeight,
+                          color: const Color(0xFFF8FAFC),
+                          alignment: Alignment.center,
+                          child: _buildSmartTableHeader(forceNoFit: false),
                         ),
-                      );
-                    }
-                  ),
-                  SliverToBoxAdapter(
-                    child: GestureDetector(
-                      onDoubleTap: _toggleFocusMode,
-                      child: _buildTransactionTableBody(_filteredTransactions, forceNoFit: false),
+                      ),
+                    );
+                  })(),
+                  SliverList(
+                    delegate: SliverChildBuilderDelegate(
+                      (context, index) => _buildTransactionRow(context, index, _filteredTransactions),
+                      childCount: _filteredTransactions.length,
                     ),
                   ),
                   const SliverPadding(padding: EdgeInsets.only(bottom: 80)),
@@ -2847,6 +2899,7 @@ class _PartyDetailsPageState extends State<PartyDetailsPage> with TickerProvider
           },
         ),
       ),
+    ),
         floatingActionButton: _isSelectionMode
             ? null
             : AnimatedOpacity(
@@ -2879,7 +2932,25 @@ class _PartyDetailsPageState extends State<PartyDetailsPage> with TickerProvider
   }
 
   List<Widget> _buildAppBarActions(List<Map<String, dynamic>> transactions, double totalDebit, double totalCredit, double balance) {
+    // Get partyId from first transaction or fetch it
+    // But since this is a list builder, we might not have it here easily
+    // We'll fetch it inside the notes navigation or just search it
+    
     return [
+      IconButton(
+        onPressed: () async {
+          final dbHelper = DatabaseHelper.instance;
+          final partyId = await dbHelper.findPartyByName(_currentPartyName);
+          if (partyId != null && mounted) {
+            Navigator.push(
+              context,
+              MaterialPageRoute(builder: (context) => PartyNotesPage(partyId: partyId, partyName: _currentPartyName)),
+            );
+          }
+        },
+        icon: const Icon(Icons.note_add_outlined, color: Colors.cyanAccent),
+        tooltip: 'Party Notes',
+      ),
       Padding(
         padding: const EdgeInsets.symmetric(horizontal: 8.0),
         child: PopupMenuButton<String>(
@@ -2892,6 +2963,15 @@ class _PartyDetailsPageState extends State<PartyDetailsPage> with TickerProvider
               _showPdfGenerationDialog(transactions);
             } else if (value == 'view_oem') {
                _showOemOptions(transactions);
+            } else if (value == 'view_notes') {
+              final dbHelper = DatabaseHelper.instance;
+              final partyId = await dbHelper.findPartyByName(_currentPartyName);
+              if (partyId != null && mounted) {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => PartyNotesPage(partyId: partyId, partyName: _currentPartyName)),
+                );
+              }
             }
           },
           offset: const Offset(0, 50),
@@ -2959,6 +3039,25 @@ class _PartyDetailsPageState extends State<PartyDetailsPage> with TickerProvider
                     'View OEM',
                     style: TextStyle(
                       color: Colors.indigo.shade700,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            PopupMenuItem(
+              value: 'view_notes',
+              child: Row(
+                children: [
+                   Icon(
+                    Icons.notes_rounded,
+                    color: Colors.cyanAccent.shade700,
+                  ),
+                  const SizedBox(width: 12),
+                  Text(
+                    'Notes Hub',
+                    style: TextStyle(
+                      color: Colors.cyanAccent.shade700,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
@@ -3052,7 +3151,8 @@ class _PartyDetailsPageState extends State<PartyDetailsPage> with TickerProvider
         pinned: true,
         floating: true,
         snap: true,
-        toolbarHeight: 85, // Increased from 70 to prevent overflow in landscape
+        toolbarHeight: 90, // Increased slightly for safety
+        backgroundColor: const Color(0xFF0A192F),
         flexibleSpace: Container(
           decoration: BoxDecoration(
             gradient: modernGradient,
@@ -3706,11 +3806,37 @@ class _PartyDetailsPageState extends State<PartyDetailsPage> with TickerProvider
                     textAlign: TextAlign.right);
               }
 
+              // Parse persistent cell colors if any
+              Map<String, int> cellColors = {};
+              if (tx['cell_colors'] != null) {
+                try {
+                  final decoded = jsonDecode(tx['cell_colors']);
+                  if (decoded is Map) {
+                    cellColors = decoded.map((k, v) => MapEntry(k.toString().toUpperCase().trim(), v is int ? v : int.tryParse(v.toString()) ?? 0));
+                  }
+                } catch (_) {}
+              }
+
               final isFieldHighlighted = isPending && highlightFields.contains(entry.key);
+              
+              // Resolve background color
+              Color? rowColor;
+              if (isPending) {
+                 String key = entry.key.toUpperCase().trim();
+                 if (key == 'OTHER EXP') key = 'OTHER EXPENSES';
+                 if (key == 'DEBIT') key = 'TOTAL DEBIT';
+                 if (key == 'AMOUNT') key = 'AMOUNT';
+                 
+                 if (cellColors.containsKey(key)) {
+                    rowColor = Color(cellColors[key]!);
+                 } else if (isFieldHighlighted) {
+                    rowColor = highlightColor;
+                 }
+              }
 
               return TableRow(
                 decoration: BoxDecoration(
-                   color: isFieldHighlighted ? highlightColor : null,
+                   color: rowColor,
                 ),
                 children: [
                   GestureDetector(
@@ -4154,144 +4280,132 @@ class _PartyDetailsPageState extends State<PartyDetailsPage> with TickerProvider
     );
   }
 
-  Widget _buildTransactionTableBody(List<Map<String, dynamic>> transactions, {bool forceNoFit = false}) {
+  Widget _buildTransactionRow(BuildContext context, int index, List<Map<String, dynamic>> transactions) {
+     final tx = transactions[index];
      const tableTextStyle = TextStyle(fontSize: 14);
+
+     final isSelected = _selectedIds.contains(tx['id']);
+     final isPending = (tx['is_pending'] as int? ?? 0) == 1; 
      
-     final tableContent = GestureDetector(
-       onDoubleTap: _toggleFocusMode,
-       behavior: HitTestBehavior.opaque,
-       child: SizedBox(
+     final List<String> columnLabels = [
+       'Date', 'Details', 'CTNS', 'Amount', 'Rate', 'T.Rate', 'CBM/KG', 
+       'CBM/KG Rate', 'Invoice No.', 'GST', 'Other Exp', 'Debit', 'Credit', 'Balance'
+     ];
+
+     // Mapping to highlight persistence keys
+     String? getHighlightKey(String label) {
+        switch (label) {
+          case 'CBM/KG Rate': return 'CBM Rate';
+          case 'Other Exp': return 'Other Expenses';
+          case 'Debit': return 'Amount'; // Highlight Debit if Amount is flagged
+          case 'Credit': return 'Amount'; // Highlight Credit if Amount is flagged
+          default: return label;
+        }
+     }
+
+     final highlightFields = tx['highlighted_fields']?.toString().split(',') ?? [];
+     final highlightColor = tx['highlight_color'] != null ? Color(tx['highlight_color']) : const Color(0xFFFEFCE8);
+
+     // Parse persistent cell colors
+     Map<String, int> persistentCellColors = {};
+     if (tx['cell_colors'] != null) {
+       try {
+         final decoded = jsonDecode(tx['cell_colors']);
+         if (decoded is Map) {
+           persistentCellColors = decoded.map((k, v) => MapEntry(k.toString().toUpperCase(), v is int ? v : int.tryParse(v.toString()) ?? 0));
+         }
+       } catch (_) {}
+     }
+
+     final bool isDeleting = _pendingDeletions.contains(tx['id']);
+     final rowBgColor = isDeleting 
+            ? Colors.redAccent.withValues(alpha: 0.15) 
+            : (isSelected ? Colors.blueAccent.withValues(alpha: 0.15) : null);
+
+     return FittedBox(
+      fit: BoxFit.fitWidth,
+      child: Container(
         width: _isSelectionMode ? 1113 : 1073,
-      child: Table(
-          columnWidths: _effectiveColumnWidths,
-          border: TableBorder(
-             horizontalInside: BorderSide(color: Colors.grey.shade300, width: 0.5),
-             verticalInside: BorderSide(color: Colors.grey.shade300, width: 0.5),
-             bottom: BorderSide(color: Colors.grey.shade300, width: 0.5),
-             left: BorderSide(color: Colors.grey.shade300, width: 0.5),
-             right: BorderSide(color: Colors.grey.shade300, width: 0.5),
-          ),
-          children: transactions.asMap().entries.map((entry) {
-            final int index = entry.key;
-            final Map<String, dynamic> tx = entry.value;
-            final isSelected = _selectedIds.contains(tx['id']);
-            final isPending = (tx['is_pending'] as int? ?? 0) == 1; 
-            
-            final List<String> columnLabels = [
-              'Date', 'Details', 'CTNS', 'Amount', 'Rate', 'T.Rate', 'CBM/KG', 
-              'CBM/KG Rate', 'Invoice No.', 'GST', 'Other Exp', 'Debit', 'Credit', 'Balance'
-            ];
+        decoration: BoxDecoration(
+          color: rowBgColor,
+        ),
+        child: Table(
+           columnWidths: _effectiveColumnWidths,
+           defaultVerticalAlignment: TableCellVerticalAlignment.middle,
+           border: TableBorder(
+              horizontalInside: BorderSide(color: Colors.grey.shade300, width: 0.5),
+              verticalInside: BorderSide(color: Colors.grey.shade300, width: 0.5),
+              bottom: BorderSide(color: Colors.grey.shade300, width: 0.5),
+              left: BorderSide(color: Colors.grey.shade300, width: 0.5),
+              right: BorderSide(color: Colors.grey.shade300, width: 0.5),
+           ),
+           children: [
+             TableRow(
+               children: [
+                 if (_isSelectionMode)
+                   TableCell(
+                     verticalAlignment: TableCellVerticalAlignment.middle,
+                     child: Container(
+                       height: 40,
+                       alignment: Alignment.center,
+                       child: Checkbox(
+                         value: _selectedIds.contains(tx['id']),
+                         onChanged: (_) => _toggleSelection(tx['id']),
+                         activeColor: Colors.blueAccent,
+                         materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                       ),
+                     ),
+                   ),
+                 ...columnLabels.map((label) {
+                   final cellContent = _buildTableCell(label, tx, style: tableTextStyle);
+                   final isFieldHighlighted = isPending && highlightFields.map((e) => e.toUpperCase()).contains((getHighlightKey(label) ?? '').toUpperCase());
+                   
+                   // Determine Background Color
+                   Color? cellBg;
+                   String headerKey = label.toUpperCase();
+                   if (label == 'Other Exp') headerKey = 'OTHER EXPENSES';
+                   if (label == 'Debit') headerKey = 'TOTAL DEBIT';
+                   
+                   if (persistentCellColors.containsKey(headerKey)) {
+                       final cVal = persistentCellColors[headerKey];
+                       if (cVal != null && cVal != 0) cellBg = Color(cVal);
+                   } else if (isFieldHighlighted) {
+                       cellBg = highlightColor;
+                   }
 
-            // Mapping to highlight persistence keys
-            String? getHighlightKey(String label) {
-               switch (label) {
-                 case 'CBM/KG Rate': return 'CBM Rate';
-                 case 'Other Exp': return 'Other Expenses';
-                 case 'Debit': return 'Amount'; // Highlight Debit if Amount is flagged
-                 case 'Credit': return 'Amount'; // Highlight Credit if Amount is flagged
-                 default: return label;
-               }
-            }
+                   if (!isPending) cellBg = null;
+                   if (isDeleting) cellBg = null;
 
-            final highlightFields = tx['highlighted_fields']?.toString().split(',') ?? [];
-            final highlightColor = tx['highlight_color'] != null ? Color(tx['highlight_color']) : const Color(0xFFFEFCE8);
-
-            // Parse persistent cell colors
-            Map<String, int> persistentCellColors = {};
-            if (tx['cell_colors'] != null) {
-              try {
-                final decoded = jsonDecode(tx['cell_colors']);
-                if (decoded is Map) {
-                  persistentCellColors = decoded.map((k, v) => MapEntry(k.toString().toUpperCase(), v is int ? v : int.tryParse(v.toString()) ?? 0));
-                }
-              } catch (_) {}
-            }
-
-            return TableRow(
-              decoration: BoxDecoration(
-                color: isSelected ? Colors.blueAccent.withValues(alpha: 0.15) : null,
-              ),
-              children: [
-                if (_isSelectionMode)
-                  TableCell(
-                    verticalAlignment: TableCellVerticalAlignment.middle,
-                    child: Checkbox(
-                      value: _selectedIds.contains(tx['id']),
-                      onChanged: (_) => _toggleSelection(tx['id']),
-                      activeColor: Colors.blueAccent,
-                    ),
-                  ),
-                ...columnLabels.map((label) {
-                  final cellContent = _buildTableCell(label, tx, style: tableTextStyle);
-                  final isFieldHighlighted = isPending && highlightFields.map((e) => e.toUpperCase()).contains((getHighlightKey(label) ?? '').toUpperCase());
-                  
-                  // Determine Background Color
-                  Color? cellBg;
-                  
-                  // 1. Persistent Excel Color
-                  String headerKey = label.toUpperCase();
-                  if (label == 'Other Exp') headerKey = 'OTHER EXPENSES';
-                  if (label == 'Debit') headerKey = 'TOTAL DEBIT';
-                  
-                  if (persistentCellColors.containsKey(headerKey)) {
-                      final cVal = persistentCellColors[headerKey];
-                      if (cVal != null && cVal != 0) {
-                          cellBg = Color(cVal);
-                      }
-                  }
-
-                  // 2. Pending/Error Highlight (Overrides Excel Color)
-                  if (isFieldHighlighted) {
-                      cellBg = highlightColor;
-                  }
-
-                  // 3. User Request: If NOT pending, remove ALL colors. 
-                  // If PENDING, we WANT the Excel color to show if it's not overridden by a specific field highlight.
-                  // The logic above sets cellBg to Excel color first. Then overrides if field is highlighted.
-                  // So if isPending is true, we keep cellBg (Excel Color). 
-                  // If isPending is false, we wipe it.
-                  if (!isPending) {
-                      cellBg = null;
-                  }
-
-                  return TableCell(
-                    verticalAlignment: TableCellVerticalAlignment.middle,
-                    child: GestureDetector(
-                      onLongPressStart: (details) {
-                        if (!_isSelectionMode) {
-                          _showRowActionMenu(context, transactions, index, details.globalPosition, initialFocusField: label);
-                        }
-                      },
-                      onDoubleTap: _toggleFocusMode,
-                      onTap: _isSelectionMode ? () => _toggleSelection(tx['id']) : null,
-                      behavior: HitTestBehavior.opaque,
-                      child: Container(
-                          constraints: const BoxConstraints(minHeight: 40),
-                          alignment: Alignment.center,
-                          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
-                          decoration: BoxDecoration(
-                             color: cellBg,
-                             border: isFieldHighlighted ? Border.all(color: Colors.redAccent.shade700, width: 2.0) : null,
-                             boxShadow: isFieldHighlighted ? [BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 4, spreadRadius: 1)] : null,
-                          ),
-                          child: cellContent
-                      ),
-                    )
-                  );
-                }),
-              ],
-            );
-          }).toList(),
+                   return TableCell(
+                     verticalAlignment: TableCellVerticalAlignment.middle,
+                     child: GestureDetector(
+                       onLongPressStart: (details) {
+                         if (!_isSelectionMode) {
+                           _showRowActionMenu(context, transactions, index, details.globalPosition, initialFocusField: label);
+                         }
+                       },
+                       onDoubleTap: _toggleFocusMode,
+                       onTap: _isSelectionMode ? () => _toggleSelection(tx['id']) : null,
+                       behavior: HitTestBehavior.opaque,
+                       child: Container(
+                           constraints: const BoxConstraints(minHeight: 40),
+                           alignment: Alignment.center,
+                           padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+                           decoration: BoxDecoration(
+                              color: cellBg,
+                           ),
+                           child: isDeleting 
+                             ? Opacity(opacity: 0.5, child: cellContent)
+                             : cellContent
+                       ),
+                     )
+                   );
+                 }),
+               ],
+             )
+           ],
         ),
       ),
-     );
-
-
-    if (forceNoFit) return tableContent;
-
-    return FittedBox(
-      fit: BoxFit.fitWidth,
-      child: tableContent,
     );
   }
 
@@ -4816,10 +4930,28 @@ class _PartyDetailsPageState extends State<PartyDetailsPage> with TickerProvider
     }
   }
 
+  String _mapToStandardKey(String uiLabel) {
+    final up = uiLabel.toUpperCase().trim();
+    if (up == 'RATE') return 'RATE';
+    if (up == 'AMOUNT') return 'AMOUNT';
+    if (up == 'CTNS') return 'CTNS';
+    if (up == 'DETAILS') return 'DETAILS';
+    if (up == 'CBM/KG') return 'CBM/KG';
+    if (up == 'CBM RATE' || up == 'CBM/KG RATE') return 'CBM/KG RATE';
+    if (up == 'T.RATE') return 'T.RATE';
+    if (up == 'INVOICE NO.' || up == 'INVOICE NO') return 'INVOICE NO.';
+    if (up == 'GST') return 'GST';
+    if (up == 'OTHER EXP.' || up == 'OTHER EXP' || up == 'OTHER EXPENSES') return 'OTHER EXPENSES';
+    if (up == 'CREDIT AMOUNT' || up == 'CREDIT') return 'CREDIT';
+    if (up == 'PARTY NAME') return 'PARTY NAME';
+    if (up == 'DATE') return 'DATE';
+    if (up == 'TOTAL DEBIT') return 'TOTAL DEBIT';
+    return up;
+  }
+
   Future<void> _resolvePartialTransaction(Map<String, dynamic> tx) async {
     final String? fieldsString = tx['highlighted_fields'];
     if (fieldsString == null || fieldsString.isEmpty) {
-       // Just resolve everything
        await DatabaseHelper.instance.resolvePendingTransaction(tx['id']);
        _refreshData();
        return;
@@ -4827,6 +4959,17 @@ class _PartyDetailsPageState extends State<PartyDetailsPage> with TickerProvider
 
     final List<String> currentHighlights = fieldsString.split(',');
     final Set<String> fieldsToResolve = {};
+
+    // Parse cell colors for the chips
+    Map<String, int> cellColors = {};
+    if (tx['cell_colors'] != null) {
+       try {
+          final decoded = jsonDecode(tx['cell_colors']);
+          if (decoded is Map) {
+             cellColors = decoded.map((k, v) => MapEntry(k.toString().toUpperCase().trim(), v is int ? v : int.tryParse(v.toString()) ?? 0));
+          }
+       } catch (_) {}
+    }
 
     final bool? confirm = await showDialog<bool>(
       context: context,
@@ -4844,9 +4987,25 @@ class _PartyDetailsPageState extends State<PartyDetailsPage> with TickerProvider
                 runSpacing: 8,
                 children: currentHighlights.map((field) {
                   final isChecked = fieldsToResolve.contains(field);
+                  final upperField = field.toUpperCase().trim();
+                  
+                  // Match field name to common Excel header keys used in import mapping
+                  String lookupKey = upperField;
+                  if (upperField == 'CBM RATE') lookupKey = 'CBM/KG RATE';
+                  if (upperField == 'OTHER EXPENSES') lookupKey = 'OTHER EXPENSES';
+                  
+                  final int? cVal = cellColors[lookupKey];
+                  final chipColor = cVal != null ? Color(cVal) : const Color(0xFFFEFCE8);
+
                   return FilterChip(
-                    label: Text(field),
+                    label: Text(field, style: TextStyle(
+                       color: ThemeData.estimateBrightnessForColor(chipColor) == Brightness.dark ? Colors.white : Colors.black,
+                       fontWeight: FontWeight.bold,
+                       fontSize: 12
+                    )),
                     selected: isChecked,
+                    backgroundColor: chipColor.withValues(alpha: 0.8),
+                    selectedColor: isChecked ? Colors.green.shade400 : chipColor,
                     onSelected: (val) {
                       setState(() {
                         if (val) {
@@ -4856,8 +5015,8 @@ class _PartyDetailsPageState extends State<PartyDetailsPage> with TickerProvider
                         }
                       });
                     },
-                    selectedColor: Colors.green.shade100,
-                    checkmarkColor: Colors.green,
+                    checkmarkColor: Colors.white,
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                   );
                 }).toList(),
               ),
@@ -4879,13 +5038,57 @@ class _PartyDetailsPageState extends State<PartyDetailsPage> with TickerProvider
 
     if (confirm == true) {
       final List<String> remaining = currentHighlights.where((f) => !fieldsToResolve.contains(f)).toList();
-      await DatabaseHelper.instance.resolvePendingTransaction(tx['id'], remainingFields: remaining);
-      _refreshData();
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-           SnackBar(content: Text(remaining.isEmpty ? 'Transaction fully resolved' : 'Selected fields resolved'), backgroundColor: Colors.green)
-        );
+      
+      // Clean up cell_colors (JSON) - Same logic as pending_transactions_page.dart
+      Map<String, dynamic> newColors = {};
+      if (tx['cell_colors'] != null) {
+         try {
+            final decoded = jsonDecode(tx['cell_colors']);
+            if (decoded is Map) {
+              newColors = Map<String, dynamic>.from(decoded);
+            }
+         } catch (e) {
+           debugPrint('Error parsing colors: $e');
+         }
       }
+      
+      // Remove resolved fields from color map (Case-Insensitive Removal)
+      for (var f in fieldsToResolve) {
+         final targetKey = f.trim().toLowerCase();
+         final standardKey = _mapToStandardKey(f).toLowerCase();
+         
+         final keysToRemove = newColors.keys.where((k) {
+            final currentKey = k.toString().trim().toLowerCase();
+            return currentKey == targetKey || currentKey == standardKey || 
+                   currentKey == f.replaceAll('.', '').toLowerCase(); 
+         }).toList();
+
+         for (var k in keysToRemove) {
+           newColors.remove(k);
+         }
+      }
+
+      final isFullyResolved = remaining.isEmpty;
+
+      await DatabaseHelper.instance.updateTransaction(tx['id'], {
+         'highlighted_fields': isFullyResolved ? null : remaining.join(','),
+         'is_pending': isFullyResolved ? 0 : 1,
+         'highlight_color': isFullyResolved ? null : tx['highlight_color'], // Keep existing color if partial
+         'cell_colors': isFullyResolved || newColors.isEmpty ? null : jsonEncode(newColors),
+      });
+
+       _refreshData();
+       if (mounted) {
+         setState(() {
+           _hasChanges = true; // Mark that changes were made
+         });
+         ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(isFullyResolved ? 'Transaction Resolved' : 'Selected fields resolved'), 
+              backgroundColor: Colors.green
+            )
+         );
+       }
     }
   }
 

@@ -110,15 +110,20 @@ class _BinListState extends State<BinList> {
        final ids = List<int>.from(_selectedIds);
        _refresh(); // Reset selection mode early for responsiveness
        
-       for (final id in ids) {
-         try {
-           final entry = (await DatabaseHelper.instance.getBinEntryById(id));
-           if (entry != null) {
-             await DatabaseHelper.instance.restoreFromBin(entry['id'] as int);
+       if (widget.type == 'deleted_transaction') {
+         // Efficient Batch Restore
+         await DatabaseHelper.instance.restoreTransactionsBatch(ids);
+       } else {
+         // Fallback loop for other types (parties, etc.)
+         for (final id in ids) {
+           try {
+             final entry = (await DatabaseHelper.instance.getBinEntryById(id));
+             if (entry != null) {
+               await DatabaseHelper.instance.restoreFromBin(entry['id'] as int);
+             }
+           } catch (e) {
+             debugPrint('Error restoring $id: $e');
            }
-         } catch (e) {
-           debugPrint('Error restoring $id: $e');
-           // Optionally show error but let loop continue
          }
        }
        

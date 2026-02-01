@@ -44,108 +44,72 @@ class StagedTransaction {
 
 // --- BACKGROUND PARSING FUNCTION ---
 Map<String, dynamic> _parseExcelInBackground(List<int> bytes) {
-  print('EXCEL_PARSER_VERSION: 15.0 (Primitive Normalization)');
-  List<String> debugLogs = [];
+  print('EXCEL_PARSER_VERSION: 13.0 (Advanced Theme Support)');
   
+  // 1. Run Advanced Color Parser FIRST
+  Map<String, int> advancedColors = {};
+  List<String> debugLogs = [];
   try {
-    // 1. Run Advanced Color Parser FIRST
-    Map<String, int> advancedColors = {};
-    try {
-      advancedColors = AdvancedColorParser.parse(bytes);
-      debugLogs.add('Advanced Parser found ${advancedColors.length} colored cells.');
-    } catch (e) {
-      debugLogs.add('Advanced Color Parser Failed: $e');
-    }
-
-    // 2. Standard Parse
-    final excel = excel_lib.Excel.decodeBytes(bytes);
-    
-    if (excel.tables.isEmpty) {
-      return {'headers': [], 'rows': [], 'debug': debugLogs..add('Error: No tables found in Excel file.')};
-    }
-
-    final sheet = excel.tables[excel.tables.keys.first]!;
-    if (sheet.rows.isEmpty) {
-      return {'headers': [], 'rows': [], 'debug': debugLogs..add('Error: First sheet is empty.')};
-    }
-
-    // Safely extract headers and normalize them
-    final headers = sheet.rows.first.map((cell) {
-      final value = _getCellValue(cell?.value);
-      if (value == null) return '';
-      return value.toString().trim().toUpperCase();
-    }).toList();
-
-    debugLogs.add('Found ${headers.length} headers: ${headers.take(5).join(', ')}...');
-
-    final List<Map<String, dynamic>> rows = [];
-
-    for (var i = 1; i < sheet.maxRows; i++) {
-      if (i >= sheet.rows.length) break;
-      final row = sheet.rows[i];
-      if (row.isEmpty || row.every((cell) => cell == null || cell.value == null)) continue;
-      
-      final Map<String, dynamic> rowData = {};
-      int? firstCellColor;
-      final excelRowIndex = i + 1; 
-
-      for (var j = 0; j < headers.length; j++) {
-        if (j < headers.length) {
-          final cell = j < row.length ? row[j] : null;
-          if (cell != null && cell.value != null) {
-             final val = _getCellValue(cell.value);
-             rowData[headers[j]] = val;
-             
-             String colLetter = _getColumnIndexToLetter(j);
-             String cellAddress = '$colLetter$excelRowIndex';
-             
-             if (advancedColors.containsKey(cellAddress)) {
-                final colorCode = advancedColors[cellAddress]!;
-                rowData['__color_${headers[j]}'] = colorCode;
-                if (j == 0) firstCellColor = colorCode;
-             } else {
-                try {
-                  final color = ExcelColorParser.parseCellColor(cell);
-                   if (color != Colors.transparent && color != Colors.white) {
-                      final colorCode = color.value;
-                      rowData['__color_${headers[j]}'] = colorCode;
-                      if (j == 0) firstCellColor = colorCode;
-                   }
-                } catch (_) {}
-             }
-          } else {
-             rowData[headers[j]] = null;
-          }
-        }
-      }
-      if (firstCellColor != null) rowData['__color'] = firstCellColor;
-      rows.add(rowData);
-    }
-    
-    debugLogs.add('Successfully parsed ${rows.length} rows.');
-    return {'headers': headers, 'rows': rows, 'debug': debugLogs};
-
-  } catch (e, stack) {
-    print('CRITICAL_EXCEL_ERROR: $e\n$stack');
-    return {
-      'headers': [], 
-      'rows': [], 
-      'debug': debugLogs..add('Critical Error: $e')
-    };
+    advancedColors = AdvancedColorParser.parse(bytes);
+    debugLogs.add('Advanced Parser found ${advancedColors.length} colored cells.');
+  } catch (e) {
+    debugLogs.add('Advanced Parser Failed: $e');
   }
-}
 
-/// Helper to convert excel package's CellValue to basic Dart types
-dynamic _getCellValue(excel_lib.CellValue? value) {
-  if (value == null) return null;
-  if (value is excel_lib.TextCellValue) return value.value;
-  if (value is excel_lib.IntCellValue) return value.value;
-  if (value is excel_lib.DoubleCellValue) return value.value;
-  if (value is excel_lib.BoolCellValue) return value.value;
-  if (value is excel_lib.DateCellValue) return DateTime(value.year, value.month, value.day);
-  if (value is excel_lib.DateTimeCellValue) return value.dateTime;
-  if (value is excel_lib.TimeCellValue) return value.toString(); // Time is tricky, string is safer
-  return value.toString();
+  // 2. Standard Parse
+  final excel = excel_lib.Excel.decodeBytes(bytes);
+  final sheet = excel.tables[excel.tables.keys.first]!;
+  final headers = sheet.rows.first.map((cell) => cell?.value.toString().trim().toUpperCase() ?? '').toList();
+  final List<Map<String, dynamic>> rows = [];
+
+  for (var i = 1; i < sheet.maxRows; i++) {
+    final row = sheet.rows[i];
+    if (row.isEmpty || row.every((cell) => cell == null || cell.value == null)) continue;
+    
+    final Map<String, dynamic> rowData = {};
+    int? firstCellColor;
+    
+    // Row Index in Excel (1-based usually, library uses 0-based for list but Data has rowIndex)
+    // Excel XML rows are 1-based (A1).
+    // The library `sheet.rows` is 0-indexed list where `rows[0]` is the first row of data.
+    // If headers are `rows[0]`, then data starts at `rows[1]` which is Excel Row 2.
+    final excelRowIndex = i + 1; 
+
+    for (var j = 0; j < headers.length; j++) {
+      if (j < row.length && row[j] != null) { // row[j] is Data?
+        final cell = row[j];
+        if (cell != null) {
+           rowData[headers[j]] = cell.value;
+           
+           // Resolve Column Letter (0 -> A, 1 -> B, 26 -> AA)
+           String colLetter = _getColumnIndexToLetter(j);
+           String cellAddress = '$colLetter$excelRowIndex';
+           
+           // Check Advanced Color
+           if (advancedColors.containsKey(cellAddress)) {
+              final colorCode = advancedColors[cellAddress]!;
+              rowData['__color_${headers[j]}'] = colorCode;
+              if (j == 0) firstCellColor = colorCode;
+           } else {
+              // Fallback to basic (though advanced should cover all if working)
+              try {
+                final color = ExcelColorParser.parseCellColor(cell);
+                 if (color != Colors.transparent && color != Colors.white) {
+                    final colorCode = color.value;
+                    rowData['__color_${headers[j]}'] = colorCode;
+                    if (j == 0) firstCellColor = colorCode; // Prefer advanced if exists, but here advanced failed
+                 }
+              } catch (_) {}
+           }
+        }
+      } else { 
+        rowData[headers[j]] = null; 
+      }
+    }
+    if (firstCellColor != null) rowData['__color'] = firstCellColor;
+    rows.add(rowData);
+  }
+  return {'headers': headers, 'rows': rows, 'debug': debugLogs};
 }
 
 String _getColumnIndexToLetter(int index) {
@@ -786,38 +750,93 @@ class _ExcelImportPageState extends State<ExcelImportPage> with SingleTickerProv
         for (int i = 0; i < rawRows.length; i++) {
           final Map<String, dynamic> mappedRow = {};
           
-          // Apply mapping from _lastMapping
+          // Apply mapping or direct copy
           for (var standardCol in _standardColumns) {
-             final mappedHeader = _lastMapping[standardCol];
-             if (mappedHeader != null && mappedHeader.isNotEmpty) {
-               mappedRow[standardCol] = rawRows[i][mappedHeader];
-             } else {
-               mappedRow[standardCol] = null;
+             if (headers.contains(standardCol)) {
+               mappedRow[standardCol] = rawRows[i][standardCol];
+             } else if (columnMapping.containsKey(standardCol)) {
+               final mappedHeader = columnMapping[standardCol];
+               if (mappedHeader != null && mappedHeader.isNotEmpty) {
+                 mappedRow[standardCol] = rawRows[i][mappedHeader];
+               }
              }
           }
           
+          // Also keep any extra columns if needed? Maybe not.
+          // The app only uses standard columns.
+          
+          // Extract specific cell colors from rowData using the keys we added
           final Map<String, int> extractedCellColors = {};
+          
+          // We need to map the 'Excel Header' to the 'Standard Header' to assign color correctly
+          // rowData contains keys as Excel Headers (initially)? 
+          // Wait, parsedData['rows'] keys are from `headers` list which are Uppercase Excel Headers.
+          // mappedRow uses _standardColumns.
+          
           for (var standardCol in _standardColumns) {
-             final excelHeader = _lastMapping[standardCol];
-             if (excelHeader != null && excelHeader.isNotEmpty) {
+             // Find which Excel header maps to this standardCol
+             String? excelHeader;
+             if (headers.contains(standardCol)) {
+                excelHeader = standardCol;
+             } else if (columnMapping.containsKey(standardCol)) {
+                excelHeader = columnMapping[standardCol];
+             }
+             
+             if (excelHeader != null) {
                 // Check if we have a color for this excel header
                 final colorKey = '__color_$excelHeader';
                  if (rawRows[i].containsKey(colorKey)) {
                     final cVal = rawRows[i][colorKey];
-                    if (cVal is int) {
-                      extractedCellColors[standardCol] = cVal;
-                    }
+                    // IMPORTANT: Store using the STANDARD column key so editing works correctly downstream
+                    extractedCellColors[standardCol] = cVal;
+                    if (i < 5) print('EXCEL_MAP_SUCCESS: Row $i Col $standardCol -> 0x${cVal.toRadixString(16)}');
                  }
              }
           }
 
 
+          // If we found colors, we must treat those specific fields as "Highlighted" (pseudo-error) so they appear in Pending
+          final Set<String> activeErrorCols = {};
+          if (extractedCellColors.isNotEmpty) {
+             for (var k in extractedCellColors.keys) {
+               activeErrorCols.add(k); // Uses standard Key e.g. 'AMOUNT'
+             }
+          }
+          
+          
+          // Determine Initial Status
+          // If we have colors, it implies "Pending Review", so we should NOT mark as fully valid if we want it to show in Pending Page?
+          // Actually, if status is Valid, it imports directly. We need it to be Pending?
+          // The user wants granular highlights.
+          
+          RowStatus initialStatus = RowStatus.valid;
+          // Assuming 'errorMessage' is the variable that would hold an initial error message
+          // If there's an existing error message from parsing, it should take precedence.
+          String initialErrorMessage = ''; // Initialize an empty error message
+          
+          // If we have colors, it implies "Pending Review", so we should NOT mark as fully valid if we want it to show in Pending Page?
+          // Actually, if status is Valid, it imports directly. We need it to be Pending?
+          // The user wants granular highlights.
+          
+          if (extractedCellColors.isNotEmpty) {
+             // Treat colored rows as "Pseudo-Error" / "Pending" so they can be imported but flagged?
+             // Or if Valid, does it import as Pending? 
+             // We'll trust the errorColumns to carry the info, but currently valid rows might lose this?
+             
+             // If we want it to be "Pending" in the main app, we usually need it to look "Staged".
+             // But if we import, we construct the map.
+             initialStatus = RowStatus.valid; 
+          }
+          
           transactions.add(StagedTransaction(
             data: mappedRow, 
             originalData: Map<String, dynamic>.from(mappedRow),
             originalIndex: i,
-            highlightColor: rawRows[i]['__color'], // Pass detected color (Row Level Fallback)
-            cellColors: extractedCellColors,
+            status: initialStatus, 
+            errorMessage: initialErrorMessage, // Use the new variable
+            errorColumns: activeErrorCols, 
+            highlightColor: rawRows[i]['__color'], 
+            cellColors: extractedCellColors, 
           ));
         }
         await _validateAllTransactions(transactions);
@@ -1207,7 +1226,9 @@ class _ExcelImportPageState extends State<ExcelImportPage> with SingleTickerProv
           'amount': !isCredit ? finalAmount : null,
           'rate': !isCredit ? finalRate : null,
           'cbm_kg': !isCredit ? (double.tryParse(stagedTx.data['CBM/KG']?.toString() ?? '0') ?? 0.0) : null,
-          'highlight_color': stagedTx.cellColors.isNotEmpty ? null : stagedTx.highlightColor,
+          'highlight_color': stagedTx.cellColors.isNotEmpty 
+              ? stagedTx.cellColors.values.first 
+              : stagedTx.highlightColor,
           'is_pending': (stagedTx.highlightColor != null || stagedTx.cellColors.isNotEmpty) ? 1 : 0,
           'highlighted_fields': stagedTx.cellColors.keys.map((k) {
               final upperK = k.toString().toUpperCase().trim();
@@ -1216,8 +1237,6 @@ class _ExcelImportPageState extends State<ExcelImportPage> with SingleTickerProv
               if (upperK == 'INVOICE NO.' || upperK == 'INVOICE NO') return 'Invoice No.';
               if (upperK == 'T.RATE' || upperK == 'T RATE') return 'T.Rate';
               if (upperK == 'CBM/KG') return 'CBM/KG';
-              // Default: Capitalize first letter? Or just return as is (UI uses uppercase compare now)
-              // But 'AMOUNT' -> 'Amount' is nice for display in Dialog
               if (upperK == 'AMOUNT') return 'Amount';
               if (upperK == 'RATE') return 'Rate';
               if (upperK == 'GST') return 'GST';
@@ -1587,6 +1606,7 @@ class _ExcelImportPageState extends State<ExcelImportPage> with SingleTickerProv
       },
       child: Scaffold(
       backgroundColor: const Color(0xFFF0F2F5),
+      resizeToAvoidBottomInset: true,
       floatingActionButton: _isReorderMode 
         ? FloatingActionButton.extended(
             onPressed: () {

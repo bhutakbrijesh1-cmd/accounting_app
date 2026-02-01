@@ -764,9 +764,12 @@ class _DashboardPageState extends State<DashboardPage> with TickerProviderStateM
             ListTile(
               leading: const Icon(Icons.pending_actions_rounded, color: Colors.amber),
               title: const Text('Pending Transactions', style: TextStyle(fontWeight: FontWeight.bold, color: Colors.amber)),
-              onTap: () {
+              onTap: () async {
                 Navigator.pop(context);
-                Navigator.push(context, MaterialPageRoute(builder: (context) => const PendingTransactionsPage()));
+                final result = await Navigator.push(context, MaterialPageRoute(builder: (context) => const PendingTransactionsPage()));
+                if (result == true && mounted) {
+                  _refreshParties(); // Refresh if something changed
+                }
               },
             ),
             const Divider(),
@@ -1092,6 +1095,7 @@ class _DashboardPageState extends State<DashboardPage> with TickerProviderStateM
                                 builder: (context) => const FilteredPartiesPage(title: 'Debtors', type: 'debtors'),
                               ),
                             );
+                            if (mounted) _refreshParties();
                           },
                           child: _buildBalanceDetail('TO COLLECT', '₹ ${toCollect.toStringAsFixed(2)}', Icons.arrow_upward_rounded, Colors.greenAccent),
                         ),
@@ -1104,6 +1108,7 @@ class _DashboardPageState extends State<DashboardPage> with TickerProviderStateM
                                 builder: (context) => const FilteredPartiesPage(title: 'Creditors', type: 'creditors'),
                               ),
                             );
+                            if (mounted) _refreshParties();
                           },
                           child: _buildBalanceDetail('TO PAY', '₹ ${toPay.toStringAsFixed(2)}', Icons.arrow_downward_rounded, Colors.redAccent),
                         ),

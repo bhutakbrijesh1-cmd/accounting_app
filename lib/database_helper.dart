@@ -60,7 +60,7 @@ class DatabaseHelper {
     final String path = join(await getDatabasesPath(), 'accounting_app.db');
     return openDatabase(
       path,
-      version: 12,
+      version: 16,
       onCreate: _onCreate,
       onUpgrade: _onUpgrade,
       onConfigure: (db) async {
@@ -98,13 +98,16 @@ class DatabaseHelper {
         is_pending INTEGER DEFAULT 0,
         highlighted_fields TEXT,
         highlight_color INTEGER,
+        cell_colors TEXT,
+        cell_color INTEGER,
         FOREIGN KEY (party_id) REFERENCES parties (id) ON DELETE CASCADE
       )
     ''');
     await _createBinTable(db);
     await _createPaymentModesTable(db);
-    await _createExcelDraftsTable(db);
     await _createDraftsTable(db);
+    await _createExcelDraftsTable(db);
+    await _createPartyNotesTable(db);
   }
 
   Future<void> _createPaymentModesTable(Database db) async {
@@ -192,35 +195,75 @@ class DatabaseHelper {
     }
     if (oldVersion < 12) {
       try {
-        await _createExcelDraftsTable(db);
-        await _createDraftsTable(db);
         await db.execute('ALTER TABLE excel_drafts ADD COLUMN row_count INTEGER');
       } catch (e) {
         // Safe migration
       }
     }
+    if (oldVersion < 14) {
+      // Robust catch-all for columns and tables missing due to skipped or failed migrations
+      final List<String> columnsToAdd = [
+        'is_pending INTEGER DEFAULT 0',
+        'highlighted_fields TEXT',
+        'highlight_color INTEGER',
+        'cell_colors TEXT',
+        'cell_color INTEGER'
+      ];
+      
+      for (final col in columnsToAdd) {
+        try {
+          await db.execute('ALTER TABLE transactions ADD COLUMN $col');
+        } catch (e) {
+          // Normal if column already exists
+        }
+      }
+
+      try { await _createDraftsTable(db); } catch (_) {}
+      try { await _createExcelDraftsTable(db); } catch (_) {}
+    }
+    if (oldVersion < 16) {
+      try { await _createPartyNotesTable(db); } catch (_) {}
+    }
   }
 
-  Future<void> _createExcelDraftsTable(Database db) async {
-    await db.execute('''
-      CREATE TABLE IF NOT EXISTS excel_drafts(
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        party_name TEXT,
-        import_date TEXT,
-        row_count INTEGER,
-        data TEXT,
-        created_at TEXT
-      )
-    ''');
+  Future<void> _createPartyNotesTable(Database db) async {
+    try {
+      await db.execute('''
+        CREATE TABLE party_notes(
+          party_id INTEGER PRIMARY KEY,
+          excel_data TEXT,
+          word_data TEXT,
+          updated_at TEXT,
+          FOREIGN KEY (party_id) REFERENCES parties (id) ON DELETE CASCADE
+        )
+      ''');
+    } catch (_) {}
   }
 
   Future<void> _createDraftsTable(Database db) async {
-    await db.execute('''
-      CREATE TABLE IF NOT EXISTS drafts(
-        id TEXT PRIMARY KEY,
-        data TEXT
-      )
-    ''');
+    try {
+      await db.execute('''
+        CREATE TABLE drafts(
+          id TEXT PRIMARY KEY,
+          data TEXT
+        )
+      ''');
+    } catch (_) {}
+  }
+
+  Future<void> _createExcelDraftsTable(Database db) async {
+    try {
+      await db.execute('''
+        CREATE TABLE excel_drafts(
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          party_name TEXT,
+          import_date TEXT,
+          row_count INTEGER,
+          data TEXT,
+          created_at TEXT
+        )
+      ''');
+    } catch (_) {}
   }
 
   Future<void> _createBinTable(Database db) async {
@@ -432,6 +475,74 @@ class DatabaseHelper {
     return restoredId;
   }
 
+  Future<void> restoreTransactionsBatch(List<int> binIds) async {
+    if (binIds.isEmpty) return;
+    
+    final db = await instance.database;
+    final batch = db.batch();
+    
+    // Get all bin entries efficiently
+    final placeholders = List.filled(binIds.length, '?').join(',');
+    final List<Map<String, dynamic>> entries = await db.query(
+      'bin_entries', 
+      where: 'id IN ($placeholders)', 
+      whereArgs: binIds
+    );
+
+    // Cache parties to avoid repeated lookups
+    final Map<String, int> partyCache = await getPartiesMap();
+    final Set<int> processedBinIds = {};
+
+    for (var entry in entries) {
+       final itemType = entry['item_type'] as String;
+       if (itemType != 'deleted_transaction') continue; // Only optimize transactions for now
+       
+       final oldDataStr = entry['old_data'] as String?;
+       if (oldDataStr == null) continue;
+
+       try {
+         final oldData = jsonDecode(oldDataStr);
+         final txMap = Map<String, dynamic>.from(oldData);
+         
+         // Party check
+         final pName = entry['party_name'] as String?;
+         if (pName != null) {
+            int? pId = partyCache[pName.toUpperCase()];
+            // If not in cache, fallback check (rare)
+            if (pId == null) {
+               pId = await findPartyByName(pName);
+               if (pId != null) partyCache[pName.toUpperCase()] = pId;
+            }
+
+            if (pId != null) {
+               txMap.remove('id');
+               txMap['party_id'] = pId;
+               batch.insert('transactions', _sanitizeMap(txMap));
+               processedBinIds.add(entry['id'] as int);
+            }
+         }
+       } catch (e) {
+         debugPrint('Batch restore error for ${entry['id']}: $e');
+       }
+    }
+
+    if (processedBinIds.isNotEmpty) {
+       // Commit inserts
+       await batch.commit(noResult: true);
+       
+       // Delete restored bin entries
+       final delBatch = db.batch();
+       for (var id in processedBinIds) {
+          delBatch.delete('bin_entries', where: 'id = ?', whereArgs: [id]);
+       }
+       await delBatch.commit(noResult: true);
+       
+       notifyTransactionsChanged();
+       notifyPartiesChanged();
+       notifyBinChanged();
+    }
+  }
+
   Future<void> deleteBinEntry(int id) async {
     final db = await instance.database;
     await db.delete('bin_entries', where: 'id = ?', whereArgs: [id]);
@@ -564,6 +675,18 @@ class DatabaseHelper {
     final List<Map<String, dynamic>> maps = await db.query('parties', columns: ['id'], where: 'name = ?', whereArgs: [name.toUpperCase()], limit: 1);
     if (maps.isNotEmpty) return maps.first['id'] as int?;
     return null;
+  }
+
+  Future<Map<String, int>> getPartiesMap() async {
+    final db = await instance.database;
+    final List<Map<String, dynamic>> maps = await db.query('parties', columns: ['id', 'name']);
+    final Map<String, int> result = {};
+    for (var m in maps) {
+      if (m['name'] != null) {
+        result[m['name'].toString().toUpperCase()] = m['id'] as int;
+      }
+    }
+    return result;
   }
 
   Future<int> createParty(String name) async {
@@ -802,5 +925,34 @@ class DatabaseHelper {
   Future<void> deleteExcelDraft(int id) async {
     final db = await instance.database;
     await db.delete('excel_drafts', where: 'id = ?', whereArgs: [id]);
+  }
+
+  // --- Party Notes Methods ---
+
+  Future<void> savePartyNotes(int partyId, {String? excelData, String? wordData}) async {
+    final db = await instance.database;
+    final Map<String, dynamic> row = {
+      'party_id': partyId,
+      'updated_at': DateTime.now().toIso8601String(),
+    };
+    if (excelData != null) row['excel_data'] = excelData;
+    if (wordData != null) row['word_data'] = wordData;
+
+    await db.insert(
+      'party_notes',
+      row,
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
+  }
+
+  Future<Map<String, dynamic>?> getPartyNotes(int partyId) async {
+    final db = await instance.database;
+    final List<Map<String, dynamic>> results = await db.query(
+      'party_notes',
+      where: 'party_id = ?',
+      whereArgs: [partyId],
+    );
+    if (results.isEmpty) return null;
+    return results.first;
   }
 }
