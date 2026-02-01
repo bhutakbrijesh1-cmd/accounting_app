@@ -5,7 +5,7 @@ class DataTransferPage extends StatefulWidget {
   const DataTransferPage({super.key});
 
   @override
-  _DataTransferPageState createState() => _DataTransferPageState();
+  State<DataTransferPage> createState() => _DataTransferPageState();
 }
 
 class _DataTransferPageState extends State<DataTransferPage> {
@@ -14,7 +14,7 @@ class _DataTransferPageState extends State<DataTransferPage> {
   bool _isLoading = false;
 
   final columns = [
-    'DATE', 'DETAILS', 'CTNS', 'AMOUNT', 'RATE', 'CBM/KG', 'CBM RATE', 
+    'DATE', 'DETAILS', 'CTNS', 'AMOUNT', 'RATE', 'CBM/KG', 'CBM/KG RATE', 
     'T.RATE', 'INVOICE NO.', 'GST', 'OTHER EXPENSES', 'TOTAL DEBIT', 'CREDIT', 'SHEET NAME'
   ];
 
@@ -36,7 +36,7 @@ class _DataTransferPageState extends State<DataTransferPage> {
       {'DATE': '22-12-2025', 'DETAILS': 'PAYMENT', 'CREDIT': '500.00', 'SHEET NAME': 'V2'},
       {'DATE': '23-12-2025', 'DETAILS': 'PAYMENT', 'CREDIT': '500.00', 'SHEET NAME': 'V2'},
       {'DATE': '24-12-2025', 'DETAILS': 'PAYMENT', 'CREDIT': '500.00', 'SHEET NAME': 'V2'},
-      {'DATE': '25-12-2025', 'CTNS': '14', 'AMOUNT': '144.38', 'RATE': '13.15', 'CBM/KG': '1.54', 'CBM RATE': '350.00', 'T.RATE': '13.15', 'INVOICE NO.': '2148', 'GST': '13.44', 'SHEET NAME': 'V2'},
+      {'DATE': '25-12-2025', 'CTNS': '14', 'AMOUNT': '144.38', 'RATE': '13.15', 'CBM/KG': '1.54', 'CBM/KG RATE': '350.00', 'T.RATE': '13.15', 'INVOICE NO.': '2148', 'GST': '13.44', 'SHEET NAME': 'V2'},
     ];
   }
 
@@ -54,7 +54,7 @@ class _DataTransferPageState extends State<DataTransferPage> {
       final double amount = double.tryParse(txData['AMOUNT'] ?? '0') ?? 0.0;
       final double rate = double.tryParse(txData['RATE'] ?? '0') ?? 0.0;
       final double cbmKg = double.tryParse(txData['CBM/KG'] ?? '0') ?? 0.0;
-      final double cbmRate = double.tryParse(txData['CBM RATE'] ?? '0') ?? 0.0;
+      final double cbmRate = double.tryParse(txData['CBM/KG RATE'] ?? '0') ?? 0.0;
       final double gst = double.tryParse(txData['GST'] ?? '0') ?? 0.0;
       final double otherExpenses = double.tryParse(txData['OTHER EXPENSES'] ?? '0') ?? 0.0;
       final double credit = double.tryParse(txData['CREDIT'] ?? '0') ?? 0.0;
@@ -88,6 +88,7 @@ class _DataTransferPageState extends State<DataTransferPage> {
     }
 
     setState(() { _isLoading = false; });
+    if (!mounted) return;
 
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(content: Text('Data transferred successfully!'), backgroundColor: Colors.green),

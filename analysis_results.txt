@@ -1,0 +1,33 @@
+Analyzing digital_accounts...                                   
+
+   info - Don't use 'BuildContext's across async gaps - lib\add_transaction_page.dart:82:13 - use_build_context_synchronously
+   info - Don't use 'BuildContext's across async gaps - lib\add_transaction_page.dart:139:19 - use_build_context_synchronously
+   info - Invalid use of a private type in a public API - lib\data_transfer_page.dart:8:3 - library_private_types_in_public_api
+   info - Don't use 'BuildContext's across async gaps - lib\data_transfer_page.dart:92:26 - use_build_context_synchronously
+   info - The imported package 'path' isn't a dependency of the importing package - lib\database_helper.dart:2:8 - depend_on_referenced_packages
+warning - The value of the local variable 'db' isn't used - lib\database_helper.dart:146:11 - unused_local_variable
+   info - The constant name 'Valid' isn't a lowerCamelCase identifier - lib\excel_import_page.dart:14:18 - constant_identifier_names
+   info - The constant name 'PartyNotFound' isn't a lowerCamelCase identifier - lib\excel_import_page.dart:14:25 - constant_identifier_names
+   info - The constant name 'ValidationError' isn't a lowerCamelCase identifier - lib\excel_import_page.dart:14:40 - constant_identifier_names
+   info - Don't use 'BuildContext's across async gaps - lib\excel_import_page.dart:94:28 - use_build_context_synchronously
+   info - Don't use 'BuildContext's across async gaps - lib\excel_import_page.dart:192:28 - use_build_context_synchronously
+   info - Don't use 'BuildContext's across async gaps - lib\excel_import_page.dart:193:21 - use_build_context_synchronously
+   info - Don't use 'BuildContext's across async gaps - lib\excel_import_page.dart:197:30 - use_build_context_synchronously
+   info - 'Table.fromTextArray' is deprecated and shouldn't be used. Use TableHelper.fromTextArray() instead - lib\excel_import_page.dart:208:9 - deprecated_member_use
+   info - Don't use 'BuildContext's across async gaps - lib\excel_import_page.dart:245:27 - use_build_context_synchronously
+   info - Function literals shouldn't be passed to 'forEach' - lib\excel_import_page.dart:261:14 - avoid_function_literals_in_foreach_calls
+   info - Function literals shouldn't be passed to 'forEach' - lib\excel_import_page.dart:286:26 - avoid_function_literals_in_foreach_calls
+   info - Don't use 'BuildContext's across async gaps - lib\excel_import_page.dart:292:29 - use_build_context_synchronously
+   info - 'WillPopScope' is deprecated and shouldn't be used. Use PopScope instead. The Android predictive back feature will not work with WillPopScope. This feature was deprecated after v3.12.0-1.0.pre - lib\ledger_page.dart:136:12 - deprecated_member_use
+   info - 'ButtonBar' is deprecated and shouldn't be used. Use OverflowBar instead. This feature was deprecated after v3.21.0-10.0.pre - lib\ledger_page.dart:320:15 - deprecated_member_use
+   info - 'MaterialStateProperty' is deprecated and shouldn't be used. Use WidgetStateProperty instead. Moved to the Widgets layer to make code available outside of Material. This feature was deprecated after v3.19.0-0.3.pre - lib\ledger_page.dart:396:26 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\main.dart:334:33 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\party_details_page.dart:342:35 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\party_details_page.dart:344:54 - deprecated_member_use
+   info - Use 'const' with the constructor to improve performance - lib\party_details_page.dart:377:30 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\reports_page.dart:78:37 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\reports_page.dart:78:60 - prefer_const_constructors
+   info - 'groupValue' is deprecated and shouldn't be used. Use a RadioGroup ancestor to manage group value instead. This feature was deprecated after v3.32.0-0.0.pre - lib\settings_page.dart:41:19 - deprecated_member_use
+   info - 'onChanged' is deprecated and shouldn't be used. Use RadioGroup to handle value change instead. This feature was deprecated after v3.32.0-0.0.pre - lib\settings_page.dart:42:19 - deprecated_member_use
+warning - This default clause is covered by the previous cases - lib\theme_notifier.dart:19:7 - unreachable_switch_default
+

@@ -1,13 +1,54 @@
 import 'dart:async';
+import 'dart:convert';
+import 'package:flutter/foundation.dart';
 import 'package:path/path.dart';
 import 'package:sqflite/sqflite.dart';
 
 class DatabaseHelper {
   static final DatabaseHelper instance = DatabaseHelper._internal();
   static Database? _database;
-  static const int _dbVersion = 2; // Incremented DB version
-
   DatabaseHelper._internal();
+
+  // Reactive Streams
+  final _partiesController = StreamController<void>.broadcast();
+  final _transactionsController = StreamController<void>.broadcast();
+  final _binController = StreamController<void>.broadcast();
+
+  Stream<void> get partiesStream => _partiesController.stream;
+  Stream<void> get transactionsStream => _transactionsController.stream;
+  Stream<void> get binStream => _binController.stream;
+
+  Stream<List<Map<String, dynamic>>> getPartiesWithBalanceStream() async* {
+    yield await getPartiesWithBalance();
+    await for (final _ in partiesStream) {
+      yield await getPartiesWithBalance();
+    }
+  }
+
+  Stream<List<Map<String, dynamic>>> getTransactionsStream(int partyId) async* {
+    yield await getTransactionsForParty(partyId);
+    await for (final _ in transactionsStream) {
+      yield await getTransactionsForParty(partyId);
+    }
+  }
+
+  Stream<List<Map<String, dynamic>>> getBinEntriesStream(String type) async* {
+    yield await getBinEntries(type);
+    await for (final _ in binStream) {
+      yield await getBinEntries(type);
+    }
+  }
+
+  Stream<List<Map<String, dynamic>>> getPendingTransactionsStream() async* {
+    yield await getPendingTransactions();
+    await for (final _ in transactionsStream) {
+      yield await getPendingTransactions();
+    }
+  }
+
+  void notifyPartiesChanged() => _partiesController.add(null);
+  void notifyTransactionsChanged() => _transactionsController.add(null);
+  void notifyBinChanged() => _binController.add(null);
 
   Future<Database> get database async {
     if (_database != null) return _database!;
@@ -16,12 +57,12 @@ class DatabaseHelper {
   }
 
   Future<Database> _initDatabase() async {
-    String path = join(await getDatabasesPath(), 'accounting_app.db');
-    return await openDatabase(
+    final String path = join(await getDatabasesPath(), 'accounting_app.db');
+    return openDatabase(
       path,
-      version: _dbVersion,
+      version: 12,
       onCreate: _onCreate,
-      onUpgrade: _onUpgrade, // Add the upgrade callback
+      onUpgrade: _onUpgrade,
       onConfigure: (db) async {
         await db.execute('PRAGMA foreign_keys = ON');
       },
@@ -54,44 +95,369 @@ class DatabaseHelper {
         other_expenses REAL,
         total_debit REAL,
         credit REAL,
+        is_pending INTEGER DEFAULT 0,
+        highlighted_fields TEXT,
+        highlight_color INTEGER,
         FOREIGN KEY (party_id) REFERENCES parties (id) ON DELETE CASCADE
       )
     ''');
-    // Also create notifications table on creation
-    await _createNotificationsTable(db);
+    await _createBinTable(db);
+    await _createPaymentModesTable(db);
+    await _createExcelDraftsTable(db);
+    await _createDraftsTable(db);
   }
 
-  // Handles database schema upgrades
-  Future<void> _onUpgrade(Database db, int oldVersion, int newVersion) async {
-    if (oldVersion < 2) {
-      await _createNotificationsTable(db);
+  Future<void> _createPaymentModesTable(Database db) async {
+    await db.execute('''
+      CREATE TABLE payment_modes(
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        name TEXT NOT NULL UNIQUE,
+        logo_path TEXT
+      )
+    ''');
+    // Pre-populate with defaults (bundled assets)
+    final defaults = [
+      {'name': 'RTGS', 'logoPath': null}, // Standard icon
+      {'name': 'GPAY', 'logoPath': null}, // Standard icon
+      {'name': 'PHONEPE', 'logoPath': 'assets/payment_logos/phonepe.png'},
+      {'name': 'PAYTM', 'logoPath': 'assets/payment_logos/paytm.png'},
+      {'name': 'AMAZON PAY', 'logoPath': 'assets/payment_logos/amazonpay.png'},
+      {'name': 'UPI', 'logoPath': 'assets/payment_logos/upi.png'},
+      {'name': 'CASH', 'logoPath': 'assets/payment_logos/cash.png'},
+      {'name': 'CHEQUE', 'logoPath': 'assets/payment_logos/cheque.png'},
+      {'name': 'BANK TRANSFER', 'logoPath': 'assets/payment_logos/bank_transfer.png'},
+    ];
+    for (var m in defaults) {
+      await db.insert('payment_modes', {'name': m['name'], 'logo_path': m['logoPath']});
     }
   }
 
-  Future<void> _createNotificationsTable(Database db) async {
-     await db.execute('''
-        CREATE TABLE notifications(
-          id INTEGER PRIMARY KEY AUTOINCREMENT,
-          party_name TEXT NOT NULL,
-          message TEXT NOT NULL,
-          date TEXT NOT NULL,
-          is_read INTEGER DEFAULT 0
-        )
-      ''');
+  Future<void> _onUpgrade(Database db, int oldVersion, int newVersion) async {
+    if (oldVersion < 2) {
+      await _createBinTable(db);
+    }
+    if (oldVersion < 3) {
+      try {
+        await db.execute('ALTER TABLE transactions ADD COLUMN is_pending INTEGER DEFAULT 0');
+      } catch (e) {
+        // Ignore if already exists (safe migration)
+      }
+    }
+    if (oldVersion < 4) {
+      try {
+        await db.execute('ALTER TABLE transactions ADD COLUMN highlighted_fields TEXT');
+      } catch (e) {
+        // Ignore
+      }
+    }
+    if (oldVersion < 5) {
+      try {
+        await db.execute('ALTER TABLE transactions ADD COLUMN highlight_color INTEGER');
+      } catch (e) {
+        // Ignore
+      }
+    }
+    if (oldVersion < 6) {
+      try {
+        await db.execute('ALTER TABLE transactions ADD COLUMN cell_colors TEXT');
+      } catch (e) {
+        // Ignore key error
+      }
+    }
+    if (oldVersion < 7) {
+      try {
+        await _createPaymentModesTable(db);
+      } catch (e) {
+        // Ignore
+      }
+    }
+    if (oldVersion < 9) {
+      final defaults = [
+        {'name': 'PHONEPE', 'logo_path': 'assets/payment_logos/phonepe.png'},
+        {'name': 'PAYTM', 'logo_path': 'assets/payment_logos/paytm.png'},
+        {'name': 'AMAZON PAY', 'logo_path': 'assets/payment_logos/amazonpay.png'},
+        {'name': 'UPI', 'logo_path': 'assets/payment_logos/upi.png'},
+        {'name': 'CASH', 'logo_path': 'assets/payment_logos/cash.png'},
+        {'name': 'CHEQUE', 'logo_path': 'assets/payment_logos/cheque.png'},
+        {'name': 'BANK TRANSFER', 'logo_path': 'assets/payment_logos/bank_transfer.png'},
+      ];
+      for (var m in defaults) {
+        try {
+          await db.insert('payment_modes', m);
+        } catch (e) {
+          // Update logo path if name exists
+          await db.update('payment_modes', {'logo_path': m['logo_path']}, where: 'name = ?', whereArgs: [m['name']]);
+        }
+      }
+    }
+    if (oldVersion < 12) {
+      try {
+        await _createExcelDraftsTable(db);
+        await _createDraftsTable(db);
+        await db.execute('ALTER TABLE excel_drafts ADD COLUMN row_count INTEGER');
+      } catch (e) {
+        // Safe migration
+      }
+    }
   }
 
-  Future<void> addNotification(String partyName, String message) async {
+  Future<void> _createExcelDraftsTable(Database db) async {
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS excel_drafts(
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        party_name TEXT,
+        import_date TEXT,
+        row_count INTEGER,
+        data TEXT,
+        created_at TEXT
+      )
+    ''');
+  }
+
+  Future<void> _createDraftsTable(Database db) async {
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS drafts(
+        id TEXT PRIMARY KEY,
+        data TEXT
+      )
+    ''');
+  }
+
+  Future<void> _createBinTable(Database db) async {
+    await db.execute('''
+      CREATE TABLE bin_entries(
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        item_type TEXT NOT NULL, 
+        original_id INTEGER,
+        party_name TEXT,
+        description TEXT,
+        old_data TEXT, 
+        new_data TEXT, 
+        timestamp TEXT NOT NULL
+      )
+    ''');
+  }
+
+  Future<bool> hasTransactions(int partyId) async {
     final db = await instance.database;
-    await db.insert('notifications', {
-      'party_name': partyName.toUpperCase(),
-      'message': message,
-      'date': DateTime.now().toIso8601String(),
+    final List<Map<String, dynamic>> results = await db.query(
+      'transactions',
+      columns: ['id'],
+      where: 'party_id = ?',
+      whereArgs: [partyId],
+      limit: 1,
+    );
+    return results.isNotEmpty;
+  }
+
+  Future<Map<String, dynamic>?> findDeletedPartyByName(String name) async {
+    final db = await instance.database;
+    final List<Map<String, dynamic>> maps = await db.query(
+      'bin_entries',
+      where: 'item_type = ? AND party_name = ?',
+      whereArgs: ['deleted_party', name.toUpperCase()],
+      orderBy: 'timestamp DESC',
+      limit: 1,
+    );
+    if (maps.isNotEmpty) return maps.first;
+    return null;
+  }
+
+  // --- Bin / History Methods ---
+
+  Future<int> addToBin({
+    required String itemType,
+    required String description,
+    int? originalId,
+    String? partyName,
+    Map<String, dynamic>? oldData,
+    Map<String, dynamic>? newData,
+  }) async {
+    final db = await instance.database;
+    // Auto-clean old entries whenever we add a new one
+    await cleanOldBinEntries(); 
+    
+    final res = await db.insert('bin_entries', {
+      'item_type': itemType,
+      'original_id': originalId,
+      'party_name': partyName,
+      'description': description,
+      'old_data': oldData != null ? jsonEncode(oldData) : null,
+      'new_data': newData != null ? jsonEncode(newData) : null,
+      'timestamp': DateTime.now().toIso8601String(),
     });
+    notifyBinChanged();
+    return res;
   }
 
-  Future<List<Map<String, dynamic>>> getNotifications() async {
+  Future<int?> restoreFromBin(int binId) async {
     final db = await instance.database;
-    return await db.query('notifications', orderBy: 'date DESC');
+    final List<Map<String, dynamic>> maps = await db.query('bin_entries', where: 'id = ?', whereArgs: [binId]);
+    if (maps.isEmpty) return null;
+
+    final entry = maps.first;
+    final itemType = entry['item_type'] as String;
+    final oldDataStr = entry['old_data'] as String?;
+    
+    if (oldDataStr == null) return null;
+    
+    Map<String, dynamic> oldData;
+    try {
+      oldData = jsonDecode(oldDataStr);
+    } catch (e) {
+      // Fallback: Try to parse toString() format if possible, or just fail loud.
+      // Basic repair for simple maps: {key: value} -> {"key": "value"}
+      // But it's risky.
+      debugPrint('Error decoding JSON: $e');
+      throw Exception('Data is in legacy format and cannot be restored. Only newly deleted items are supported.');
+    }
+
+    int? restoredId;
+
+    switch (itemType) {
+      case 'deleted_party':
+        // Restore Party
+        final partyMap = oldData['party'] as Map<String, dynamic>?; // If saved as nested
+        final partyName = partyMap?['name'] ?? oldData['party_name']; // Fallback
+
+        if (partyName != null) {
+          final int? existingId = await findPartyByName(partyName);
+          String nameToUse = partyName;
+          
+          if (existingId != null) {
+            nameToUse = '$partyName (Restored)';
+          }
+
+          final restoredPartyId = await createParty(nameToUse);
+          restoredId = restoredPartyId;
+          
+          // Restore Transactions
+          final transactions = (oldData['transactions'] as List<dynamic>?) ?? [];
+          final batch = db.batch();
+          for (var tx in transactions) {
+             final txMap = Map<String, dynamic>.from(tx as Map<String, dynamic>);
+             txMap.remove('id'); // Generate new ID
+             txMap['party_id'] = restoredPartyId;
+             batch.insert('transactions', _sanitizeMap(txMap));
+          }
+          await batch.commit(noResult: true);
+        }
+        notifyPartiesChanged(); // UI Refresh
+        notifyTransactionsChanged(); // UI Refresh
+        break;
+
+      case 'deleted_transaction':
+        final txMap = Map<String, dynamic>.from(oldData);
+        // Ensure party exists
+        final pName = entry['party_name'] as String?;
+        if (pName != null) {
+          final int? pId = await findPartyByName(pName);
+          if (pId != null) {
+             txMap.remove('id');
+             txMap['party_id'] = pId;
+             await db.insert('transactions', _sanitizeMap(txMap));
+             notifyTransactionsChanged(); // UI Refresh
+             notifyPartiesChanged(); // Balance changed
+          } else {
+            throw Exception('The party "$pName" associated with this transaction no longer exists. Please recreate the party first.');
+          }
+        }
+        break;
+      
+      case 'renamed_party':
+        final oldName = oldData['name'];
+        if (oldName != null) {
+          // We stored newData as {'name': newName}
+          final newDataStr = entry['new_data'] as String?;
+          if (newDataStr != null) {
+             final newData = jsonDecode(newDataStr);
+             final nameWhenRenamed = newData['name'];
+             if (nameWhenRenamed != null) {
+                // Find party that currently has 'nameWhenRenamed'
+                final int? pid = await findPartyByName(nameWhenRenamed);
+                if (pid != null) {
+                   try {
+                     await updatePartyName(pid, oldName);
+                     restoredId = pid;
+                     notifyPartiesChanged(); // UI Refresh
+                   } catch (e) {
+                     debugPrint('Error restoring name: $e');
+                   }
+                }
+             }
+          }
+        }
+        break;
+
+      case 'edited_transaction':
+        final originalId = entry['original_id'] as int?;
+        if (originalId != null) {
+          // Check if transaction still exists (we might have deleted it since?)
+          // If it exists, update it.
+          final existing = await db.query('transactions', where: 'id = ?', whereArgs: [originalId]);
+           if (existing.isNotEmpty) {
+             // We need to restore it.
+             // oldData contains the full transaction map
+             await updateTransaction(originalId, oldData);
+           } else {
+             // Re-create it.
+              final txMap = Map<String, dynamic>.from(oldData);
+              
+              // Ensure party exists
+              final partyId = txMap['party_id'] as int;
+              final pExists = await db.query('parties', where: 'id = ?', whereArgs: [partyId]);
+              
+              if (pExists.isEmpty) {
+                  throw Exception('The party (ID: $partyId) associated with this transaction no longer exists. Please recreate the party first.');
+              }
+
+              try {
+                 // Try to insert with original ID
+                 await db.insert('transactions', _sanitizeMap(txMap));
+              } catch (e) {
+                 // Return to auto-increment if ID conflicts
+                 txMap.remove('id');
+                 await db.insert('transactions', _sanitizeMap(txMap));
+              }
+           }
+          notifyTransactionsChanged(); // UI Refresh
+          notifyPartiesChanged(); // Balance changed
+        }
+        break;
+    }
+
+    // Remove from bin after restore
+    await db.delete('bin_entries', where: 'id = ?', whereArgs: [binId]);
+    notifyBinChanged();
+    return restoredId;
+  }
+
+  Future<void> deleteBinEntry(int id) async {
+    final db = await instance.database;
+    await db.delete('bin_entries', where: 'id = ?', whereArgs: [id]);
+    notifyBinChanged();
+  }
+
+  Future<List<Map<String, dynamic>>> getBinEntries(String itemType) async {
+    final db = await instance.database;
+    return db.query(
+      'bin_entries', 
+      where: 'item_type = ?', 
+      whereArgs: [itemType],
+      orderBy: 'timestamp DESC'
+    );
+  }
+
+  Future<Map<String, dynamic>?> getBinEntryById(int id) async {
+    final db = await instance.database;
+    final results = await db.query('bin_entries', where: 'id = ?', whereArgs: [id]);
+    return results.isNotEmpty ? results.first : null;
+  }
+
+  Future<void> cleanOldBinEntries() async {
+    final db = await instance.database;
+    final thirtyDaysAgo = DateTime.now().subtract(const Duration(days: 30)).toIso8601String();
+    await db.delete('bin_entries', where: 'timestamp < ?', whereArgs: [thirtyDaysAgo]);
   }
 
   Map<String, dynamic> _sanitizeMap(Map<String, dynamic> data) {
@@ -113,31 +479,71 @@ class DatabaseHelper {
       batch.insert('transactions', _sanitizeMap(tx));
     }
     await batch.commit(noResult: true);
+    notifyTransactionsChanged();
+    notifyPartiesChanged();
   }
 
   Future<int> insertTransaction(Map<String, dynamic> row) async {
     final db = await instance.database;
-    return await db.insert('transactions', _sanitizeMap(row));
+    final id = await db.insert('transactions', _sanitizeMap(row));
+    notifyTransactionsChanged();
+    notifyPartiesChanged();
+    return id;
   }
 
   Future<int> updateTransaction(int id, Map<String, dynamic> row) async {
     final db = await instance.database;
-    return await db.update('transactions', _sanitizeMap(row), where: 'id = ?', whereArgs: [id]);
+    final res = await db.update('transactions', _sanitizeMap(row), where: 'id = ?', whereArgs: [id]);
+    notifyTransactionsChanged();
+    notifyPartiesChanged();
+    return res;
   }
 
   Future<int> deleteTransaction(int id) async {
     final db = await instance.database;
-    return await db.delete('transactions', where: 'id = ?', whereArgs: [id]);
+    final res = await db.delete('transactions', where: 'id = ?', whereArgs: [id]);
+    notifyTransactionsChanged();
+    notifyPartiesChanged();
+    return res;
+  }
+
+  // --- Payment Mode Methods ---
+
+  Future<List<Map<String, dynamic>>> getPaymentModes() async {
+    final db = await instance.database;
+    return db.query('payment_modes', orderBy: 'name ASC');
+  }
+
+  Future<int> insertPaymentMode(String name, {String? logoPath}) async {
+    final db = await instance.database;
+    return db.insert('payment_modes', {
+      'name': name.toUpperCase(),
+      'logo_path': logoPath,
+    });
+  }
+
+  Future<int> updatePaymentMode(int id, String newName, {String? logoPath}) async {
+    final db = await instance.database;
+    final Map<String, dynamic> row = {'name': newName.toUpperCase()};
+    if (logoPath != null) row['logo_path'] = logoPath;
+    return db.update('payment_modes', row, where: 'id = ?', whereArgs: [id]);
+  }
+
+  Future<int> deletePaymentMode(int id) async {
+    final db = await instance.database;
+    return db.delete('payment_modes', where: 'id = ?', whereArgs: [id]);
   }
 
   Future<int> updatePartyName(int partyId, String newName) async {
     final db = await instance.database;
-    return await db.update(
+    final res = await db.update(
       'parties',
       {'name': newName.toUpperCase()},
       where: 'id = ?',
       whereArgs: [partyId],
     );
+    notifyPartiesChanged();
+    return res;
   }
 
   Future<List<String>> searchParties(String query) async {
@@ -162,7 +568,9 @@ class DatabaseHelper {
 
   Future<int> createParty(String name) async {
     final db = await instance.database;
-    return await db.insert('parties', {'name': name.toUpperCase()});
+    final id = await db.insert('parties', {'name': name.toUpperCase()});
+    notifyPartiesChanged();
+    return id;
   }
   
   Future<int> findOrCreateParty(String name) async {
@@ -171,13 +579,14 @@ class DatabaseHelper {
     if (existingPartyId != null) {
       return existingPartyId;
     } else {
-      return await createParty(upperCaseName);
+      return createParty(upperCaseName);
     }
   }
 
   Future<void> deleteParty(int partyId) async {
     final db = await instance.database;
     await db.delete('parties', where: 'id = ?', whereArgs: [partyId]);
+    notifyPartiesChanged();
   }
 
   Future<void> nillPartyBalance(int partyId) async {
@@ -185,7 +594,7 @@ class DatabaseHelper {
     final party = balanceData.firstWhere((p) => p['id'] == partyId, orElse: () => {});
     if (party.isEmpty) return;
 
-    double balance = party['balance'] ?? 0.0;
+    final double balance = party['balance'] ?? 0.0;
     if (balance == 0) return;
 
     await insertTransaction({
@@ -195,21 +604,6 @@ class DatabaseHelper {
       'total_debit': balance < 0 ? balance.abs() : 0,
       'credit': balance > 0 ? balance : 0,
     });
-  }
-
-  Future<double> getPartyBalance(int partyId) async {
-    final db = await instance.database;
-    final List<Map<String, dynamic>> transactions = await db.query('transactions',
-        columns: ['total_debit', 'credit'],
-        where: 'party_id = ?',
-        whereArgs: [partyId]);
-    double totalDebit = 0;
-    double totalCredit = 0;
-    for (var tx in transactions) {
-      totalDebit += (tx['total_debit'] as num?)?.toDouble() ?? 0.0;
-      totalCredit += (tx['credit'] as num?)?.toDouble() ?? 0.0;
-    }
-    return totalDebit - totalCredit;
   }
 
   Future<List<Map<String, dynamic>>> getPartiesWithBalance() async {
@@ -223,10 +617,16 @@ class DatabaseHelper {
 
     final List<Map<String, dynamic>> partiesWithBalance = [];
 
-    for (var party in parties) {
-      final balance = await getPartyBalance(party['id']);
-      var mutableParty = Map<String, dynamic>.from(party);
-      mutableParty['balance'] = balance;
+    for (final party in parties) {
+      final List<Map<String, dynamic>> transactions = await db.query('transactions', columns: ['total_debit', 'credit'], where: 'party_id = ?', whereArgs: [party['id']]);
+      double totalDebit = 0;
+      double totalCredit = 0;
+      for (var tx in transactions) {
+        totalDebit += (tx['total_debit'] as num?)?.toDouble() ?? 0.0;
+        totalCredit += (tx['credit'] as num?)?.toDouble() ?? 0.0;
+      }
+      final mutableParty = Map<String, dynamic>.from(party);
+      mutableParty['balance'] = totalDebit - totalCredit;
       partiesWithBalance.add(mutableParty);
     }
     return partiesWithBalance;
@@ -234,8 +634,8 @@ class DatabaseHelper {
   
   Future<List<Map<String, dynamic>>> getTransactionsForParty(int partyId, {DateTime? startDate, DateTime? endDate}) async {
     final db = await instance.database;
-    String? whereClause;
-    List<dynamic>? whereArgs;
+    String whereClause;
+    List<dynamic> whereArgs;
 
     if (startDate != null && endDate != null) {
       whereClause = 'party_id = ? AND date BETWEEN ? AND ?';
@@ -245,11 +645,162 @@ class DatabaseHelper {
       whereArgs = [partyId];
     }
 
-    return await db.query(
+    return db.query(
       'transactions',
       where: whereClause,
       whereArgs: whereArgs,
-      orderBy: 'date',
+      orderBy: 'substr(date, 1, 10) ASC, (CASE WHEN total_debit > 0 THEN 0 ELSE 1 END) ASC, date ASC, id ASC',
     );
+  }
+
+  // --- Pending Transactions Methods ---
+
+  Future<List<Map<String, dynamic>>> getPendingTransactions() async {
+    final db = await instance.database;
+    // Join with parties to show names
+    return db.rawQuery('''
+      SELECT t.*, p.name as party_name 
+      FROM transactions t
+      JOIN parties p ON t.party_id = p.id
+      WHERE t.is_pending = 1
+      ORDER BY t.date DESC
+    ''');
+  }
+
+
+  Future<int> flagTransactionAsPending(int transactionId, {List<String>? fields, int? color}) async {
+    final db = await instance.database;
+    final Map<String, dynamic> row = {
+      'is_pending': 1,
+    };
+    if (fields != null) {
+      row['highlighted_fields'] = fields.join(',');
+    }
+    if (color != null) {
+      row['highlight_color'] = color;
+    }
+    return db.update(
+      'transactions',
+      row,
+      where: 'id = ?',
+      whereArgs: [transactionId],
+    );
+  }
+
+  Future<void> resolvePendingTransaction(int transactionId, {List<String>? remainingFields}) async {
+    final db = await instance.database;
+    if (remainingFields == null || remainingFields.isEmpty) {
+      await db.update(
+        'transactions', 
+        {
+          'is_pending': 0,
+          'highlighted_fields': null,
+          'highlight_color': null,
+        }, 
+        where: 'id = ?', 
+        whereArgs: [transactionId]
+      );
+      notifyTransactionsChanged();
+    } else {
+      await db.update(
+        'transactions', 
+        {
+          'highlighted_fields': remainingFields.join(','),
+        }, 
+        where: 'id = ?', 
+        whereArgs: [transactionId]
+      );
+      notifyTransactionsChanged();
+    }
+  }
+  Future<Map<int, Map<String, double>>> getWeeklySummaryForParties(List<int> partyIds) async {
+    final db = await instance.database;
+    if (partyIds.isEmpty) return {};
+
+    final endDate = DateTime.now();
+    final startDate = endDate.subtract(const Duration(days: 6));
+    
+    final idList = partyIds.join(',');
+    final results = await db.rawQuery('''
+      SELECT 
+        party_id, 
+        date, 
+        SUM(total_debit - credit) as net_amount 
+      FROM transactions 
+      WHERE party_id IN ($idList) 
+        AND date >= ? 
+        AND date <= ?
+      GROUP BY party_id, date
+    ''', [startDate.toIso8601String().split('T')[0], endDate.toIso8601String()]);
+
+    final Map<int, Map<String, double>> summary = {};
+    
+    for (var row in results) {
+      final partyId = row['party_id'] as int;
+      final dateStr = (row['date'] as String).split('T')[0];
+      final amount = (row['net_amount'] as num).toDouble();
+      
+      summary.putIfAbsent(partyId, () => {});
+      summary[partyId]![dateStr] = amount;
+    }
+    
+    return summary;
+  }
+
+  // --- Draft Persistence Methods ---
+
+  Future<void> saveDraft(String id, Map<String, dynamic> data) async {
+    final db = await instance.database;
+    await db.insert(
+      'drafts',
+      {'id': id, 'data': jsonEncode(data)},
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
+  }
+
+  Future<Map<String, dynamic>?> getDraft(String id) async {
+    final db = await instance.database;
+    final List<Map<String, dynamic>> results = await db.query(
+      'drafts',
+      where: 'id = ?',
+      whereArgs: [id],
+    );
+    if (results.isEmpty) return null;
+    return jsonDecode(results.first['data'] as String) as Map<String, dynamic>;
+  }
+
+  Future<void> clearDraft(String id) async {
+    final db = await instance.database;
+    await db.delete('drafts', where: 'id = ?', whereArgs: [id]);
+  }
+
+  // --- Multi-Draft Excel Methods ---
+
+  Future<List<Map<String, dynamic>>> getExcelDrafts() async {
+    final db = await instance.database;
+    return db.query('excel_drafts', orderBy: 'created_at DESC');
+  }
+
+  Future<int> saveExcelDraft({int? id, required String partyName, required String importDate, int? rowCount, required Map<String, dynamic> data}) async {
+    final db = await instance.database;
+    final row = {
+      'party_name': partyName,
+      'import_date': importDate,
+      'row_count': rowCount,
+      'data': jsonEncode(data),
+      'created_at': DateTime.now().toIso8601String(),
+    };
+
+    if (id != null) {
+      await db.update('excel_drafts', row, where: 'id = ?', whereArgs: [id]);
+      return id;
+    } else {
+      return await db.insert('excel_drafts', row);
+    }
+  }
+
+  Future<void> deleteExcelDraft(int id) async {
+    final db = await instance.database;
+    await db.delete('excel_drafts', where: 'id = ?', whereArgs: [id]);
   }
 }

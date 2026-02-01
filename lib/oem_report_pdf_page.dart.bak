@@ -1,0 +1,381 @@
+import 'dart:typed_data';
+import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+import 'package:pdf/pdf.dart';
+import 'package:pdf/widgets.dart' as pw;
+import 'package:printing/printing.dart';
+
+class OemPart {
+  final String details;
+  final String amount;
+  final String rate;
+  final String tRate;
+  final String cbmKg;
+  final String cbmRate;
+  final String otherExp;
+  final String total;
+  final bool isBold;
+
+  OemPart({
+    this.details = '',
+    this.amount = '',
+    this.rate = '',
+    this.tRate = '',
+    this.cbmKg = '',
+    this.cbmRate = '',
+    this.otherExp = '',
+    this.total = '',
+    this.isBold = false,
+  });
+}
+
+class OemRow {
+  final String date;
+  final String details;
+  final String ctns;
+  final List<OemPart> parts;
+  final bool isOpeningBalance;
+
+  OemRow({
+    required this.date,
+    required this.details,
+    this.ctns = '',
+    this.parts = const [],
+    this.isOpeningBalance = false,
+  });
+
+  // Legacy compatibility for G.Total calculation if needed, 
+  // though we'll likely iterate through parts now.
+  String get total => parts.isNotEmpty ? parts.first.total : '';
+}
+
+class OemReportPdfPage extends StatelessWidget {
+  final String partyName;
+  final List<OemRow> oemRows;
+  final String reportDate;
+
+  const OemReportPdfPage({
+    super.key,
+    required this.partyName,
+    required this.oemRows,
+    required this.reportDate,
+  });
+
+  Future<Uint8List> _buildPdf(PdfPageFormat format) async {
+    final pdf = pw.Document();
+    final font = pw.Font.helvetica();
+    final boldFont = pw.Font.helveticaBold();
+
+    // Calculate Grand Total
+    double gTotal = 0;
+    for (var row in oemRows) {
+      for (var part in row.parts) {
+        if (part.total.isNotEmpty) {
+          gTotal += double.tryParse(part.total) ?? 0;
+        }
+      }
+    }
+
+    pdf.addPage(
+      pw.MultiPage(
+        pageTheme: pw.PageTheme(
+          pageFormat: PdfPageFormat.a4,
+          theme: pw.ThemeData.withFont(base: font, bold: boldFont),
+          margin: const pw.EdgeInsets.all(30),
+        ),
+        header: (context) {
+          return pw.Column(
+            children: [
+              if (context.pageNumber == 1) ...[
+                pw.Row(
+                  mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+                  children: [
+                    pw.Text('ORDER & ESTIMATE MEMO', style: pw.TextStyle(fontSize: 9)),
+                    pw.Text('Date: $reportDate', style: pw.TextStyle(fontSize: 9)),
+                  ],
+                ),
+                pw.SizedBox(height: 10),
+                pw.Center(
+                  child: pw.Text(
+                    partyName.toUpperCase(),
+                    style: pw.TextStyle(
+                      fontSize: 30,
+                      fontWeight: pw.FontWeight.bold,
+                      color: PdfColors.red700,
+                    ),
+                  ),
+                ),
+                pw.Center(
+                  child: pw.Text(
+                    'ORDER & ESTIMATE MEMO',
+                    style: pw.TextStyle(
+                      fontSize: 22,
+                      fontWeight: pw.FontWeight.bold,
+                    ),
+                  ),
+                ),
+                pw.SizedBox(height: 10),
+              ] else ...[
+                // Condensed header for subsequent pages
+                pw.Row(
+                  mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+                  children: [
+                    pw.Text('${partyName.toUpperCase()} - ORDER & ESTIMATE MEMO', style: pw.TextStyle(fontSize: 10, fontWeight: pw.FontWeight.bold)),
+                    pw.Text('Date: $reportDate', style: pw.TextStyle(fontSize: 9)),
+                  ],
+                ),
+                pw.SizedBox(height: 5),
+              ],
+              // REPEATING TABLE HEADER
+              pw.Table(
+                tableWidth: pw.TableWidth.max,
+                border: pw.TableBorder.all(color: PdfColors.black, width: 0.5),
+                columnWidths: {
+                  0: const pw.FlexColumnWidth(1.2), // DATE
+                  1: const pw.FlexColumnWidth(3.0), // DETAILS
+                  2: const pw.FlexColumnWidth(0.8), // CTNS
+                  3: const pw.FlexColumnWidth(1.2), // AMOUNT
+                  4: const pw.FlexColumnWidth(1.2), // RATE
+                  5: const pw.FlexColumnWidth(1.2), // T.RATE
+                  6: const pw.FlexColumnWidth(1.8), // TOTAL
+                },
+                children: [
+                  pw.TableRow(
+                    children: [
+                      'DATE', 'DETAILS', 'CTNS', 'AMOUNT', 'RATE', 'T.RATE', 'TOTAL'
+                    ].map((text) => pw.Container(
+                      padding: const pw.EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+                      alignment: pw.Alignment.center,
+                      child: pw.Text(
+                        text, 
+                        style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 13),
+                        softWrap: false, 
+                      ),
+                    )).toList(),
+                  ),
+                ],
+              ),
+            ],
+          );
+        },
+        footer: (context) {
+          return pw.Container(
+            alignment: pw.Alignment.centerRight,
+            margin: const pw.EdgeInsets.only(top: 10),
+            child: pw.Text(
+              'Page ${context.pageNumber} of ${context.pagesCount}',
+              style: pw.TextStyle(fontSize: 10, color: PdfColors.grey700),
+            ),
+          );
+        },
+        build: (context) => [
+          pw.Table(
+            tableWidth: pw.TableWidth.max,
+            border: pw.TableBorder(
+              left: pw.BorderSide(color: PdfColors.black, width: 0.5),
+              right: pw.BorderSide(color: PdfColors.black, width: 0.5),
+              bottom: pw.BorderSide(color: PdfColors.black, width: 0.5),
+              verticalInside: pw.BorderSide(color: PdfColors.black, width: 0.5),
+              horizontalInside: pw.BorderSide(color: PdfColors.black, width: 0.5),
+            ),
+            columnWidths: {
+              0: const pw.FlexColumnWidth(1.2), // DATE
+              1: const pw.FlexColumnWidth(3.0), // DETAILS
+              2: const pw.FlexColumnWidth(0.8), // CTNS
+              3: const pw.FlexColumnWidth(1.2), // AMOUNT
+              4: const pw.FlexColumnWidth(1.2), // RATE
+              5: const pw.FlexColumnWidth(1.2), // T.RATE
+              6: const pw.FlexColumnWidth(1.8), // TOTAL
+            },
+            children: [
+              // Data Rows
+              ...oemRows.expand((row) {
+                return row.parts.asMap().entries.map((partEntry) {
+                  final index = partEntry.key;
+                  final part = partEntry.value;
+                  return pw.TableRow(
+                    verticalAlignment: pw.TableCellVerticalAlignment.middle,
+                    children: [
+                      _tableCell(index == 0 ? row.date : '', align: pw.Alignment.center, fontSize: 11),
+                      _tableCell(
+                        _customWrap(index == 0 ? row.details : part.details),
+                        align: pw.Alignment.center,
+                        isBold: true,
+                        wrap: true, 
+                        fontSize: 11, 
+                      ),
+                      _tableCell(index == 0 ? row.ctns : '', align: pw.Alignment.center, fontSize: 11),
+                      _tableCell(part.amount, align: pw.Alignment.centerRight, fontSize: 11),
+                      _tableCell(part.rate, align: pw.Alignment.centerRight, fontSize: 11),
+                      _tableCell(part.tRate, align: pw.Alignment.centerRight, fontSize: 11),
+                      _tableCell(part.total, align: pw.Alignment.centerRight, isBold: true, fontSize: 11),
+                    ],
+                  );
+                });
+              }).toList(),
+              // Grand Total Row
+              pw.TableRow(
+                children: [
+                  ...List.generate(6, (index) => pw.Container(
+                    height: 25,
+                    decoration: const pw.BoxDecoration(
+                      border: pw.Border(top: pw.BorderSide(color: PdfColors.black, width: 0.5)),
+                    ),
+                    alignment: index == 1 ? pw.Alignment.center : null,
+                    child: index == 1 
+                      ? pw.Text('G.TOTAL', style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 15, color: PdfColors.red700))
+                      : null,
+                  )),
+                  pw.Container(
+                    height: 25,
+                    decoration: const pw.BoxDecoration(
+                      border: pw.Border(top: pw.BorderSide(color: PdfColors.black, width: 0.5)),
+                    ),
+                    padding: const pw.EdgeInsets.symmetric(horizontal: 4),
+                    alignment: pw.Alignment.centerRight,
+                    child: pw.FittedBox(
+                      fit: pw.BoxFit.scaleDown,
+                      child: pw.Text(
+                        gTotal.toStringAsFixed(2), 
+                        style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 13),
+                        softWrap: false,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+
+    return pdf.save();
+  }
+
+  pw.Widget _multiPartCell(List<String> values, {required pw.Alignment align, bool isBold = false}) {
+    return pw.Container(
+      child: pw.Column(
+        children: values.asMap().entries.map((entry) {
+          final index = entry.key;
+          final value = entry.value;
+          final content = pw.Text(
+            value,
+            style: pw.TextStyle(
+              fontSize: 13,
+              fontWeight: isBold ? pw.FontWeight.bold : pw.FontWeight.normal,
+            ),
+            textAlign: align == pw.Alignment.centerRight ? pw.TextAlign.right : (align == pw.Alignment.center ? pw.TextAlign.center : pw.TextAlign.left),
+          );
+
+          return pw.Container(
+            width: double.infinity,
+            padding: const pw.EdgeInsets.all(4),
+            decoration: index > 0 ? const pw.BoxDecoration(
+              border: pw.Border(top: pw.BorderSide(color: PdfColors.black, width: 0.5)),
+            ) : null,
+            child: value.isEmpty 
+              ? content 
+              : pw.FittedBox(
+                  fit: pw.BoxFit.scaleDown,
+                  alignment: align,
+                  child: content,
+                ),
+          );
+        }).toList(),
+      ),
+    );
+  }
+
+  pw.Widget _tableCell(String text, {pw.Alignment align = pw.Alignment.center, bool isBold = false, bool wrap = false, double fontSize = 13}) {
+    final content = pw.Text(
+      text,
+      style: pw.TextStyle(
+        fontSize: fontSize,
+        fontWeight: isBold ? pw.FontWeight.bold : pw.FontWeight.normal,
+      ),
+      softWrap: wrap,
+    );
+
+    return pw.Container(
+      padding: const pw.EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+      alignment: align,
+      child: (wrap || text.isEmpty)
+        ? content
+        : pw.FittedBox(
+            fit: pw.BoxFit.scaleDown,
+            alignment: align,
+            child: content,
+          ),
+    );
+  }
+
+  String _customWrap(String text) {
+    if (text.isEmpty) return '';
+    final List<String> words = text.split(' ');
+    String result = '';
+    String currentLine = '';
+    
+    for (int i = 0; i < words.length; i++) {
+      if (currentLine.isEmpty) {
+        currentLine = words[i];
+      } else {
+        currentLine += ' ${words[i]}';
+      }
+      
+      if (currentLine.length > 10 && i < words.length - 1) {
+        result += '$currentLine\n';
+        currentLine = '';
+      }
+    }
+    result += currentLine;
+    return result;
+  }
+
+  String _wrapDetails(String text) {
+    if (text.length <= 25) return text;
+    final List<String> words = text.split(' ');
+    String wrapped = '';
+    String line = '';
+    for (String word in words) {
+      if ((line + word).length > 25) {
+        wrapped += '$line\n';
+        line = '$word ';
+      } else {
+        line += '$word ';
+      }
+    }
+    wrapped += line.trim();
+    return wrapped;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('OEM REPORT'),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.share),
+            onPressed: () async {
+              final pdfBytes = await _buildPdf(PdfPageFormat.a4);
+              await Printing.sharePdf(bytes: pdfBytes, filename: 'OEM_Report.pdf');
+            },
+          ),
+          IconButton(
+            icon: const Icon(Icons.print),
+            onPressed: () async {
+              final pdfBytes = await _buildPdf(PdfPageFormat.a4);
+              await Printing.layoutPdf(onLayout: (format) async => pdfBytes);
+            },
+          ),
+        ],
+      ),
+      body: PdfPreview(
+        build: (format) => _buildPdf(format),
+        allowPrinting: false,
+        allowSharing: false,
+      ),
+    );
+  }
+}
