@@ -9,6 +9,8 @@ import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
 import 'package:digital_accounts/database_helper.dart';
+import 'utils/adaptive_layout.dart';
+import 'number_formatting.dart';
 
 class FilteredPartiesPage extends StatefulWidget {
   final String title;
@@ -301,16 +303,20 @@ class _FilteredPartiesPageState extends State<FilteredPartiesPage> {
     return Scaffold(
       backgroundColor: const Color(0xFFF8F9FE),
       appBar: _buildAppBar(),
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.all(16.0),
-            child: _buildSearchBar(),
-          ),
-          Expanded(
-            child: _buildPartiesList(displayParties),
-          ),
-        ],
+      body: SafeArea(
+        left: false,
+        right: false,
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: _buildSearchBar(),
+            ),
+            Expanded(
+              child: _buildPartiesList(displayParties),
+            ),
+          ],
+        ),
       ),
       floatingActionButton: _isSelectionMode ? null : FloatingActionButton.extended(
         onPressed: () => _openPdfPreview(displayParties),
@@ -366,7 +372,7 @@ class _FilteredPartiesPageState extends State<FilteredPartiesPage> {
       );
     }
     return ListView.builder(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
+      padding: AdaptiveLayout.getAdaptivePadding(context, portraitH: 16, landscapeH: 8, portraitV: 8, landscapeV: 8, bottomBreath: AdaptiveLayout.kBottomPadding),
       itemCount: parties.length,
       itemBuilder: (context, index) {
         final party = parties[index];
@@ -423,7 +429,7 @@ class _FilteredPartiesPageState extends State<FilteredPartiesPage> {
                 }
               },
               child: Padding(
-                padding: const EdgeInsets.all(16),
+                padding: AdaptiveLayout.getAdaptivePadding(context, portraitH: 16, landscapeH: 8, portraitV: 16, landscapeV: 16),
                 child: Row(
                   children: [
                     if (_isSelectionMode)
@@ -475,7 +481,7 @@ class _FilteredPartiesPageState extends State<FilteredPartiesPage> {
                           const SizedBox(height: 4),
                           MarqueeWidget(
                             child: Text(
-                              'BALANCE: ₹${amount.abs().toStringAsFixed(2)}',
+                              'BALANCE: ₹${formatAmountDisplay(amount.abs())}',
                               style: TextStyle(
                                 color: Colors.grey.shade600,
                                 fontSize: 12,
@@ -575,13 +581,13 @@ class _PdfViewerPageState extends State<PdfViewerPage> {
               pw.Column(
                 children: [
                   pw.Text('TO COLLECT', style: pw.TextStyle(fontSize: 10, color: PdfColors.grey)),
-                  pw.Text('₹${totalToCollect.toStringAsFixed(2)}', style: pw.TextStyle(fontSize: 18, fontWeight: pw.FontWeight.bold, color: PdfColors.green)),
+                  pw.Text('₹${formatAmountDisplay(totalToCollect)}', style: pw.TextStyle(fontSize: 18, fontWeight: pw.FontWeight.bold, color: PdfColors.green)),
                 ],
               ),
               pw.Column(
                 children: [
                   pw.Text('TO PAY', style: pw.TextStyle(fontSize: 10, color: PdfColors.grey)),
-                  pw.Text('₹${totalToPay.toStringAsFixed(2)}', style: pw.TextStyle(fontSize: 18, fontWeight: pw.FontWeight.bold, color: PdfColors.red)),
+                  pw.Text('₹${formatAmountDisplay(totalToPay)}', style: pw.TextStyle(fontSize: 18, fontWeight: pw.FontWeight.bold, color: PdfColors.red)),
                 ],
               ),
             ],
@@ -599,7 +605,7 @@ class _PdfViewerPageState extends State<PdfViewerPage> {
               return [
                 (index + 1).toString(),
                 p['name'].toString().toUpperCase(),
-                '₹${balance.abs().toStringAsFixed(2)}',
+                '₹${formatAmountDisplay(balance.abs())}',
                 balance >= 0 ? 'COLLECT' : 'PAY',
               ];
             }),

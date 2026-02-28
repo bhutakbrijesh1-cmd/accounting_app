@@ -1,4 +1,5 @@
 import 'package:digital_accounts/database_helper.dart';
+import 'package:digital_accounts/utils/adaptive_layout.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -30,24 +31,24 @@ class _ReportsPageState extends State<ReportsPage> {
         elevation: 1,
       ),
       body: SafeArea(
-      left: false,
-      top: false,
-      child: FutureBuilder<List<Map<String, dynamic>>>(
-      future: _partiesFuture,
-      builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(child: CircularProgressIndicator());
-          } else if (snapshot.hasError) {
-            return Center(child: Text('Error: ${snapshot.error}'));
-          }
+        left: false,
+        right: false,
+        child: FutureBuilder<List<Map<String, dynamic>>>(
+          future: _partiesFuture,
+          builder: (context, snapshot) {
+            if (snapshot.connectionState == ConnectionState.waiting) {
+              return const Center(child: CircularProgressIndicator());
+            } else if (snapshot.hasError) {
+              return Center(child: Text('Error: ${snapshot.error}'));
+            }
 
-          final parties = snapshot.data ?? [];
-          if (parties.isEmpty) {
-            return const Center(child: Text('No data to display.'));
-          }
+            final parties = snapshot.data ?? [];
+            if (parties.isEmpty) {
+              return const Center(child: Text('No data to display.'));
+            }
 
-          return SingleChildScrollView(
-            padding: const EdgeInsets.all(16.0),
+            return SingleChildScrollView(
+              padding: AdaptiveLayout.getAdaptivePadding(context, portraitH: 16.0, landscapeH: 8.0, portraitV: 16.0, landscapeV: 8.0, bottomBreath: AdaptiveLayout.kBottomPadding),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [

@@ -8,6 +8,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:syncfusion_flutter_xlsio/xlsio.dart' as xlsio;
 import 'dart:io';
 import 'database_helper.dart';
+import 'utils/adaptive_layout.dart';
 
 class PartyNotesPage extends StatefulWidget {
   final int partyId;
@@ -261,13 +262,17 @@ class _PartyNotesPageState extends State<PartyNotesPage> with TickerProviderStat
             onTap: () {
               if (_editingCellKey != null) setState(() => _editingCellKey = null);
             },
-            child: Column(
-              children: [
-                if (!_isFocusMode && !isLandscape) _buildToggleSwitch(),
-                Expanded(
-                  child: _isExcelMode ? _buildExcelView() : _buildWordView(),
-                ),
-              ],
+            child: SafeArea(
+              left: false,
+              right: true,
+              child: Column(
+                children: [
+                  if (!_isFocusMode && !isLandscape) _buildToggleSwitch(),
+                  Expanded(
+                    child: _isExcelMode ? _buildExcelView() : _buildWordView(),
+                  ),
+                ],
+              ),
             ),
           );
         },
@@ -380,7 +385,7 @@ class _PartyNotesPageState extends State<PartyNotesPage> with TickerProviderStat
     return LayoutBuilder(
       builder: (context, constraints) {
         final double screenWidth = constraints.maxWidth;
-        const double indexWidth = 40.0;
+        const double indexWidth = 52.0;
         final int colCount = _headers.isNotEmpty ? _headers.length : 4;
         
         // Calculate width to fit all headers if count <= 4, otherwise use a comfortable scrollable width
@@ -416,7 +421,7 @@ class _PartyNotesPageState extends State<PartyNotesPage> with TickerProviderStat
                           ),
                           child: Row(
                             children: [
-                              const SizedBox(width: 40), // Index Column Space
+                              const SizedBox(width: 52), // Index Column Space
                               ..._headers.asMap().entries.map((entry) {
                                 int idx = entry.key;
                                 String h = entry.value;
@@ -456,7 +461,7 @@ class _PartyNotesPageState extends State<PartyNotesPage> with TickerProviderStat
                           child: Scrollbar(
                             controller: _verticalController,
                             child: ListView.builder(
-                              padding: EdgeInsets.zero,
+                              padding: const EdgeInsets.only(bottom: AdaptiveLayout.kBottomPadding),
                               controller: _verticalController,
                               physics: const BouncingScrollPhysics(),
                               itemCount: _rows.length,
@@ -470,7 +475,7 @@ class _PartyNotesPageState extends State<PartyNotesPage> with TickerProviderStat
                                           behavior: HitTestBehavior.opaque,
                                           onLongPress: () => _showRowOptions(rowIdx),
                                           child: Container(
-                                            width: 40,
+                                            width: 52,
                                             constraints: const BoxConstraints(minHeight: 45),
                                             alignment: Alignment.center,
                                             decoration: const BoxDecoration(
@@ -842,7 +847,7 @@ class _PartyNotesPageState extends State<PartyNotesPage> with TickerProviderStat
   Widget _buildWordView() {
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-      padding: const EdgeInsets.all(24),
+      padding: const EdgeInsets.fromLTRB(24, 24, 24, AdaptiveLayout.kBottomPadding),
       decoration: BoxDecoration(
         color: const Color(0xFFF8F9FA),
         borderRadius: BorderRadius.circular(8),

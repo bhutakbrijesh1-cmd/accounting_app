@@ -60,7 +60,7 @@ class DatabaseHelper {
     final String path = join(await getDatabasesPath(), 'accounting_app.db');
     return openDatabase(
       path,
-      version: 16,
+      version: 17,
       onCreate: _onCreate,
       onUpgrade: _onUpgrade,
       onConfigure: (db) async {
@@ -103,6 +103,9 @@ class DatabaseHelper {
         FOREIGN KEY (party_id) REFERENCES parties (id) ON DELETE CASCADE
       )
     ''');
+    
+    // Create Index for faster queries
+    await db.execute('CREATE INDEX IF NOT EXISTS idx_transactions_party_date ON transactions(party_id, date)');
     await _createBinTable(db);
     await _createPaymentModesTable(db);
     await _createDraftsTable(db);
@@ -149,9 +152,17 @@ class DatabaseHelper {
     if (oldVersion < 4) {
       try {
         await db.execute('ALTER TABLE transactions ADD COLUMN highlighted_fields TEXT');
+        await db.execute('ALTER TABLE transactions ADD COLUMN highlight_color INTEGER');
       } catch (e) {
-        // Ignore
+        // Safe
       }
+    }
+    if (oldVersion < 17) {
+       try {
+         await db.execute('CREATE INDEX IF NOT EXISTS idx_transactions_party_date ON transactions(party_id, date)');
+       } catch (e) {
+         // Index might already exist
+       }
     }
     if (oldVersion < 5) {
       try {
@@ -731,28 +742,18 @@ class DatabaseHelper {
 
   Future<List<Map<String, dynamic>>> getPartiesWithBalance() async {
     final db = await instance.database;
-    final List<Map<String, dynamic>> parties = await db.rawQuery('''
-        SELECT p.*, MAX(t.date) as last_transaction_date
+    // Optimized single query to get all party details and balance
+    final List<Map<String, dynamic>> results = await db.rawQuery('''
+        SELECT 
+          p.*, 
+          MAX(t.date) as last_transaction_date,
+          COALESCE(SUM(t.total_debit), 0) - COALESCE(SUM(t.credit), 0) as balance
         FROM parties p
         LEFT JOIN transactions t ON p.id = t.party_id
         GROUP BY p.id
+        ORDER BY p.name ASC
     ''');
-
-    final List<Map<String, dynamic>> partiesWithBalance = [];
-
-    for (final party in parties) {
-      final List<Map<String, dynamic>> transactions = await db.query('transactions', columns: ['total_debit', 'credit'], where: 'party_id = ?', whereArgs: [party['id']]);
-      double totalDebit = 0;
-      double totalCredit = 0;
-      for (var tx in transactions) {
-        totalDebit += (tx['total_debit'] as num?)?.toDouble() ?? 0.0;
-        totalCredit += (tx['credit'] as num?)?.toDouble() ?? 0.0;
-      }
-      final mutableParty = Map<String, dynamic>.from(party);
-      mutableParty['balance'] = totalDebit - totalCredit;
-      partiesWithBalance.add(mutableParty);
-    }
-    return partiesWithBalance;
+    return results;
   }
   
   Future<List<Map<String, dynamic>>> getTransactionsForParty(int partyId, {DateTime? startDate, DateTime? endDate}) async {
@@ -774,6 +775,90 @@ class DatabaseHelper {
       whereArgs: whereArgs,
       orderBy: 'substr(date, 1, 10) ASC, (CASE WHEN total_debit > 0 THEN 0 ELSE 1 END) ASC, date ASC, id ASC',
     );
+  }
+  Future<Map<String, dynamic>?> getTransactionById(int id) async {
+    final db = await instance.database;
+    final results = await db.query('transactions', where: 'id = ?', whereArgs: [id]);
+    return results.isNotEmpty ? results.first : null;
+  }
+  Future<Map<String, dynamic>> getTransactionsWindow(int partyId, int targetTxId) async {
+    final db = await instance.database;
+    const orderBy = 'substr(date, 1, 10) ASC, (CASE WHEN total_debit > 0 THEN 0 ELSE 1 END) ASC, date ASC, id ASC';
+    
+    // 1. Get all IDs to find the exact ordinal position
+    final List<Map<String, dynamic>> idMaps = await db.query(
+      'transactions',
+      columns: ['id'],
+      where: 'party_id = ?',
+      whereArgs: [partyId],
+      orderBy: orderBy,
+    );
+    
+    final ids = idMaps.map((m) => m['id'] as int).toList();
+    final targetIndex = ids.indexOf(targetTxId);
+    
+    if (targetIndex == -1) return {'transactions': [], 'openingBalance': 0.0};
+    
+    final startIndex = (targetIndex - 25).clamp(0, ids.length - 1);
+    final endIndex = (targetIndex + 25).clamp(0, ids.length - 1);
+    
+    debugPrint('GetTransactionsWindow: TargetIdx=$targetIndex, Start=$startIndex, End=$endIndex, Total=${ids.length}, ResultSize=${endIndex - startIndex + 1}');
+
+    final windowIds = ids.sublist(startIndex, endIndex + 1);
+    
+    // 2. Fetch Opening Balance (Sum of all preceding transactions)
+    // We fetch the target ordering criteria of the first item in the window
+    final windowStartTx = await getTransactionById(windowIds.first);
+    double openingBalance = 0.0;
+    
+    if (windowStartTx != null && startIndex > 0) {
+       final dateStr = (windowStartTx['date'] as String).substring(0, 10);
+       final typeSort = (windowStartTx['total_debit'] as num? ?? 0) > 0 ? 0 : 1;
+       final fullDate = windowStartTx['date'] as String;
+       final id = windowStartTx['id'] as int;
+
+       final result = await db.rawQuery('''
+         SELECT SUM(total_debit) as deb, SUM(credit) as cre 
+         FROM transactions 
+         WHERE party_id = ? 
+         AND (
+           substr(date, 1, 10) < ? 
+           OR (substr(date, 1, 10) = ? AND (CASE WHEN total_debit > 0 THEN 0 ELSE 1 END) < ?)
+           OR (substr(date, 1, 10) = ? AND (CASE WHEN total_debit > 0 THEN 0 ELSE 1 END) = ? AND date < ?)
+           OR (substr(date, 1, 10) = ? AND (CASE WHEN total_debit > 0 THEN 0 ELSE 1 END) = ? AND date = ? AND id < ?)
+         )
+       ''', [partyId, dateStr, dateStr, typeSort, dateStr, typeSort, fullDate, dateStr, typeSort, fullDate, id]);
+       
+       if (result.isNotEmpty) {
+          openingBalance = ((result.first['deb'] as num? ?? 0.0) - (result.first['cre'] as num? ?? 0.0)).toDouble();
+       }
+    }
+    
+    // 3. Fetch the actual rows
+    final transactions = await db.query(
+       'transactions',
+       where: 'id IN (${windowIds.join(',')})',
+       orderBy: orderBy,
+    );
+    
+    return {
+      'transactions': transactions,
+      'openingBalance': openingBalance,
+    };
+  }
+
+  Future<List<Map<String, dynamic>>> getTransactionsInRange(DateTime startDate, DateTime endDate) async {
+    final db = await instance.database;
+    final startStr = startDate.toIso8601String();
+    final endStr = endDate.toIso8601String();
+
+    return db.rawQuery('''
+      SELECT t.*, p.name as party_name 
+      FROM transactions t
+      JOIN parties p ON t.party_id = p.id
+      WHERE t.date BETWEEN ? AND ?
+      ORDER BY t.date DESC
+    ''', [startStr, endStr]);
   }
 
   // --- Pending Transactions Methods ---

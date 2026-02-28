@@ -1,0 +1,101 @@
+Resolving dependencies...
+Downloading packages...
+  archive 3.6.1 (4.0.7 available)
+  characters 1.4.0 (1.4.1 available)
+  cross_file 0.3.5+1 (0.3.5+2 available)
+  ffi 2.1.4 (2.2.0 available)
+  file_picker 8.3.7 (10.3.10 available)
+  fl_chart 0.68.0 (1.1.1 available)
+  flutter_lints 3.0.2 (6.0.0 available)
+  hooks 1.0.0 (1.0.1 available)
+  image 4.3.0 (4.7.2 available)
+  intl 0.19.0 (0.20.2 available)
+  jiffy 6.3.2 (6.4.4 available)
+  lints 3.0.0 (6.1.0 available)
+  matcher 0.12.17 (0.12.18 available)
+  material_color_utilities 0.11.1 (0.13.0 available)
+  meta 1.17.0 (1.18.1 available)
+  path_provider_foundation 2.5.1 (2.6.0 available)
+  petitparser 7.0.1 (7.0.2 available)
+  share_plus 10.1.4 (12.0.1 available)
+  share_plus_platform_interface 5.0.2 (6.1.0 available)
+  shared_preferences_android 2.4.18 (2.4.20 available)
+  source_span 1.10.1 (1.10.2 available)
+  sqlite3 3.1.4 (3.1.5 available)
+  syncfusion_flutter_core 29.2.11 (32.2.4 available)
+  syncfusion_flutter_xlsio 29.2.11 (32.2.4 available)
+  syncfusion_officecore 29.2.11 (32.2.4 available)
+  test_api 0.7.7 (0.7.9 available)
+Got dependencies!
+26 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+Analyzing party_details_page.dart...                            
+
+warning - The value of the field '_isOrientationChanging' isn't used - lib\party_details_page.dart:96:8 - unused_field
+   info - Local variables should be final - lib\party_details_page.dart:366:12 - prefer_final_locals
+   info - Statements in an if should be enclosed in a block - lib\party_details_page.dart:379:43 - curly_braces_in_flow_control_structures
+   info - Statements in an if should be enclosed in a block - lib\party_details_page.dart:380:32 - curly_braces_in_flow_control_structures
+   info - Statements in an if should be enclosed in a block - lib\party_details_page.dart:381:32 - curly_braces_in_flow_control_structures
+   info - Local variables should be final - lib\party_details_page.dart:424:5 - prefer_final_locals
+   info - Local variables should be final - lib\party_details_page.dart:426:5 - prefer_final_locals
+warning - The value of the local variable 'viewInsets' isn't used - lib\party_details_page.dart:434:17 - unused_local_variable
+   info - 'dialogBackgroundColor' is deprecated and shouldn't be used. Use DialogThemeData.backgroundColor instead. This feature was deprecated after v3.27.0-0.1.pre - lib\party_details_page.dart:445:48 - deprecated_member_use
+   info - Use 'const' literals as arguments to constructors of '@immutable' classes - lib\party_details_page.dart:447:34 - prefer_const_literals_to_create_immutables
+   info - Use 'const' with the constructor to improve performance - lib\party_details_page.dart:448:25 - prefer_const_constructors
+   info - Unnecessary use of double quotes - lib\party_details_page.dart:542:53 - prefer_single_quotes
+   info - Use 'const' literals as arguments to constructors of '@immutable' classes - lib\party_details_page.dart:641:38 - prefer_const_literals_to_create_immutables
+   info - Use 'const' with the constructor to improve performance - lib\party_details_page.dart:642:29 - prefer_const_constructors
+   info - 'dialogBackgroundColor' is deprecated and shouldn't be used. Use DialogThemeData.backgroundColor instead. This feature was deprecated after v3.27.0-0.1.pre - lib\party_details_page.dart:689:50 - deprecated_member_use
+   info - Use 'const' literals as arguments to constructors of '@immutable' classes - lib\party_details_page.dart:691:36 - prefer_const_literals_to_create_immutables
+   info - Use 'const' with the constructor to improve performance - lib\party_details_page.dart:692:27 - prefer_const_constructors
+   info - Use 'const' literals as arguments to constructors of '@immutable' classes - lib\party_details_page.dart:796:40 - prefer_const_literals_to_create_immutables
+   info - Use 'const' with the constructor to improve performance - lib\party_details_page.dart:797:31 - prefer_const_constructors
+   info - Unnecessary 'await' - lib\party_details_page.dart:951:12 - unnecessary_await_in_return
+   info - Don't use 'BuildContext's across async gaps - lib\party_details_page.dart:1006:50 - use_build_context_synchronously
+   info - Don't use 'BuildContext's across async gaps - lib\party_details_page.dart:1007:72 - use_build_context_synchronously
+   info - Don't use 'BuildContext's across async gaps - lib\party_details_page.dart:1043:47 - use_build_context_synchronously
+   info - Don't use 'BuildContext's across async gaps - lib\party_details_page.dart:1044:69 - use_build_context_synchronously
+   info - Unclosed instance of 'Sink' - lib\party_details_page.dart:1075:11 - close_sinks
+   info - Local variables should be final - lib\party_details_page.dart:1924:5 - prefer_final_locals
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\party_details_page.dart:1967:46 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\party_details_page.dart:2031:51 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\party_details_page.dart:2033:70 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\party_details_page.dart:2036:55 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\party_details_page.dart:2056:66 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\party_details_page.dart:2100:64 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\party_details_page.dart:2102:83 - deprecated_member_use
+   info - Local variables should be final - lib\party_details_page.dart:2138:7 - prefer_final_locals
+warning - The value of the local variable 'startBal' isn't used - lib\party_details_page.dart:2283:12 - unused_local_variable
+   info - Statements in an if should be enclosed in a block - lib\party_details_page.dart:2943:40 - curly_braces_in_flow_control_structures
+   info - Statements in an if should be enclosed in a block - lib\party_details_page.dart:2944:46 - curly_braces_in_flow_control_structures
+   info - Statements in an if should be enclosed in a block - lib\party_details_page.dart:2945:47 - curly_braces_in_flow_control_structures
+   info - Statements in an if should be enclosed in a block - lib\party_details_page.dart:2946:46 - curly_braces_in_flow_control_structures
+   info - Statements in an if should be enclosed in a block - lib\party_details_page.dart:2947:44 - curly_braces_in_flow_control_structures
+   info - Statements in an if should be enclosed in a block - lib\party_details_page.dart:2948:46 - curly_braces_in_flow_control_structures
+   info - Statements in an if should be enclosed in a block - lib\party_details_page.dart:2949:46 - curly_braces_in_flow_control_structures
+   info - Statements in an if should be enclosed in a block - lib\party_details_page.dart:2950:51 - curly_braces_in_flow_control_structures
+   info - Statements in an if should be enclosed in a block - lib\party_details_page.dart:2951:43 - curly_braces_in_flow_control_structures
+   info - Statements in an if should be enclosed in a block - lib\party_details_page.dart:2952:49 - curly_braces_in_flow_control_structures
+   info - Unnecessary use of double quotes - lib\party_details_page.dart:3968:47 - prefer_single_quotes
+   info - Unnecessary use of double quotes - lib\party_details_page.dart:3969:41 - prefer_single_quotes
+   info - Unnecessary use of double quotes - lib\party_details_page.dart:3975:54 - prefer_single_quotes
+warning - The operand can't be 'null', so the condition is always 'true' - lib\party_details_page.dart:3981:17 - unnecessary_null_comparison
+   info - Statements in a for should be enclosed in a block - lib\party_details_page.dart:4212:41 - curly_braces_in_flow_control_structures
+   info - Unnecessary use of double quotes - lib\party_details_page.dart:4260:40 - prefer_single_quotes
+   info - Unnecessary use of double quotes - lib\party_details_page.dart:4262:31 - prefer_single_quotes
+   info - Unnecessary use of double quotes - lib\party_details_page.dart:4266:31 - prefer_single_quotes
+   info - Unnecessary use of double quotes - lib\party_details_page.dart:4270:31 - prefer_single_quotes
+   info - Unnecessary use of double quotes - lib\party_details_page.dart:4276:32 - prefer_single_quotes
+   info - Unnecessary use of double quotes - lib\party_details_page.dart:4280:31 - prefer_single_quotes
+   info - Unnecessary use of double quotes - lib\party_details_page.dart:4353:40 - prefer_single_quotes
+   info - Unnecessary use of double quotes - lib\party_details_page.dart:4355:30 - prefer_single_quotes
+   info - Unnecessary use of double quotes - lib\party_details_page.dart:4359:30 - prefer_single_quotes
+   info - Unnecessary use of double quotes - lib\party_details_page.dart:4363:30 - prefer_single_quotes
+   info - Unnecessary use of double quotes - lib\party_details_page.dart:4369:31 - prefer_single_quotes
+   info - Unnecessary use of double quotes - lib\party_details_page.dart:4373:30 - prefer_single_quotes
+warning - The declaration '_buildTableHeader' isn't referenced - lib\party_details_page.dart:4477:10 - unused_element
+   info - Unnecessary use of double quotes - lib\party_details_page.dart:5375:61 - prefer_single_quotes
+   info - Unnecessary use of double quotes - lib\party_details_page.dart:5443:92 - prefer_single_quotes
+   info - Unnecessary use of double quotes - lib\party_details_page.dart:5471:80 - prefer_single_quotes
+   info - Unnecessary use of double quotes - lib\party_details_page.dart:5475:84 - prefer_single_quotes
+

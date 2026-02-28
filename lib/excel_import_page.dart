@@ -15,6 +15,8 @@ import 'database_helper.dart';
 import 'number_formatting.dart';
 import 'utils/excel_color_parser.dart'; // Still used for fallback/types
 import 'utils/advanced_excel_parser.dart'; // <--- NEW
+import 'utils/adaptive_layout.dart';
+import 'global_refresh_notifier.dart';
 
 // --- MODELS & ENUMS ---
 enum RowStatus { valid, partyNotFound, validationError }
@@ -1052,7 +1054,7 @@ class _ExcelImportPageState extends State<ExcelImportPage> with SingleTickerProv
 
     final totalCount = _selectedCells.length;
     final numericCount = values.length;
-    final equation = values.map((v) => v % 1 == 0 ? v.toInt().toString() : v.toStringAsFixed(2)).join(' + ');
+    final equation = values.map((v) => formatAmountDisplay(v)).join(' + ');
 
     return {
       'sum': total,
@@ -1072,7 +1074,7 @@ class _ExcelImportPageState extends State<ExcelImportPage> with SingleTickerProv
      
       final stats = _calculateSumStats();
       final double s = stats['sum'];
-      final sumStr = s % 1 == 0 ? s.toInt().toString() : s.toStringAsFixed(2);
+      final sumStr = formatAmountDisplay(s);
       
       final Map<String, String> displayValues = {
         'SUM': sumStr,
@@ -1132,7 +1134,7 @@ class _ExcelImportPageState extends State<ExcelImportPage> with SingleTickerProv
     final int num = stats['num'];
     final String equation = stats['equation'];
     
-    final formattedTotal = total % 1 == 0 ? total.toInt() : total.toStringAsFixed(2);
+    final formattedTotal = formatAmountDisplay(total);
     
     if (_showSumDetails) {
        return '$formattedTotal = $equation';
@@ -1621,10 +1623,8 @@ class _ExcelImportPageState extends State<ExcelImportPage> with SingleTickerProv
         : null,
       floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
       body: SafeArea(
-      left: false, // Ensure camera side is filled
-      right: true, // Ensure nav bar is protected
-      top: !_isFullScreen,
-      bottom: !_isFullScreen, // Respect full screen toggle, otherwise safe
+        left: false,
+        right: false,
       child: GestureDetector(
           onScaleUpdate: (details) {
              // Prevent gesture if scrolling or dragging
@@ -1679,7 +1679,7 @@ class _ExcelImportPageState extends State<ExcelImportPage> with SingleTickerProv
         case 'SUM': 
         default:
            final double s = stats['sum'];
-           smartBoxValue = s % 1 == 0 ? s.toInt().toString() : s.toStringAsFixed(2);
+           smartBoxValue = formatAmountDisplay(s);
            break;
       }
     }
@@ -1844,7 +1844,7 @@ class _ExcelImportPageState extends State<ExcelImportPage> with SingleTickerProv
       mainAxisSize: MainAxisSize.min,
       children: [
         Text(label, style: TextStyle(fontSize: 10, fontWeight: FontWeight.w900, color: color.withValues(alpha: 0.7))),
-        Text('₹${amount.toStringAsFixed(2)}', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w900, color: color)),
+        Text('₹${formatAmountDisplay(amount)}', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w900, color: color)),
       ],
     );
   }
@@ -2903,7 +2903,7 @@ class _ExcelImportPageState extends State<ExcelImportPage> with SingleTickerProv
     // --- REORDER MODE UI ---
     if (_isReorderMode) {
        return Container(
-         margin: const EdgeInsets.fromLTRB(12, 4, 12, 0),
+         margin: AdaptiveLayout.isLandscape(context) ? const EdgeInsets.fromLTRB(4, 4, 4, 0) : const EdgeInsets.fromLTRB(12, 4, 12, 0),
          decoration: BoxDecoration(
            color: Colors.white,
            borderRadius: BorderRadius.circular(12),
@@ -3038,7 +3038,7 @@ class _ExcelImportPageState extends State<ExcelImportPage> with SingleTickerProv
     }
 
     return Container(
-      margin: const EdgeInsets.fromLTRB(12, 4, 12, 0),
+      margin: AdaptiveLayout.isLandscape(context) ? const EdgeInsets.fromLTRB(4, 4, 4, 0) : const EdgeInsets.fromLTRB(12, 4, 12, 0),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(12),
@@ -3210,6 +3210,7 @@ class _ExcelImportPageState extends State<ExcelImportPage> with SingleTickerProv
                          // Virtualized Body
                          Expanded(
                            child: ListView.builder(
+                             padding: AdaptiveLayout.getAdaptivePadding(context, portraitH: 0, landscapeH: 0, portraitV: 0, landscapeV: 0, bottomBreath: AdaptiveLayout.kBottomPadding),
                              key: _dataAreaKey,
                              controller: _verticalControllerRight,
                              physics: _isSumMode ? const NeverScrollableScrollPhysics() : const ClampingScrollPhysics(),

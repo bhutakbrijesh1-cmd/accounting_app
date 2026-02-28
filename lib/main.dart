@@ -14,6 +14,10 @@ import 'database_helper.dart';
 import 'excel_import_page.dart';
 import 'filtered_parties_page.dart';
 import 'pending_transactions_page.dart';
+import 'day_book_page.dart';
+import 'utils/adaptive_layout.dart';
+import 'number_formatting.dart';
+import 'global_refresh_notifier.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 enum SortOption { az, za, newest, oldest }
@@ -92,6 +96,10 @@ class _DashboardPageState extends State<DashboardPage> with TickerProviderStateM
     super.initState();
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.manual, overlays: SystemUiOverlay.values);
     _refreshParties();
+    
+    // Listen for global refresh events
+    GlobalRefreshNotifier.instance.addListener(_onGlobalRefresh);
+    
     _searchController.addListener(() {
       setState(() {
         _searchQuery = _searchController.text;
@@ -103,7 +111,7 @@ class _DashboardPageState extends State<DashboardPage> with TickerProviderStateM
        vsync: this,
        duration: const Duration(milliseconds: 300),
     );
-    _spacerAnimation = CurvedAnimation(parent: _spacerController, curve: Curves.easeOutBack); // Bounce effect?
+    _spacerAnimation = CurvedAnimation(parent: _spacerController, curve: Curves.easeOutQuint); // Smoother Fluid Reveal
     
     // Summary Animation (starts visible)
     _summaryController = AnimationController(
@@ -149,6 +157,7 @@ class _DashboardPageState extends State<DashboardPage> with TickerProviderStateM
 
   @override
   void dispose() {
+    GlobalRefreshNotifier.instance.removeListener(_onGlobalRefresh);
     for (var timer in _deleteTimers.values) {
       timer.cancel();
     }
@@ -159,6 +168,12 @@ class _DashboardPageState extends State<DashboardPage> with TickerProviderStateM
     _spacerController.dispose();
     _summaryController.dispose();
     super.dispose();
+  }
+  
+  void _onGlobalRefresh() {
+    if (mounted) {
+      _refreshParties();
+    }
   }
 
   void _refreshParties() {
@@ -726,106 +741,117 @@ class _DashboardPageState extends State<DashboardPage> with TickerProviderStateM
         }
       },
       child: Scaffold(
-      appBar: _isSelectionMode ? _buildSelectionAppBar() : AppBar(
-        title: const Text('DASHBOARD', 
-          style: TextStyle(
-            fontWeight: FontWeight.w900, 
-            letterSpacing: 2.0,
-            fontSize: 20,
-          )
-        ),
-        elevation: 0,
-        flexibleSpace: Container(
-          decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              colors: [Color(0xFF0A192F), Color(0xFF1A237E)],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
-          ),
-        ),
-      ),
-      drawer: _isSelectionMode ? null : Drawer(
-        child: ListView(
-          padding: EdgeInsets.zero,
-          children: [
-            DrawerHeader(
-              decoration: BoxDecoration(
-                color: Theme.of(context).primaryColor,
-              ),
-              child: const Text(
-                'More Options',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 24,
+        drawer: _isSelectionMode ? null : Drawer(
+          child: ListView(
+            padding: EdgeInsets.zero,
+            children: [
+              DrawerHeader(
+                decoration: BoxDecoration(
+                  color: Theme.of(context).primaryColor,
+                ),
+                child: const Text(
+                  'More Options',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 24,
+                  ),
                 ),
               ),
-            ),
-            ListTile(
-              leading: const Icon(Icons.pending_actions_rounded, color: Colors.amber),
-              title: const Text('Pending Transactions', style: TextStyle(fontWeight: FontWeight.bold, color: Colors.amber)),
-              onTap: () async {
-                Navigator.pop(context);
-                final result = await Navigator.push(context, MaterialPageRoute(builder: (context) => const PendingTransactionsPage()));
-                if (result == true && mounted) {
-                  _refreshParties(); // Refresh if something changed
-                }
-              },
-            ),
-            const Divider(),
-            ListTile(
-              leading: const Icon(Icons.analytics_rounded),
-              title: const Text('Reports & Analytics'),
-              onTap: () {
-                Navigator.pop(context);
-                Navigator.push(context, MaterialPageRoute(builder: (context) => const ReportsPage()));
-              },
-            ),
+              ListTile(
+                leading: const Icon(Icons.pending_actions_rounded, color: Colors.amber),
+                title: const Text('Pending Transactions', style: TextStyle(fontWeight: FontWeight.bold, color: Colors.amber)),
+                onTap: () async {
+                  Navigator.pop(context);
+                  final result = await Navigator.push(context, MaterialPageRoute(builder: (context) => const PendingTransactionsPage()));
+                  if (result == true && mounted) {
+                    _refreshParties(); // Refresh if something changed
+                  }
+                },
+              ),
+              const Divider(),
+              ListTile(
+                leading: const Icon(Icons.menu_book_rounded, color: Color(0xFF1A237E)),
+                title: const Text('Day Book & Reports', style: TextStyle(fontWeight: FontWeight.bold)),
+                onTap: () {
+                  Navigator.pop(context);
+                  Navigator.push(context, MaterialPageRoute(builder: (context) => const DayBookPage()));
+                },
+              ),
+              ListTile(
+                leading: const Icon(Icons.analytics_rounded),
+                title: const Text('Reports & Analytics'),
+                onTap: () {
+                  Navigator.pop(context);
+                  Navigator.push(context, MaterialPageRoute(builder: (context) => const ReportsPage()));
+                },
+              ),
 
-            ListTile(
-              leading: const Icon(Icons.delete_sweep_rounded),
-              title: const Text('Recycle Bin'),
-              onTap: () {
-                Navigator.pop(context);
-                Navigator.push(context, MaterialPageRoute(builder: (context) => const BinPage()));
-              },
-            ),
-            ListTile(
-              leading: const Icon(Icons.backup),
-              title: const Text('Backup Data'),
-              onTap: () {
-                // TODO: Handle backup
-                Navigator.pop(context);
-              },
-            ),
-            ListTile(
-              leading: const Icon(Icons.restore),
-              title: const Text('Restore Data'),
-              onTap: () {
-                // TODO: Handle restore
-                Navigator.pop(context);
-              },
-            ),
-            ListTile(
-              leading: const Icon(Icons.settings),
-              title: const Text('Settings'),
-              onTap: () {
-                Navigator.pop(context);
-                Navigator.push(context, MaterialPageRoute(builder: (context) => const SettingsPage()));
-              },
-            ),
-          ],
-        ),
-      ),
-      body: Stack(
-        children: [
-          // Layer 1: Anti-Gravity Search Bar (Behind the list)
-          Positioned(
-            top: 0,
-            left: 0,
-            right: 0,
-            child: _buildAntiGravitySearchBar(),
+              ListTile(
+                leading: const Icon(Icons.delete_sweep_rounded),
+                title: const Text('Recycle Bin'),
+                onTap: () {
+                  Navigator.pop(context);
+                  Navigator.push(context, MaterialPageRoute(builder: (context) => const BinPage()));
+                },
+              ),
+              ListTile(
+                leading: const Icon(Icons.backup),
+                title: const Text('Backup Data'),
+                onTap: () {
+                  // TODO: Handle backup
+                  Navigator.pop(context);
+                },
+              ),
+              ListTile(
+                leading: const Icon(Icons.restore),
+                title: const Text('Restore Data'),
+                onTap: () {
+                  // TODO: Handle restore
+                  Navigator.pop(context);
+                },
+              ),
+              ListTile(
+                leading: const Icon(Icons.settings),
+                title: const Text('Settings'),
+                onTap: () {
+                  Navigator.pop(context);
+                  Navigator.push(context, MaterialPageRoute(builder: (context) => const SettingsPage()));
+                },
+              ),
+            ],
           ),
+        ),
+        appBar: _isSelectionMode ? _buildSelectionAppBar() : AppBar(
+          title: const Text('DASHBOARD', 
+            style: TextStyle(
+              fontWeight: FontWeight.w900, 
+              letterSpacing: 2.0,
+              fontSize: 20,
+            )
+          ),
+          elevation: 0,
+          flexibleSpace: Container(
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(
+                colors: [Color(0xFF0A192F), Color(0xFF1A237E)],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+            ),
+          ),
+        ),
+        body: SafeArea(
+          left: false,
+          right: false,
+          child: Stack(
+            children: [
+              // Layer 1: Anti-Gravity Search Bar (Behind the list)
+              Positioned(
+                top: 0,
+                left: 0,
+                right: 0,
+                child: _buildAntiGravitySearchBar(),
+              ),
           
           // Layer 2: Main Content (Scrollable)
           NotificationListener<ScrollNotification>(
@@ -842,8 +868,11 @@ class _DashboardPageState extends State<DashboardPage> with TickerProviderStateM
                 }
 
                 // 2. Dismiss Logic
-                // If sticky, and we scroll UP (positive offset) past a tiny threshold, dismiss.
-                if (_isSearchSticky && notification.metrics.pixels > 20) {
+                // FIX: User requested NO auto-close on scroll.
+                // We keep the search bar active even if they scroll down.
+                // The user can close it via Back button.
+                /*
+                if (_isSearchSticky && notification.metrics.pixels > 20 && _searchController.text.isEmpty) {
                    setState(() {
                      _isSearchSticky = false;
                      // Collapse search bar visuals
@@ -852,12 +881,9 @@ class _DashboardPageState extends State<DashboardPage> with TickerProviderStateM
                    _spacerController.reverse();
                    _summaryController.forward(); // Show summary
                    _searchFocusNode.unfocus();
-                   _searchController.clear(); // Optional: clear search on dismiss? User didn't specify, but nice for reset.
-                   // Actually user said "Reset & State Preservation", "Hide the bar smoothly".
-                   // Let's typically clear query if it was just a quick peek, but if they typed, maybe keep?
-                   // User said "ensure the Excel data list... doesn't reset". 
-                   // If I clear search controller, the list resets to full. That might be desired.
+                   _searchController.clear(); 
                 }
+                */
 
                 // 3. Visual Pull Update (Only if not sticky)
                 if (!_isSearchSticky) {
@@ -876,14 +902,13 @@ class _DashboardPageState extends State<DashboardPage> with TickerProviderStateM
             },
             child: StreamBuilder<List<Map<String, dynamic>>>(
               stream: _partiesStream,
-
-        builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(child: CircularProgressIndicator());
-          }
-          final allParties = (snapshot.data ?? [])
-              .where((party) => !_pendingDeletions.contains(party['id']))
-              .toList();
+              builder: (context, snapshot) {
+                if (snapshot.connectionState == ConnectionState.waiting) {
+                  return const Center(child: CircularProgressIndicator());
+                }
+                final allParties = (snapshot.data ?? [])
+                    .where((party) => !_pendingDeletions.contains(party['id']))
+                    .toList();
 
           allParties.sort((a, b) {
             switch (_currentSort) {
@@ -912,7 +937,7 @@ class _DashboardPageState extends State<DashboardPage> with TickerProviderStateM
           
           return ListView(
             physics: const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
-            padding: const EdgeInsets.all(16.0),
+            padding: AdaptiveLayout.getAdaptivePadding(context, portraitH: 16, landscapeH: 4, portraitV: 16, landscapeV: 8, bottomBreath: AdaptiveLayout.kBottomPadding),
             children: [
               // Spacer for Sticky Search Bar
               SizeTransition(
@@ -970,6 +995,47 @@ class _DashboardPageState extends State<DashboardPage> with TickerProviderStateM
                 ),
               ),
 
+              // Quick Actions
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: _buildQuickActionButton(
+                        context, 
+                        'DAY BOOK', 
+                        Icons.menu_book_rounded, 
+                        const Color(0xFF1A237E), 
+                        () => Navigator.push(context, MaterialPageRoute(builder: (context) => const DayBookPage()))
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: _buildQuickActionButton(
+                        context, 
+                        'REPORTS', 
+                        Icons.analytics_rounded, 
+                        Colors.teal, 
+                        () => Navigator.push(context, MaterialPageRoute(builder: (context) => const ReportsPage()))
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: _buildQuickActionButton(
+                        context, 
+                        'PENDING', 
+                        Icons.pending_actions_rounded, 
+                        Colors.amber.shade800, 
+                        () async {
+                           final result = await Navigator.push(context, MaterialPageRoute(builder: (context) => const PendingTransactionsPage()));
+                           if (result == true && mounted) _refreshParties();
+                        }
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+
               _buildPartiesList(filteredParties),
             ],
           );
@@ -979,6 +1045,7 @@ class _DashboardPageState extends State<DashboardPage> with TickerProviderStateM
 
    ],
   ),
+        ),
       floatingActionButton: SpeedDial(
         icon: Icons.add,
         activeIcon: Icons.close,
@@ -1066,7 +1133,7 @@ class _DashboardPageState extends State<DashboardPage> with TickerProviderStateM
                     pauseDuration: const Duration(milliseconds: 2000),
                     child: Center(
                       child: Text(
-                        '₹ ${totalBalance.toStringAsFixed(2)}',
+                        '₹ ${formatAmountDisplay(totalBalance)}',
                         style: const TextStyle(
                           color: Colors.white, 
                           fontSize: 38, 
@@ -1097,7 +1164,7 @@ class _DashboardPageState extends State<DashboardPage> with TickerProviderStateM
                             );
                             if (mounted) _refreshParties();
                           },
-                          child: _buildBalanceDetail('TO COLLECT', '₹ ${toCollect.toStringAsFixed(2)}', Icons.arrow_upward_rounded, Colors.greenAccent),
+                          child: _buildBalanceDetail('TO COLLECT', '₹ ${formatAmountDisplay(toCollect)}', Icons.arrow_upward_rounded, Colors.greenAccent),
                         ),
                         Container(width: 1, height: 30, color: Colors.white10),
                         GestureDetector(
@@ -1110,7 +1177,7 @@ class _DashboardPageState extends State<DashboardPage> with TickerProviderStateM
                             );
                             if (mounted) _refreshParties();
                           },
-                          child: _buildBalanceDetail('TO PAY', '₹ ${toPay.toStringAsFixed(2)}', Icons.arrow_downward_rounded, Colors.redAccent),
+                          child: _buildBalanceDetail('TO PAY', '₹ ${formatAmountDisplay(toPay)}', Icons.arrow_downward_rounded, Colors.redAccent),
                         ),
                       ],
                     ),
@@ -1190,6 +1257,49 @@ class _DashboardPageState extends State<DashboardPage> with TickerProviderStateM
     );
   }
 
+  Widget _buildQuickActionButton(BuildContext context, String label, IconData icon, Color color, VoidCallback onTap) {
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.04),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(16),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(icon, color: color, size: 28),
+                const SizedBox(height: 8),
+                Text(
+                  label,
+                  style: TextStyle(
+                    color: color,
+                    fontWeight: FontWeight.w900,
+                    fontSize: 10, // Small text
+                    letterSpacing: 0.5,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _buildPartiesList(List<Map<String, dynamic>> parties) {
     final filtered = parties.where((p) => !_pendingDeletions.contains(p['id'])).toList();
     _currentParties = filtered;
@@ -1252,7 +1362,7 @@ class _DashboardPageState extends State<DashboardPage> with TickerProviderStateM
                 }
               },
               child: Padding(
-                padding: const EdgeInsets.all(16),
+                padding: AdaptiveLayout.getAdaptivePadding(context, portraitH: 16, landscapeH: 12, portraitV: 16, landscapeV: 12),
                 child: Row(
                   children: [
                     if (_isSelectionMode)
@@ -1312,7 +1422,7 @@ class _DashboardPageState extends State<DashboardPage> with TickerProviderStateM
                               animationDuration: const Duration(milliseconds: 6000),
                               pauseDuration: const Duration(milliseconds: 2000),
                               child: Text(
-                                'BALANCE: ₹${amount.abs().toStringAsFixed(2)}',
+                                'BALANCE: ₹${formatAmountDisplay(amount.abs())}',
                                 style: TextStyle(
                                   color: Colors.grey.shade600,
                                   fontSize: 12,
@@ -1375,58 +1485,55 @@ class _DashboardPageState extends State<DashboardPage> with TickerProviderStateM
   }
   Widget _buildAntiGravitySearchBar() {
     // Physics Logic
-    // If sticky, force progress to 1.0
     final double rawProgress = (_pullDistance / _searchThreshold).clamp(0.0, 1.0);
     final double progress = _isSearchSticky ? 1.0 : rawProgress;
     
-    // 1. Scale: Start at 0.8, go to 1.0
-    final double scale = 0.8 + (0.2 * progress);
+    // "Pop" Effect: Scale from 0.9 to 1.0, Opacity 0 to 1
+    final double scale = 0.9 + (0.1 * progress);
+    final double opacity = progress.clamp(0.0, 1.0);
     
-    // 2. Opacity: Start at 0.0, go to 1.0
-    final double opacity = progress;
-    
-    // 3. Translation: Float from -20 to 0
-    // If sticky, we arguably want it exactly at 0.
-    final double translateY = -20 * (1 - progress);
+    // Tiny vertical drift for feel, but small enough to not break input connection
+    final double translateY = -10 * (1.0 - progress);
 
-    return Opacity(
-      opacity: opacity,
-      child: Transform.translate(
-        offset: Offset(0, translateY),
-        child: Transform.scale(
-          scale: scale,
+    return Transform.translate(
+      offset: Offset(0, translateY),
+      child: Transform.scale(
+        scale: scale,
+        child: Opacity(
+          opacity: opacity,
           child: Container(
-             height: 100, // Slightly taller for better touch area
+             height: 100,
              padding: const EdgeInsets.fromLTRB(16, 40, 16, 8),
              alignment: Alignment.bottomCenter,
              child: ClipRRect(
                borderRadius: BorderRadius.circular(30),
                child: BackdropFilter(
-                 filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+                 filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10), // Reduced blur for performance
                  child: Container(
                    decoration: BoxDecoration(
-                     color: Colors.white.withValues(alpha: 0.7), // Reduced opacity for blur effect
+                     color: Colors.white.withValues(alpha: 0.9), // Slightly more opaque
                      borderRadius: BorderRadius.circular(30),
-                     // No border as requested
                      boxShadow: [
                        BoxShadow(
-                         color: Colors.black.withValues(alpha: 0.05),
-                         blurRadius: 10,
-                         offset: const Offset(0, 4),
+                         color: const Color(0xFF1A237E).withValues(alpha: 0.15),
+                         blurRadius: 15,
+                         offset: const Offset(0, 5),
                        ),
                      ],
+                     border: Border.all(
+                       color: Colors.white,
+                       width: 1.5,
+                     ),
                    ),
                    child: TextField(
                      controller: _searchController,
                      focusNode: _searchFocusNode,
-                     style: const TextStyle(color: Color(0xFF0A192F), fontWeight: FontWeight.w600),
+                     style: const TextStyle(color: Color(0xFF0A192F), fontWeight: FontWeight.bold, fontSize: 16),
                      decoration: InputDecoration(
                        hintText: 'Search parties...',
-                       hintStyle: TextStyle(color: Colors.grey.shade500),
+                       hintStyle: TextStyle(color: Colors.grey.shade500, fontWeight: FontWeight.w500),
                        prefixIcon: const Icon(Icons.search_rounded, color: Color(0xFF1A237E)),
                        border: InputBorder.none,
-                       enabledBorder: InputBorder.none,
-                       focusedBorder: InputBorder.none,
                        contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
                      ),
                      onChanged: (val) {

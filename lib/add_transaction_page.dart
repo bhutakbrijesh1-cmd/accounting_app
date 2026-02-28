@@ -5,6 +5,8 @@ import 'dart:io';
 import 'dart:convert';
 import 'package:file_picker/file_picker.dart';
 import 'database_helper.dart';
+import 'utils/adaptive_layout.dart';
+import 'global_refresh_notifier.dart';
 
 class AddTransactionPage extends StatefulWidget {
   final Map<String, dynamic>? transaction;
@@ -595,6 +597,10 @@ class _AddTransactionPageState extends State<AddTransactionPage> {
       } else {
         await dbHelper.insertTransaction(transactionData);
       }
+      
+      // Trigger global refresh for instant UI updates
+      GlobalRefreshNotifier.instance.notifyRefresh();
+      
       return true;
   }
 
@@ -630,10 +636,10 @@ class _AddTransactionPageState extends State<AddTransactionPage> {
       ),
       body: SafeArea(
         left: false,
-        top: false,
+        right: false,
         child: SingleChildScrollView(
         physics: const BouncingScrollPhysics(),
-        padding: const EdgeInsets.all(16.0),
+        padding: AdaptiveLayout.getAdaptivePadding(context, portraitH: 16.0, landscapeH: 8.0, portraitV: 16.0, landscapeV: 8.0, bottomBreath: AdaptiveLayout.kBottomPadding),
         child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [

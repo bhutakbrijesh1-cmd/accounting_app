@@ -1,0 +1,87 @@
+Resolving dependencies...
+Downloading packages...
+  archive 3.6.1 (4.0.7 available)
+  characters 1.4.0 (1.4.1 available)
+  cross_file 0.3.5+1 (0.3.5+2 available)
+  ffi 2.1.4 (2.2.0 available)
+  file_picker 8.3.7 (10.3.10 available)
+  fl_chart 0.68.0 (1.1.1 available)
+  flutter_lints 3.0.2 (6.0.0 available)
+  hooks 1.0.0 (1.0.1 available)
+  image 4.3.0 (4.7.2 available)
+  intl 0.19.0 (0.20.2 available)
+  jiffy 6.3.2 (6.4.4 available)
+  lints 3.0.0 (6.1.0 available)
+  matcher 0.12.17 (0.12.18 available)
+  material_color_utilities 0.11.1 (0.13.0 available)
+  meta 1.17.0 (1.18.1 available)
+  path_provider_foundation 2.5.1 (2.6.0 available)
+  petitparser 7.0.1 (7.0.2 available)
+  share_plus 10.1.4 (12.0.1 available)
+  share_plus_platform_interface 5.0.2 (6.1.0 available)
+  shared_preferences_android 2.4.18 (2.4.20 available)
+  source_span 1.10.1 (1.10.2 available)
+  sqlite3 3.1.4 (3.1.5 available)
+  syncfusion_flutter_core 29.2.11 (32.2.4 available)
+  syncfusion_flutter_xlsio 29.2.11 (32.2.4 available)
+  syncfusion_officecore 29.2.11 (32.2.4 available)
+  test_api 0.7.7 (0.7.9 available)
+Got dependencies!
+26 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+Analyzing oem_report_pdf_page.dart...                           
+
+   info - The import of 'dart:typed_data' is unnecessary because all of the used elements are also provided by the import of 'package:flutter/foundation.dart' - lib\oem_report_pdf_page.dart:1:8 - unnecessary_import
+   info - Unnecessary use of 'toList' in a spread - lib\oem_report_pdf_page.dart:406:22 - unnecessary_to_list_in_spreads
+   info - Use 'const' with the constructor to improve performance - lib\oem_report_pdf_page.dart:412:27 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\oem_report_pdf_page.dart:413:27 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\oem_report_pdf_page.dart:414:28 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\oem_report_pdf_page.dart:415:29 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\oem_report_pdf_page.dart:416:37 - prefer_const_constructors
+   info - Unnecessary 'await' - lib\oem_report_pdf_page.dart:645:12 - unnecessary_await_in_return
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\oem_report_pdf_page.dart:749:53 - deprecated_member_use
+   info - Unnecessary braces in a string interpolation - lib\oem_report_pdf_page.dart:762:43 - unnecessary_brace_in_string_interps
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\oem_report_pdf_page.dart:782:51 - deprecated_member_use
+
+Resolving dependencies...
+Downloading packages...
+  archive 3.6.1 (4.0.7 available)
+  characters 1.4.0 (1.4.1 available)
+  cross_file 0.3.5+1 (0.3.5+2 available)
+  ffi 2.1.4 (2.2.0 available)
+  file_picker 8.3.7 (10.3.10 available)
+  fl_chart 0.68.0 (1.1.1 available)
+  flutter_lints 3.0.2 (6.0.0 available)
+  hooks 1.0.0 (1.0.1 available)
+  image 4.3.0 (4.7.2 available)
+  intl 0.19.0 (0.20.2 available)
+  jiffy 6.3.2 (6.4.4 available)
+  lints 3.0.0 (6.1.0 available)
+  matcher 0.12.17 (0.12.18 available)
+  material_color_utilities 0.11.1 (0.13.0 available)
+  meta 1.17.0 (1.18.1 available)
+  path_provider_foundation 2.5.1 (2.6.0 available)
+  petitparser 7.0.1 (7.0.2 available)
+  share_plus 10.1.4 (12.0.1 available)
+  share_plus_platform_interface 5.0.2 (6.1.0 available)
+  shared_preferences_android 2.4.18 (2.4.20 available)
+  source_span 1.10.1 (1.10.2 available)
+  sqlite3 3.1.4 (3.1.5 available)
+  syncfusion_flutter_core 29.2.11 (32.2.4 available)
+  syncfusion_flutter_xlsio 29.2.11 (32.2.4 available)
+  syncfusion_officecore 29.2.11 (32.2.4 available)
+  test_api 0.7.7 (0.7.9 available)
+Got dependencies!
+26 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+Analyzing party_ledger_pdf_page.dart...                         
+
+   info - The import of 'dart:typed_data' is unnecessary because all of the used elements are also provided by the import of 'package:flutter/foundation.dart' - lib\party_ledger_pdf_page.dart:1:8 - unnecessary_import
+   info - Use 'const' with the constructor to improve performance - lib\party_ledger_pdf_page.dart:128:53 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\party_ledger_pdf_page.dart:130:53 - prefer_const_constructors
+   info - Unnecessary 'await' - lib\party_ledger_pdf_page.dart:237:12 - unnecessary_await_in_return
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\party_ledger_pdf_page.dart:295:37 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\party_ledger_pdf_page.dart:410:53 - deprecated_member_use
+   info - Unnecessary braces in a string interpolation - lib\party_ledger_pdf_page.dart:423:43 - unnecessary_brace_in_string_interps
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\party_ledger_pdf_page.dart:443:51 - deprecated_member_use
+

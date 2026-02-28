@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'pending_transactions_page.dart';
+import 'utils/adaptive_layout.dart';
 
 class SettingsPage extends StatefulWidget {
   const SettingsPage({super.key});
@@ -27,8 +28,9 @@ class _SettingsPageState extends State<SettingsPage> {
       ),
       body: SafeArea(
         left: false,
-        top: false,
+        right: false,
         child: ListView(
+          padding: const EdgeInsets.only(bottom: AdaptiveLayout.kBottomPadding),
         children: [
           ListTile(
             leading: const Icon(Icons.pending_actions, color: Colors.amber),

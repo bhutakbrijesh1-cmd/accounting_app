@@ -13,15 +13,51 @@ import 'package:digital_accounts/sticky_table_header_delegate.dart';
 import 'package:digital_accounts/oem_report_pdf_page.dart';
 import 'package:digital_accounts/party_notes_page.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
-import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
+import 'package:flutter/foundation.dart'; // For compute
+import 'package:flutter/services.dart';
+import 'package:digital_accounts/global_refresh_notifier.dart';
+import 'package:digital_accounts/utils/adaptive_layout.dart';
+import 'package:digital_accounts/utils/stream_debouncer.dart';
+
+// Top-level function for Isolate
+Map<String, dynamic> _processTransactions(Map<String, dynamic> input) {
+  final List<Map<String, dynamic>> transactions = List<Map<String, dynamic>>.from(input['transactions']);
+  final int? partyId = input['partyId'];
+  final double openingBalance = (input['openingBalance'] as num?)?.toDouble() ?? 0.0;
+
+  double totalDebit = 0;
+  double totalCredit = 0;
+  double runningBalance = openingBalance;
+
+  final transactionsWithBalance = transactions.map((tx) {
+    final newTx = Map<String, dynamic>.from(tx);
+    final debit = (tx['total_debit'] as num?)?.toDouble() ?? 0.0;
+    final credit = (tx['credit'] as num?)?.toDouble() ?? 0.0;
+    totalDebit += debit;
+    totalCredit += credit;
+    runningBalance += (debit - credit);
+    newTx['running_balance'] = runningBalance;
+    return newTx;
+  }).toList();
+
+  return {
+    'id': partyId,
+    'transactions': transactionsWithBalance,
+    'total_debit': totalDebit,
+    'total_credit': totalCredit,
+    'balance': runningBalance,
+    'openingBalance': openingBalance,
+  };
+}
 
 class PartyDetailsPage extends StatefulWidget {
   final String partyName;
   final int? highlightTxId;
+  final int? targetIndex;
+  final bool startInFocusMode;
 
-  const PartyDetailsPage({super.key, required this.partyName, this.highlightTxId});
+  const PartyDetailsPage({super.key, required this.partyName, this.highlightTxId, this.targetIndex, this.startInFocusMode = false});
 
   @override
   State<PartyDetailsPage> createState() => _PartyDetailsPageState();
@@ -39,6 +75,8 @@ class _PartyDetailsPageState extends State<PartyDetailsPage> with TickerProvider
   final ScrollController _scrollController = ScrollController();
   bool _isAppBarCollapsed = false;
   Orientation? _lastOrientation;
+  bool _showPurpleBorder = false;
+  Timer? _highlightTimer;
   final Map<int, Timer> _deleteTimers = {};
   final Set<int> _pendingDeletions = {};
   bool _isSelectionMode = false;
@@ -46,6 +84,13 @@ class _PartyDetailsPageState extends State<PartyDetailsPage> with TickerProvider
   List<Map<String, dynamic>> _currentTransactions = [];
   bool _isFocusMode = false;
   bool _initialScrollDone = false;
+  bool _isFullHistoryLoaded = false;
+  double _rowHeightCapture = 86.0;
+  double? _visualYCapture;
+  
+  // Orientation debouncing for performance
+  Timer? _orientationDebounceTimer;
+  bool _isOrientationChanging = false;
 
   // Linked Scroll Controllers for Sync
   final ScrollController _headerScrollCtrl = ScrollController();
@@ -65,18 +110,40 @@ class _PartyDetailsPageState extends State<PartyDetailsPage> with TickerProvider
   // Complex numeric filters e.g. {'type': 'range', 'min': 10, 'max': 20} or {'type': '>=': 'val': 100}
   final Map<String, Map<String, dynamic>> _columnNumericFilters = {};
   List<Map<String, dynamic>> _filteredTransactions = []; // Cache for UI
+  final GlobalKey _highlightKey = GlobalKey();
 
 
   @override
   void initState() {
     super.initState();
-    SystemChrome.setEnabledSystemUIMode(SystemUiMode.manual, overlays: SystemUiOverlay.values);
     _currentPartyName = widget.partyName;
+    _isFocusMode = widget.startInFocusMode;
+
+    if (_isFocusMode) {
+      SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
+    } else {
+      SystemChrome.setEnabledSystemUIMode(SystemUiMode.manual, overlays: SystemUiOverlay.values);
+    }
     
     // Auto-select and expand highlighted transaction
     if (widget.highlightTxId != null) {
       _selectedTxId = widget.highlightTxId;
       _expandedTxId = widget.highlightTxId;
+      _showPurpleBorder = true;
+      
+      // Remove purple border after 5 seconds
+      _highlightTimer = Timer(const Duration(seconds: 5), () {
+        if (mounted) {
+          setState(() => _showPurpleBorder = false);
+        }
+      });
+    }
+    
+    // Auto-scroll to target index if provided
+    if (widget.targetIndex != null && widget.highlightTxId != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _scrollToTargetIndex();
+      });
     }
 
     _refreshData();
@@ -103,28 +170,52 @@ class _PartyDetailsPageState extends State<PartyDetailsPage> with TickerProvider
       vsync: this,
       duration: const Duration(seconds: 4),
     )..repeat();
+    
+    // Listen for global refresh events
+    GlobalRefreshNotifier.instance.addListener(_onGlobalRefresh);
+  }
+  
+  void _onGlobalRefresh() {
+    if (mounted) {
+      _refreshData();
+    }
   }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     final newOrientation = MediaQuery.of(context).orientation;
-    if (_lastOrientation != newOrientation) {
+    
+    // Orientation debouncing to prevent mid-rotation rebuilds
+    if (_lastOrientation != null && _lastOrientation != newOrientation) {
+      setState(() => _isOrientationChanging = true);
+      _orientationDebounceTimer?.cancel();
+      _orientationDebounceTimer = Timer(const Duration(milliseconds: 150), () {
+        if (mounted) {
+          setState(() {
+            _isOrientationChanging = false;
+            _lastOrientation = newOrientation;
+            _isTableView = newOrientation == Orientation.landscape;
+            
+            // Auto-deactivate Focus Mode when switching to Portrait
+            if (newOrientation == Orientation.portrait && _isFocusMode) {
+              _isFocusMode = false;
+              SystemChrome.setEnabledSystemUIMode(SystemUiMode.manual, overlays: SystemUiOverlay.values);
+            }
+          });
+        }
+      });
+    } else if (_lastOrientation == null) {
       _lastOrientation = newOrientation;
       _isTableView = newOrientation == Orientation.landscape;
-      
-      // Auto-deactivate Focus Mode when switching to Portrait
-      if (newOrientation == Orientation.portrait && _isFocusMode) {
-          setState(() {
-             _isFocusMode = false;
-          });
-          SystemChrome.setEnabledSystemUIMode(SystemUiMode.manual, overlays: SystemUiOverlay.values);
-      }
     }
   }
 
   @override
   void dispose() {
+    _orientationDebounceTimer?.cancel();
+    _highlightTimer?.cancel();
+    GlobalRefreshNotifier.instance.removeListener(_onGlobalRefresh);
     for (var timer in _deleteTimers.values) {
       timer.cancel();
     }
@@ -164,6 +255,32 @@ class _PartyDetailsPageState extends State<PartyDetailsPage> with TickerProvider
         _filteredTransactions = _getFilteredTransactions();
       }
     });
+  }
+
+  void _scrollToTargetIndex() {
+    if (!_scrollController.hasClients) return;
+    if (widget.targetIndex == null) return;
+    
+    const double estimatedRowHeight = 85.0;
+    
+    // Determine Header Height based on Orientation for accurate offset
+    final orientation = MediaQuery.of(context).orientation;
+    final double headerHeight = (orientation == Orientation.landscape) ? 90.0 : 360.0; // Landscape Toolbar vs Portrait Expanded
+    
+    final double itemTop = headerHeight + (widget.targetIndex! * estimatedRowHeight);
+    final double viewportHeight = _scrollController.position.viewportDimension;
+    
+    // Center the target
+    final double centeredOffset = itemTop - (viewportHeight / 2) + (estimatedRowHeight / 2);
+    
+    // Clamp to valid scroll range
+    final double clampedOffset = centeredOffset.clamp(
+      0.0,
+      _scrollController.position.maxScrollExtent,
+    );
+    
+    _scrollController.jumpTo(clampedOffset);
+    debugPrint('AutoScroll: Jumped to index ${widget.targetIndex} centered at $clampedOffset');
   }
 
   // --- Excel-Style Filtering Logic ---
@@ -798,7 +915,7 @@ class _PartyDetailsPageState extends State<PartyDetailsPage> with TickerProvider
     );
   }
 
-  Future<Map<String, dynamic>> _fetchPartyData() async {
+  Future<Map<String, dynamic>> _fetchPartyData({bool focusOnly = false, bool windowOnly = false}) async {
     final dbHelper = DatabaseHelper.instance;
     final partyId = await dbHelper.findPartyByName(_currentPartyName);
 
@@ -809,32 +926,30 @@ class _PartyDetailsPageState extends State<PartyDetailsPage> with TickerProvider
         'total_debit': 0.0,
         'total_credit': 0.0,
         'balance': 0.0,
+        'openingBalance': 0.0,
       };
     }
 
-    final transactions = await dbHelper.getTransactionsForParty(partyId);
-    double totalDebit = 0;
-    double totalCredit = 0;
-    double runningBalance = 0;
+    List<Map<String, dynamic>> transactions;
+    double openingBalance = 0.0;
 
-    final transactionsWithBalance = transactions.map((tx) {
-      final newTx = Map<String, dynamic>.from(tx);
-      final debit = (tx['total_debit'] as num?)?.toDouble() ?? 0.0;
-      final credit = (tx['credit'] as num?)?.toDouble() ?? 0.0;
-      totalDebit += debit;
-      totalCredit += credit;
-      runningBalance += (debit - credit);
-      newTx['running_balance'] = runningBalance;
-      return newTx;
-    }).toList();
-
-    return {
-      'id': partyId,
-      'transactions': transactionsWithBalance,
-      'total_debit': totalDebit,
-      'total_credit': totalCredit,
-      'balance': runningBalance,
-    };
+    if (focusOnly && widget.highlightTxId != null) {
+      final tx = await dbHelper.getTransactionById(widget.highlightTxId!);
+      transactions = tx != null ? [tx] : [];
+    } else if (windowOnly && widget.highlightTxId != null) {
+      final windowData = await dbHelper.getTransactionsWindow(partyId, widget.highlightTxId!);
+      transactions = List<Map<String, dynamic>>.from(windowData['transactions'] ?? []);
+      openingBalance = (windowData['openingBalance'] as num? ?? 0.0).toDouble();
+    } else {
+      transactions = await dbHelper.getTransactionsForParty(partyId);
+    }
+    
+    // Offload heavy processing to Isolate
+    return await compute(_processTransactions, {
+      'partyId': partyId,
+      'transactions': transactions,
+      'openingBalance': openingBalance,
+    });
   }
 
   void _refreshData() {
@@ -844,26 +959,174 @@ class _PartyDetailsPageState extends State<PartyDetailsPage> with TickerProvider
     });
   }
 
+  void _scrollToHighlightedTx(List<Map<String, dynamic>> transactions, {bool isHistoryLoad = false}) {
+    if (_selectedTxId != null) {
+      debugPrint('ScrollToHighlight: ID=$_selectedTxId, Txs=${transactions.length}, HistoryLoad=$isHistoryLoad');
+      // Delay depends on load type
+      final delay = isHistoryLoad ? 100 : 800;
+      
+      Future.delayed(Duration(milliseconds: delay), () { 
+        if (!mounted) return;
+        final index = transactions.indexWhere((tx) => int.tryParse(tx['id']?.toString() ?? '') == _selectedTxId);
+        if (index == -1) return;
+
+        try {
+           if (_scrollController.hasClients) {
+              final double screenWidth = MediaQuery.of(context).size.width;
+              final double tableWidth = _isSelectionMode ? 1113.0 : 1073.0;
+              final double scale = screenWidth / tableWidth;
+
+              // Use captured height if available, else fallback to est
+              final double rowHeight = _rowHeightCapture;
+              
+              double appBarOffset = _isAppBarCollapsed ? 120.0 : 360.0;
+              if (_isTableView) appBarOffset += (80.0 * scale);
+
+              final double target = appBarOffset + (index * rowHeight);
+              final maxScroll = _scrollController.position.maxScrollExtent;
+              
+              if (isHistoryLoad) {
+                 // STAGE 2: Precision Jump
+                 // Target Centering Logic
+                 final double viewportHeight = _scrollController.position.viewportDimension;
+                 final double centeredTarget = target - (viewportHeight / 2) + (rowHeight / 2);
+                 
+                 final safeTarget = (maxScroll > 0) ? centeredTarget.clamp(0.0, maxScroll) : centeredTarget;
+                 _scrollController.jumpTo(safeTarget);
+                 debugPrint('ScrollToHighlight (Stage 2): Jump to $safeTarget (Centered) (Row=$_rowHeightCapture)');
+
+                 // Corrective pass using GlobalKey context if built
+                 Future.delayed(const Duration(milliseconds: 300), () {
+                    if (mounted && _scrollController.hasClients) {
+                       final ctx = _highlightKey.currentContext;
+                       if (ctx != null) {
+                          final RenderBox? box = ctx.findRenderObject() as RenderBox?;
+                          final RenderObject? viewport = Scrollable.of(ctx).context.findRenderObject();
+                          if (box != null && viewport != null) {
+                             final Offset position = box.localToGlobal(Offset.zero, ancestor: viewport);
+                             final double currentY = position.dy;
+                             final double desiredY = (viewport.paintBounds.height / 2) - (box.size.height / 2); // Center target
+                             final double error = currentY - desiredY;
+                             if (error.abs() > 10.0) { // Tolerance
+                                _scrollController.jumpTo((_scrollController.offset + error).clamp(0.0, _scrollController.position.maxScrollExtent));
+                                debugPrint('ScrollToHighlight (Stage 2): Precision Center by $error to ${_scrollController.offset}');
+                             }
+                          }
+                       }
+                    }
+                 });
+              } else {
+                 // STAGE 1: Smooth Entry & Capture
+                 // Center target here too
+                 final double viewportHeight = _scrollController.position.viewportDimension;
+                 final double centeredTarget = target - (viewportHeight / 2) + (rowHeight / 2);
+                 
+                 final safeTarget = (maxScroll > 0) ? centeredTarget.clamp(0.0, maxScroll) : centeredTarget;
+                 final duration = (target - _scrollController.offset).abs() > 5000 
+                     ? const Duration(seconds: 2) 
+                     : const Duration(milliseconds: 500);
+
+                 _scrollController.animateTo(
+                   safeTarget,
+                   duration: duration,
+                   curve: Curves.easeOut,
+                 );
+
+                 // Capture measurements once settled
+                 Future.delayed(duration + const Duration(milliseconds: 200), () {
+                    if (!mounted) return;
+                    final ctx = _highlightKey.currentContext;
+                    if (ctx != null) {
+                       final RenderBox? box = ctx.findRenderObject() as RenderBox?;
+                       final RenderObject? viewport = Scrollable.of(ctx).context.findRenderObject();
+                       if (box != null && viewport != null) {
+                          _rowHeightCapture = box.size.height;
+                          final Offset pos = box.localToGlobal(Offset.zero, ancestor: viewport);
+                          _visualYCapture = pos.dy;
+                          debugPrint('ScrollToHighlight (Stage 1): Captured RowHeight=$_rowHeightCapture, visualY=$_visualYCapture');
+                       }
+                    }
+                 });
+              }
+           }
+        } catch (e) {
+           debugPrint('ScrollToHighlight Error: $e');
+        }
+
+          if (!isHistoryLoad) {
+            Timer(const Duration(seconds: 5), () {
+              if (mounted) {
+                setState(() {
+                  if (_selectedTxId == widget.highlightTxId) {
+                     _selectedTxId = null; 
+                  }
+                });
+              }
+            });
+          }
+      });
+    }
+  }
+
   Stream<Map<String, dynamic>> _getPartyDataStream() {
     final controller = StreamController<Map<String, dynamic>>();
+    final debouncer = StreamDebouncer(milliseconds: 200); // 200ms debounce
     
-    Future<void> update() async {
-      try {
-        final data = await _fetchPartyData();
-        if (!controller.isClosed) controller.add(data);
-      } catch (e) {
-        debugPrint('Error in _getPartyDataStream.update: $e');
-      }
+    Future<void> update({bool focusLoad = false, bool windowLoad = false}) async {
+      debouncer.run(() async {
+        try {
+          final data = await _fetchPartyData(focusOnly: focusLoad, windowOnly: windowLoad);
+          if (!controller.isClosed) {
+             controller.add(data);
+             if (data['transactions'] != null) {
+                _currentTransactions = List<Map<String, dynamic>>.from(data['transactions']); 
+             }
+             
+             // If we just finished focus load, schedule window load (Stage 2)
+             if (focusLoad) {
+                debugPrint('SequentialLoad: Stage 1 Focus load complete.');
+                Future.delayed(const Duration(seconds: 3), () {
+                   if (!controller.isClosed && mounted) {
+                      debugPrint('SequentialLoad: Starting Stage 2 Window load (+/- 25).');
+                      _isFullHistoryLoaded = true; // Use this to skip future full loads during this session
+                      update(windowLoad: true);
+                   }
+                });
+             } else if (windowLoad) {
+                // Window context just arrived, trigger final scroll adjustment
+                debugPrint('SequentialLoad: Stage 2 Window load complete.');
+                WidgetsBinding.instance.addPostFrameCallback((_) {
+                  if (mounted) {
+                     _scrollToHighlightedTx(_currentTransactions, isHistoryLoad: true);
+                  }
+                });
+             }
+          }
+        } catch (e) {
+          debugPrint('Error in _getPartyDataStream.update: $e');
+        }
+      });
     }
 
-    update(); // Initial fetch
+    // Initial coordination
+    // Initial coordination
+    if (widget.highlightTxId != null && !_isFullHistoryLoaded) {
+       update(focusLoad: true);
+    } else if (widget.highlightTxId != null && !_isFullHistoryLoaded) {
+       update(windowLoad: true);
+    } else {
+       // If history is loaded OR no highlight, load full.
+       // We DO NOT want to go back to "windowLoad" if we have full history.
+       update(focusLoad: false, windowLoad: false); 
+    }
     
-    final pSub = DatabaseHelper.instance.partiesStream.listen((_) => update());
-    final tSub = DatabaseHelper.instance.transactionsStream.listen((_) => update());
+    final pSub = DatabaseHelper.instance.partiesStream.listen((_) => update(focusLoad: false));
+    final tSub = DatabaseHelper.instance.transactionsStream.listen((_) => update(focusLoad: false));
     
     controller.onCancel = () {
       pSub.cancel();
       tSub.cancel();
+      debouncer.dispose();
     };
     
     return controller.stream;
@@ -2020,7 +2283,7 @@ class _PartyDetailsPageState extends State<PartyDetailsPage> with TickerProvider
     oemRows.add(OemRow(
       date: displayDate,
       details: 'Opening Balance',
-      parts: [OemPart(total: openingBalance.toStringAsFixed(2), isBold: true)],
+      parts: [OemPart(total: formatAmountDisplay(openingBalance), isBold: true)],
       isOpeningBalance: true,
     ));
 
@@ -2134,25 +2397,25 @@ class _PartyDetailsPageState extends State<PartyDetailsPage> with TickerProvider
 
         if (amountVal != 0 || rateVal != 0 || tRateVal != 0) {
           parts.add(OemPart(
-            amount: amountVal != 0 ? amountVal.toStringAsFixed(2) : '',
-            rate: rateVal != 0 ? rateVal.toStringAsFixed(2) : '',
-            tRate: tRateVal != 0 ? tRateVal.toStringAsFixed(2) : '',
-            total: totalDebitVal != 0 ? totalDebitVal.toStringAsFixed(2) : '',
+            amount: amountVal != 0 ? formatAmountDisplay(amountVal) : '',
+            rate: rateVal != 0 ? formatAmountDisplay(rateVal) : '',
+            tRate: tRateVal != 0 ? formatAmountDisplay(tRateVal) : '',
+            total: totalDebitVal != 0 ? formatAmountDisplay(totalDebitVal) : '',
           ));
         }
 
         if (cbmKgVal != 0 || cbmRateVal != 0) {
           parts.add(OemPart(
-            amount: cbmKgVal != 0 ? cbmKgVal.toStringAsFixed(2) : '',
-            rate: cbmRateVal != 0 ? cbmRateVal.toStringAsFixed(2) : '',
+            amount: cbmKgVal != 0 ? formatAmountDisplay(cbmKgVal) : '',
+            rate: cbmRateVal != 0 ? formatAmountDisplay(cbmRateVal) : '',
             unit: cbmRateVal >= 50 ? 'cbm' : 'kg/pcs/mtr',
-            total: (cbmKgVal * cbmRateVal).toStringAsFixed(2),
+            total: formatAmountDisplay(cbmKgVal * cbmRateVal),
           ));
         }
 
         if (otherExpVal != 0) {
           parts.add(OemPart(
-            total: otherExpVal.toStringAsFixed(2),
+            total: formatAmountDisplay(otherExpVal),
             isOtherExp: true,
           ));
         }
@@ -2167,7 +2430,7 @@ class _PartyDetailsPageState extends State<PartyDetailsPage> with TickerProvider
 
           parts.add(OemPart(
             details: gstDetails,
-            total: gstVal != 0 ? gstVal.toStringAsFixed(2) : '',
+            total: gstVal != 0 ? formatAmountDisplay(gstVal) : '',
             isGst: true,
           ));
         } else if (bracketedContent.isNotEmpty) {
@@ -2176,7 +2439,7 @@ class _PartyDetailsPageState extends State<PartyDetailsPage> with TickerProvider
 
         if (parts.isEmpty && creditVal != 0) {
            parts.add(OemPart(
-            total: (-creditVal).toStringAsFixed(2),
+            total: formatAmountDisplay(-creditVal),
           ));
         }
 
@@ -2794,7 +3057,8 @@ class _PartyDetailsPageState extends State<PartyDetailsPage> with TickerProvider
         resizeToAvoidBottomInset: true,
         body: SafeArea(
           left: false,
-          top: false,
+          right: true,
+          bottom: true,
           child: RefreshIndicator(
             onRefresh: () async {
               _refreshData();
@@ -2813,45 +3077,33 @@ class _PartyDetailsPageState extends State<PartyDetailsPage> with TickerProvider
               if (partyData.isEmpty) {
                  return const Center(child: CircularProgressIndicator());
               }
-              final totalDebit = partyData['total_debit'] as double;
-              final totalCredit = partyData['total_credit'] as double;
-              final balance = partyData['balance'] as double;
+              final totalDebit = (partyData['total_debit'] as num?)?.toDouble() ?? 0.0;
+              final totalCredit = (partyData['total_credit'] as num?)?.toDouble() ?? 0.0;
+              final balance = (partyData['balance'] as num?)?.toDouble() ?? 0.0;
             final transactions =
                 List<Map<String, dynamic>>.from(partyData['transactions'])
                     // .where((tx) => !_pendingDeletions.contains(tx['id'])) // User requested 5s visible delay
                     .toList();
-            _currentTransactions = transactions;
-            // Initialize filtered transactions (apply existing filters if any, or just copy)
-            final currentFiltersActive = _columnSearchQueries.isNotEmpty || 
-                                         _columnSelectedValues.isNotEmpty || 
-                                         _columnNumericFilters.isNotEmpty ||
-                                         _filterDateStart != null ||
-                                         _sortColumn != null;
-            if (currentFiltersActive) {
+            // Managed in StreamBuilder and filter changes
+            final bool dataChanged = !identical(transactions, _currentTransactions);
+            if (dataChanged || _filteredTransactions.isEmpty) {
+               _currentTransactions = transactions;
                _filteredTransactions = _getFilteredTransactions();
-            } else {
-               _filteredTransactions = List.from(transactions);
             }
 
-            // Auto-Scroll Logic
+            // Safe Auto-Scroll Logic
             if (widget.highlightTxId != null && !_initialScrollDone && transactions.isNotEmpty) {
-               final index = transactions.indexWhere((tx) => tx['id'] == widget.highlightTxId);
-               if (index != -1) {
-                  _initialScrollDone = true;
-                  WidgetsBinding.instance.addPostFrameCallback((_) {
-                      if (_scrollController.hasClients) {
-                          // Approximate offset: Header (300) + (Index * ItemHeight(120))
-                          // This is rough but likely brings it into view
-                          final double estimatedOffset = 300.0 + (index * 120.0); 
-                          _scrollController.animateTo(
-                             estimatedOffset, 
-                             duration: const Duration(milliseconds: 800), 
-                             curve: Curves.easeOutCubic
-                          );
-                      }
-                  });
-               }
+                 debugPrint('AutoScrollTrigger: ID=${widget.highlightTxId}, Txs=${transactions.length}');
+                 // Defer to next frame to ensure layout is ready
+                 WidgetsBinding.instance.addPostFrameCallback((_) {
+                    if (mounted && !_initialScrollDone) {
+                       debugPrint('AutoScrollTrigger: Executing post-frame callback');
+                       _initialScrollDone = true;
+                       _scrollToHighlightedTx(_filteredTransactions);
+                    }
+                 });
             }
+
 
             return CustomScrollView(
               controller: _scrollController,
@@ -2891,9 +3143,19 @@ class _PartyDetailsPageState extends State<PartyDetailsPage> with TickerProvider
                       childCount: _filteredTransactions.length,
                     ),
                   ),
-                  const SliverPadding(padding: EdgeInsets.only(bottom: 80)),
-                ] else
-                  _buildTransactionsList(transactions),
+                  SliverToBoxAdapter(
+                    child: SizedBox(
+                      height: AdaptiveLayout.kBottomPadding + MediaQuery.of(context).viewPadding.bottom + 180,
+                    ),
+                  ),
+                ] else ...[
+                  _buildTransactionsList(_filteredTransactions), // Use filtered list
+                  SliverToBoxAdapter(
+                    child: SizedBox(
+                      height: AdaptiveLayout.kBottomPadding + MediaQuery.of(context).viewPadding.bottom,
+                    ),
+                  ),
+                ],
               ],
             );
           },
@@ -2925,10 +3187,9 @@ class _PartyDetailsPageState extends State<PartyDetailsPage> with TickerProvider
               // Removed tooltip which can intercept long press
               child: const Icon(Icons.add),
             ),
-          ),
         ),
       ),
-    );
+    ));
   }
 
   List<Widget> _buildAppBarActions(List<Map<String, dynamic>> transactions, double totalDebit, double totalCredit, double balance) {
@@ -3227,17 +3488,17 @@ class _PartyDetailsPageState extends State<PartyDetailsPage> with TickerProvider
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceAround,
                         children: [
-                          _buildBalanceDetail('DEBIT', totalDebit.toStringAsFixed(2), Colors.redAccent.shade100, isCompact: true),
+                          _buildBalanceDetail('DEBIT', formatAmountDisplay(totalDebit), Colors.redAccent.shade100, isCompact: true),
                           const SizedBox(width: 8),
                           Container(height: 20, width: 1, color: Colors.white12),
                           const SizedBox(width: 8),
-                          _buildBalanceDetail('CREDIT', totalCredit.toStringAsFixed(2), Colors.greenAccent.shade100, isCompact: true),
+                          _buildBalanceDetail('CREDIT', formatAmountDisplay(totalCredit), Colors.greenAccent.shade100, isCompact: true),
                           const SizedBox(width: 12),
                           Container(height: 24, width: 2, color: Colors.white24),
                           const SizedBox(width: 12),
                           _buildBalanceDetail(
                               'BALANCE',
-                              balance.toStringAsFixed(2),
+                              formatAmountDisplay(balance),
                               Colors.blueAccent.shade100,
                               isMainBalance: true,
                               isCompact: true),
@@ -3315,15 +3576,15 @@ class _PartyDetailsPageState extends State<PartyDetailsPage> with TickerProvider
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      _buildCollapsedBalanceItem('BAL', balance.toStringAsFixed(2), Colors.blueAccent.shade100),
+                      _buildCollapsedBalanceItem('BAL', formatAmountDisplay(balance), Colors.blueAccent.shade100),
                       const SizedBox(width: 8),
                       Container(width: 1, height: 16, color: Colors.white24),
                       const SizedBox(width: 8),
-                      _buildCollapsedBalanceItem('DR', totalDebit.toStringAsFixed(2), Colors.redAccent.shade100),
+                      _buildCollapsedBalanceItem('DR', formatAmountDisplay(totalDebit), Colors.redAccent.shade100),
                       const SizedBox(width: 8),
                       Container(width: 1, height: 16, color: Colors.white24),
                       const SizedBox(width: 8),
-                      _buildCollapsedBalanceItem('CR', totalCredit.toStringAsFixed(2), Colors.greenAccent.shade100),
+                      _buildCollapsedBalanceItem('CR', formatAmountDisplay(totalCredit), Colors.greenAccent.shade100),
                     ],
                   ),
                 ),
@@ -3391,7 +3652,7 @@ class _PartyDetailsPageState extends State<PartyDetailsPage> with TickerProvider
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                _buildBalanceDetail('CURRENT BALANCE', balance.toStringAsFixed(2), Colors.white, isMainBalance: true),
+                _buildBalanceDetail('CURRENT BALANCE', formatAmountDisplay(balance), Colors.white, isMainBalance: true),
                 Container(
                   margin: const EdgeInsets.symmetric(vertical: 10),
                   height: 1,
@@ -3403,11 +3664,11 @@ class _PartyDetailsPageState extends State<PartyDetailsPage> with TickerProvider
                 ),
                 Row(
                   children: [
-                    Expanded(child: _buildBalanceDetail('TOTAL DEBIT', totalDebit.toStringAsFixed(2), Colors.redAccent.shade100)),
+                    Expanded(child: _buildBalanceDetail('TOTAL DEBIT', formatAmountDisplay(totalDebit), Colors.redAccent.shade100)),
                     const SizedBox(width: 20),
                     Container(height: 20, width: 1, color: Colors.white10),
                     const SizedBox(width: 20),
-                    Expanded(child: _buildBalanceDetail('TOTAL CREDIT', totalCredit.toStringAsFixed(2), Colors.greenAccent.shade100)),
+                    Expanded(child: _buildBalanceDetail('TOTAL CREDIT', formatAmountDisplay(totalCredit), Colors.greenAccent.shade100)),
                   ],
                 ),
               ],
@@ -3539,7 +3800,7 @@ class _PartyDetailsPageState extends State<PartyDetailsPage> with TickerProvider
 
   Widget _buildTransactionsList(List<Map<String, dynamic>> transactions) {
     return SliverPadding(
-      padding: const EdgeInsets.only(top: 0, bottom: 80),
+      padding: const EdgeInsets.only(top: 0, bottom: AdaptiveLayout.kBottomPadding),
       sliver: SliverList(
         delegate: SliverChildBuilderDelegate(
           (context, index) {
@@ -3548,79 +3809,90 @@ class _PartyDetailsPageState extends State<PartyDetailsPage> with TickerProvider
             final isCredit = (tx['credit'] as num? ?? 0) > 0;
             final isPending = (tx['is_pending'] as int? ?? 0) == 1;
             final isSelected = _selectedIds.contains(tx['id']);
+            final isHighlighted = tx['id'] == _selectedTxId;
+            final isPurpleHighlighted = _showPurpleBorder && tx['id'] == widget.highlightTxId;
 
-            return Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 6.0),
-              child: Container(
-                decoration: BoxDecoration(
-                  color: isSelected ? const Color(0xFFE0F2FE) : Colors.white,
-                  borderRadius: BorderRadius.circular(16),
-                  boxShadow: [
-                    BoxShadow(
-                      color: isSelected ? Colors.blueAccent.withValues(alpha: 0.1) : Colors.black.withValues(alpha: 0.04),
-                      blurRadius: isSelected ? 12 : 10,
-                      offset: const Offset(0, 4),
-                    ),
-                  ],
-                  border: isSelected 
-                    ? Border.all(color: Colors.blueAccent.withValues(alpha: 0.5), width: 1.5)
-                    : isPending 
-                    ? Border.all(color: tx['highlight_color'] != null ? Color(tx['highlight_color']) : Colors.amber, width: 2.0)
-                    : null, 
-                ),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(16),
-                  child: InkWell(
-                    onTap: () {
-                      if (_isSelectionMode) {
-                        _toggleSelection(tx['id']);
-                      } else {
-                        setState(() {
-                          _expandedTxId = isExpanded ? null : tx['id'];
-                        });
-                      }
-                    },
-                    onLongPress: () {
-                      if (!_isSelectionMode) {
-                        _enterSelectionMode(tx['id']);
-                      }
-                    },
-                    child: IntrinsicHeight(
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          // Status Ribbon
-                          Container(
-                            width: 4,
-                            color: isCredit ? Colors.green.shade400 : Colors.red.shade400,
-                          ),
-                          if (_isSelectionMode)
+            return RepaintBoundary(
+              key: isHighlighted ? _highlightKey : null,
+              child: Padding(
+              padding: AdaptiveLayout.getAdaptivePadding(context, 
+                portraitH: isHighlighted ? 0.0 : 16.0, 
+                landscapeH: isHighlighted ? 0.0 : 4.0, 
+                portraitV: 6.0, 
+                landscapeV: 4.0),
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: isSelected ? const Color(0xFFE0F2FE) : (isHighlighted ? Colors.purple.withValues(alpha: 0.05) : Colors.white),
+                    borderRadius: isHighlighted ? BorderRadius.zero : BorderRadius.circular(16),
+                    boxShadow: [
+                      BoxShadow(
+                        color: isSelected ? Colors.blueAccent.withValues(alpha: 0.1) : Colors.black.withValues(alpha: 0.04),
+                        blurRadius: isSelected ? 12 : 10,
+                        offset: const Offset(0, 4),
+                      ),
+                    ],
+                    border: isSelected 
+                      ? Border.all(color: Colors.blueAccent.withValues(alpha: 0.5), width: 1.5)
+                      : isPurpleHighlighted
+                      ? Border.all(color: Colors.purple, width: 2.0)
+                      : isPending 
+                      ? Border.all(color: tx['highlight_color'] != null ? Color(tx['highlight_color']) : Colors.amber, width: 2.0)
+                      : null, 
+                  ),
+                  child: ClipRRect(
+                    borderRadius: isHighlighted ? BorderRadius.zero : BorderRadius.circular(16),
+                    child: InkWell(
+                      onTap: () {
+                        if (_isSelectionMode) {
+                          _toggleSelection(tx['id'] ?? 0);
+                        } else {
+                          setState(() {
+                            _expandedTxId = isExpanded ? null : tx['id'];
+                          });
+                        }
+                      },
+                      onLongPress: () {
+                        if (!_isSelectionMode) {
+                          _enterSelectionMode(tx['id'] ?? 0);
+                        }
+                      },
+                      child: IntrinsicHeight(
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            // Status Ribbon
                             Container(
-                              width: 48,
-                              alignment: Alignment.center,
-                              child: Icon(
-                                isSelected
-                                    ? Icons.check_circle_rounded
-                                    : Icons.circle_outlined,
-                                color: isSelected
-                                    ? Colors.blueAccent
-                                    : Colors.grey.shade400,
-                                size: 26,
+                              width: 4,
+                              color: (isCredit ? Colors.green.shade400 : Colors.red.shade400),
+                            ),
+                            if (_isSelectionMode)
+                              Container(
+                                width: 48,
+                                alignment: Alignment.center,
+                                child: Icon(
+                                  isSelected
+                                      ? Icons.check_circle_rounded
+                                      : Icons.circle_outlined,
+                                  color: isSelected
+                                      ? Colors.blueAccent
+                                      : Colors.grey.shade400,
+                                  size: 26,
+                                ),
+                              ),
+                            Expanded(
+                              child: Padding(
+                                padding: AdaptiveLayout.getAdaptivePadding(context, portraitH: 16.0, landscapeH: 8.0, portraitV: 16.0, landscapeV: 12.0),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    _buildCollapsedCard(tx),
+                                    if (isExpanded) _buildExpandedDetails(tx),
+                                  ],
+                                ),
                               ),
                             ),
-                          Expanded(
-                            child: Padding(
-                              padding: const EdgeInsets.all(16.0),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  _buildCollapsedCard(tx),
-                                  if (isExpanded) _buildExpandedDetails(tx),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
                   ),
@@ -3724,16 +3996,16 @@ class _PartyDetailsPageState extends State<PartyDetailsPage> with TickerProvider
 
   Widget _buildExpandedDetails(Map<String, dynamic> tx) {
     final detailsToShow = {
-      'Details': tx['details'],
-      'CTNS': tx['ctns'],
-      'Amount': formatNumber(tx['amount'], 'Amount'),
-      'Rate': formatNumber(tx['rate'], 'Rate'),
-      'CBM/KG': formatNumber(tx['cbm_kg'], 'CBM/KG'),
-      'CBM Rate': formatNumber(tx['cbm_rate'], 'CBM Rate'),
-      'T.Rate': formatNumber(tx['t_rate'], 'T.Rate'),
-      'Invoice No.': tx['invoice_no'],
-      'GST': formatNumber(tx['gst'], 'GST'),
-      'Other Expenses': formatNumber(tx['other_expenses'], 'Other Expenses'),
+      'Details': tx['details']?.toString() ?? "",
+      'CTNS': tx['ctns']?.toString() ?? "",
+      'Amount': formatNumber(tx['amount'] ?? 0, 'Amount'),
+      'Rate': formatNumber(tx['rate'] ?? 0, 'Rate'),
+      'CBM/KG': formatNumber(tx['cbm_kg'] ?? 0, 'CBM/KG'),
+      'CBM Rate': formatNumber(tx['cbm_rate'] ?? 0, 'CBM Rate'),
+      'T.Rate': formatNumber(tx['t_rate'] ?? 0, 'T.Rate'),
+      'Invoice No.': tx['invoice_no']?.toString() ?? "",
+      'GST': formatNumber(tx['gst'] ?? 0, 'GST'),
+      'Other Expenses': formatNumber(tx['other_expenses'] ?? 0, 'Other Expenses'),
     };
 
     final validDetails = Map.fromEntries(detailsToShow.entries.where((entry) =>
@@ -4318,96 +4590,106 @@ class _PartyDetailsPageState extends State<PartyDetailsPage> with TickerProvider
      }
 
      final bool isDeleting = _pendingDeletions.contains(tx['id']);
+     final txId = int.tryParse(tx['id']?.toString() ?? '') ?? -1;
+     final isHighlighted = txId == _selectedTxId;
      final rowBgColor = isDeleting 
             ? Colors.redAccent.withValues(alpha: 0.15) 
-            : (isSelected ? Colors.blueAccent.withValues(alpha: 0.15) : null);
+            : (isSelected ? Colors.blueAccent.withValues(alpha: 0.15) 
+            : (isHighlighted ? Colors.purple.withValues(alpha: 0.3) : null));
 
      return FittedBox(
-      fit: BoxFit.fitWidth,
-      child: Container(
-        width: _isSelectionMode ? 1113 : 1073,
-        decoration: BoxDecoration(
-          color: rowBgColor,
-        ),
-        child: Table(
-           columnWidths: _effectiveColumnWidths,
-           defaultVerticalAlignment: TableCellVerticalAlignment.middle,
-           border: TableBorder(
-              horizontalInside: BorderSide(color: Colors.grey.shade300, width: 0.5),
-              verticalInside: BorderSide(color: Colors.grey.shade300, width: 0.5),
-              bottom: BorderSide(color: Colors.grey.shade300, width: 0.5),
-              left: BorderSide(color: Colors.grey.shade300, width: 0.5),
-              right: BorderSide(color: Colors.grey.shade300, width: 0.5),
-           ),
-           children: [
-             TableRow(
-               children: [
-                 if (_isSelectionMode)
-                   TableCell(
-                     verticalAlignment: TableCellVerticalAlignment.middle,
-                     child: Container(
-                       height: 40,
-                       alignment: Alignment.center,
-                       child: Checkbox(
-                         value: _selectedIds.contains(tx['id']),
-                         onChanged: (_) => _toggleSelection(tx['id']),
-                         activeColor: Colors.blueAccent,
-                         materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        fit: BoxFit.fitWidth,
+        key: isHighlighted ? _highlightKey : null,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 500),
+          width: _isSelectionMode ? 1113 : 1073,
+          decoration: BoxDecoration(
+            color: rowBgColor,
+            border: isSelected 
+               ? Border.all(color: Colors.blueAccent.withValues(alpha: 0.5), width: 1.5)
+               : isHighlighted
+                   ? Border.all(color: Colors.purple, width: 2.0)
+                   : null,
+          ),
+          child: Table(
+             columnWidths: _effectiveColumnWidths,
+             defaultVerticalAlignment: TableCellVerticalAlignment.middle,
+             border: TableBorder(
+                horizontalInside: BorderSide(color: Colors.grey.shade300, width: 0.5),
+                verticalInside: BorderSide(color: Colors.grey.shade300, width: 0.5),
+                bottom: BorderSide(color: Colors.grey.shade300, width: 0.5),
+                left: BorderSide(color: Colors.grey.shade300, width: 0.5),
+                right: BorderSide(color: Colors.grey.shade300, width: 0.5),
+             ),
+             children: [
+               TableRow(
+                 children: [
+                   if (_isSelectionMode)
+                     TableCell(
+                       verticalAlignment: TableCellVerticalAlignment.middle,
+                       child: Container(
+                         height: 40,
+                         alignment: Alignment.center,
+                         child: Checkbox(
+                           value: _selectedIds.contains(tx['id']),
+                           onChanged: (_) => _toggleSelection(tx['id']),
+                           activeColor: Colors.blueAccent,
+                           materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                         ),
                        ),
                      ),
-                   ),
-                 ...columnLabels.map((label) {
-                   final cellContent = _buildTableCell(label, tx, style: tableTextStyle);
-                   final isFieldHighlighted = isPending && highlightFields.map((e) => e.toUpperCase()).contains((getHighlightKey(label) ?? '').toUpperCase());
-                   
-                   // Determine Background Color
-                   Color? cellBg;
-                   String headerKey = label.toUpperCase();
-                   if (label == 'Other Exp') headerKey = 'OTHER EXPENSES';
-                   if (label == 'Debit') headerKey = 'TOTAL DEBIT';
-                   
-                   if (persistentCellColors.containsKey(headerKey)) {
-                       final cVal = persistentCellColors[headerKey];
-                       if (cVal != null && cVal != 0) cellBg = Color(cVal);
-                   } else if (isFieldHighlighted) {
-                       cellBg = highlightColor;
-                   }
+                   ...columnLabels.map((label) {
+                     final cellContent = _buildTableCell(label, tx, style: tableTextStyle);
+                     final isFieldHighlighted = isPending && highlightFields.map((e) => e.toUpperCase()).contains((getHighlightKey(label) ?? '').toUpperCase());
+                     
+                     // Determine Background Color
+                     Color? cellBg;
+                     String headerKey = label.toUpperCase();
+                     if (label == 'Other Exp') headerKey = 'OTHER EXPENSES';
+                     if (label == 'Debit') headerKey = 'TOTAL DEBIT';
+                     
+                     if (persistentCellColors.containsKey(headerKey)) {
+                         final cVal = persistentCellColors[headerKey];
+                         if (cVal != null && cVal != 0) cellBg = Color(cVal);
+                     } else if (isFieldHighlighted) {
+                         cellBg = highlightColor;
+                     }
 
-                   if (!isPending) cellBg = null;
-                   if (isDeleting) cellBg = null;
+                     if (!isPending) cellBg = null;
+                     if (isDeleting) cellBg = null;
 
-                   return TableCell(
-                     verticalAlignment: TableCellVerticalAlignment.middle,
-                     child: GestureDetector(
-                       onLongPressStart: (details) {
-                         if (!_isSelectionMode) {
-                           _showRowActionMenu(context, transactions, index, details.globalPosition, initialFocusField: label);
-                         }
-                       },
-                       onDoubleTap: _toggleFocusMode,
-                       onTap: _isSelectionMode ? () => _toggleSelection(tx['id']) : null,
-                       behavior: HitTestBehavior.opaque,
-                       child: Container(
-                           constraints: const BoxConstraints(minHeight: 40),
-                           alignment: Alignment.center,
-                           padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
-                           decoration: BoxDecoration(
-                              color: cellBg,
-                           ),
-                           child: isDeleting 
-                             ? Opacity(opacity: 0.5, child: cellContent)
-                             : cellContent
+                     return TableCell(
+                       verticalAlignment: TableCellVerticalAlignment.middle,
+                       child: GestureDetector(
+                         onLongPressStart: (details) {
+                           if (!_isSelectionMode) {
+                             _showRowActionMenu(context, transactions, index, details.globalPosition, initialFocusField: label);
+                           }
+                         },
+                         onDoubleTap: _toggleFocusMode,
+                         onTap: _isSelectionMode ? () => _toggleSelection(tx['id']) : null,
+                         behavior: HitTestBehavior.opaque,
+                         child: Container(
+                             constraints: const BoxConstraints(minHeight: 40),
+                             alignment: Alignment.center,
+                             padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+                             decoration: BoxDecoration(
+                                color: cellBg,
+                             ),
+                             child: isDeleting 
+                               ? Opacity(opacity: 0.5, child: cellContent)
+                               : cellContent
+                         ),
                        ),
-                     )
-                   );
-                 }),
-               ],
-             )
-           ],
-        ),
-      ),
-    );
-  }
+                     );
+                   }),
+                 ],
+               ),
+             ],
+           ),
+         ),
+      );
+   }
 
 
 
@@ -4509,7 +4791,7 @@ class _PartyDetailsPageState extends State<PartyDetailsPage> with TickerProvider
       final double gst = double.tryParse(gstController.text) ?? 0;
       final double other = double.tryParse(otherExpController.text) ?? 0;
       final total = (amount * rate) + (cbmKg * cbmRate) + gst + other;
-      final String formattedTotal = total == 0 ? '' : total.toStringAsFixed(2);
+      final String formattedTotal = total == 0 ? '' : formatAmountDisplay(total);
       if (debitController.text != formattedTotal) debitController.text = formattedTotal;
     }
 
@@ -5117,11 +5399,11 @@ class _PartyDetailsPageState extends State<PartyDetailsPage> with TickerProvider
 
       case 'Date':
         value = tx['date'] != null
-            ? DateFormat('dd/MM/yy').format(DateTime.parse(tx['date'] ?? '2025-11-27T00:00:00.000Z'))
+            ? DateFormat('dd/MM/yy').format(DateTime.parse(tx['date']?.toString() ?? '2025-11-27T00:00:00.000Z'))
             : '-';
         break;
       case 'Details':
-        final String details = tx['details']?.toString() ?? '-';
+        final String details = tx['details']?.toString() ?? "";
         final String wrappedDetails = _wrapTextAtSpaces(details, 10);
         return ConstrainedBox(
           constraints: const BoxConstraints(minWidth: 50),
@@ -5189,7 +5471,7 @@ class _PartyDetailsPageState extends State<PartyDetailsPage> with TickerProvider
         );
       case 'CBM/KG Rate':
         final num? cbmRate = tx['cbm_rate'];
-        value = (cbmRate != null && cbmRate != 0) ? formatNumber(cbmRate, 'CBM/KG Rate') : '-';
+        value = (cbmRate != null && cbmRate != 0) ? formatNumber(cbmRate, 'CBM/KG Rate') : "";
         break;
       case 'Invoice No.':
         value = tx['invoice_no']?.toString() ?? '-';
@@ -5217,11 +5499,11 @@ class _PartyDetailsPageState extends State<PartyDetailsPage> with TickerProvider
           final double calc = (amt * rate) + (cbmKg * cbmRate) + gst + other;
           if (calc != 0) debit = calc;
         }
-        value = (debit != null && debit != 0) ? formatNumber(debit, 'Debit') : '-';
+        value = (debit != null && debit != 0) ? formatNumber(debit, 'Debit') : "";
         break;
       case 'Credit':
         final num? credit = tx['credit'];
-        value = (credit != null && credit != 0) ? formatNumber(credit, 'Credit') : '-';
+        value = (credit != null && credit != 0) ? formatNumber(credit, 'Credit') : "";
         break;
       case 'Balance':
         final num? balance = tx['running_balance'];

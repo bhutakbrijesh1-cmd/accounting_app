@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'database_helper.dart';
+import 'utils/adaptive_layout.dart';
+import 'number_formatting.dart';
 
 class BinPage extends StatelessWidget {
   const BinPage({super.key});
@@ -193,7 +195,7 @@ class _BinListState extends State<BinList> {
             : null,
         body: SafeArea(
           left: false,
-          top: false,
+          right: false,
           child: StreamBuilder<List<Map<String, dynamic>>>(
           stream: _entriesStream,
           builder: (context, snapshot) {
@@ -223,7 +225,7 @@ class _BinListState extends State<BinList> {
             return ListView.builder(
               controller: _scrollController,
               itemCount: entries.length + (_isSelectionMode ? 1 : 0), // Padding for FAB
-              padding: const EdgeInsets.all(8),
+              padding: AdaptiveLayout.getAdaptivePadding(context, portraitH: 8, landscapeH: 4, portraitV: 8, landscapeV: 4, bottomBreath: AdaptiveLayout.kBottomPadding),
               itemBuilder: (context, index) {
                 if (_isSelectionMode && index == entries.length) {
                    return const SizedBox(height: 80); // Extra space for FAB
@@ -266,7 +268,7 @@ class _BinListState extends State<BinList> {
                     borderRadius: BorderRadius.circular(12)
                   ),
                   elevation: isSelected ? 4 : 1,
-                  margin: const EdgeInsets.only(bottom: 8),
+                  margin: AdaptiveLayout.getAdaptiveMargin(context, portraitH: 0, landscapeH: 0, portraitV: 8, landscapeV: 4),
                   child: ListTile(
                     leading: _isSelectionMode
                         ? Checkbox(
@@ -542,9 +544,9 @@ class _BinListState extends State<BinList> {
     double debit = (data['total_debit'] as num?)?.toDouble() ?? 0.0;
     double amount = (data['amount'] as num?)?.toDouble() ?? 0.0;
 
-    if (credit != 0) rows.add(_buildDetailRow('Credit', '₹${credit.toStringAsFixed(2)}'));
-    if (debit != 0) rows.add(_buildDetailRow('Debit', '₹${debit.toStringAsFixed(2)}'));
-    if (amount != 0 && credit == 0 && debit == 0) rows.add(_buildDetailRow('Amount', '₹${amount.toStringAsFixed(2)}'));
+    if (credit != 0) rows.add(_buildDetailRow('Credit', '₹${formatAmountDisplay(credit)}'));
+    if (debit != 0) rows.add(_buildDetailRow('Debit', '₹${formatAmountDisplay(debit)}'));
+    if (amount != 0 && credit == 0 && debit == 0) rows.add(_buildDetailRow('Amount', '₹${formatAmountDisplay(amount)}'));
 
     // Other fields
     if (data['details'] != null && data['details'].toString().isNotEmpty) {
@@ -557,10 +559,10 @@ class _BinListState extends State<BinList> {
       rows.add(_buildDetailRow('CTNS', data['ctns'].toString()));
     }
     if (data['rate'] != null && (data['rate'] as num) != 0) {
-      rows.add(_buildDetailRow('Rate', (data['rate'] as num).toStringAsFixed(2)));
+      rows.add(_buildDetailRow('Rate', formatAmountDisplay(data['rate'])));
     }
     if (data['gst'] != null && (data['gst'] as num) != 0) {
-      rows.add(_buildDetailRow('GST', '₹${(data['gst'] as num).toStringAsFixed(2)}'));
+      rows.add(_buildDetailRow('GST', '₹${formatAmountDisplay(data['gst'])}'));
     }
 
     if (rows.isEmpty) return const Text('No details available', style: TextStyle(fontSize: 12, color: Colors.grey));

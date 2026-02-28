@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'database_helper.dart';
+import 'number_formatting.dart';
 
 class LedgerPage extends StatefulWidget {
   final String partyName;
@@ -137,8 +138,8 @@ class _LedgerPageState extends State<LedgerPage> {
               width: 150,
               child: Text(tx['details'] ?? '-', softWrap: true),
             )),
-            DataCell(Text(debit.toStringAsFixed(2), style: const TextStyle(color: Colors.red))),
-            DataCell(Text(credit.toStringAsFixed(2), style: const TextStyle(color: Colors.green))),
+            DataCell(Text(formatAmountDisplay(debit), style: const TextStyle(color: Colors.red))),
+            DataCell(Text(formatAmountDisplay(credit), style: const TextStyle(color: Colors.green))),
             const DataCell(Text('0.00')), // Logic for running balance can be added here
           ]);
         }).toList(),

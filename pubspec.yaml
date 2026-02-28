@@ -30,6 +30,8 @@ dependencies:
   sqlite3_flutter_libs: ^0.5.41
   xml: ^6.6.1
   archive: ^3.6.1
+  share_plus: ^10.1.4
+  google_fonts: ^8.0.1
 
 dev_dependencies:
   flutter_test:

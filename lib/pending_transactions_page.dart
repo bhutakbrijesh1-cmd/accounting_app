@@ -6,6 +6,8 @@ import 'dart:convert';
 import 'database_helper.dart';
 import 'add_transaction_page.dart';
 import 'party_details_page.dart';
+import 'utils/adaptive_layout.dart';
+import 'number_formatting.dart';
 
 class PendingTransactionsPage extends StatefulWidget {
   const PendingTransactionsPage({super.key});
@@ -426,7 +428,7 @@ class _PendingTransactionsPageState extends State<PendingTransactionsPage> {
       appBar: _buildAppBar(),
       body: SafeArea(
         left: false,
-        top: false,
+        right: false,
         child: StreamBuilder<List<Map<String, dynamic>>>(
           stream: _pendingStream,
           builder: (context, snapshot) {
@@ -452,7 +454,7 @@ class _PendingTransactionsPageState extends State<PendingTransactionsPage> {
                 return _buildGroupedList(pendingTransactions);
             } else {
               return ListView.builder(
-                padding: const EdgeInsets.all(16),
+                padding: AdaptiveLayout.getAdaptivePadding(context, portraitH: 16, landscapeH: 8, portraitV: 16, landscapeV: 8, bottomBreath: AdaptiveLayout.kBottomPadding),
                 itemCount: pendingTransactions.length,
                 itemBuilder: (context, index) {
                   final tx = pendingTransactions[index];
@@ -501,14 +503,14 @@ class _PendingTransactionsPageState extends State<PendingTransactionsPage> {
     final sortedKeys = grouped.keys.toList()..sort();
     
     return ListView.builder(
-      padding: const EdgeInsets.all(16),
+      padding: AdaptiveLayout.getAdaptivePadding(context, portraitH: 16, landscapeH: 8, portraitV: 16, landscapeV: 8, bottomBreath: AdaptiveLayout.kBottomPadding),
       itemCount: sortedKeys.length,
       itemBuilder: (context, index) {
          final partyName = sortedKeys[index];
          final partyTx = grouped[partyName]!;
          
          return Card(
-           margin: const EdgeInsets.only(bottom: 12),
+           margin: AdaptiveLayout.getAdaptiveMargin(context, portraitH: 16, landscapeH: 4, portraitV: 12, landscapeV: 4),
            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: BorderSide(color: Colors.grey.withValues(alpha: 0.2))),
            elevation: 2,
            color: Colors.white,
@@ -516,12 +518,12 @@ class _PendingTransactionsPageState extends State<PendingTransactionsPage> {
              data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
              child: ExpansionTile(
                initiallyExpanded: true,
-               tilePadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+               tilePadding: AdaptiveLayout.getAdaptivePadding(context, portraitH: 16, landscapeH: 8, portraitV: 8, landscapeV: 4),
                title: Text(partyName, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16, color: Color(0xFF1E3A8A))),
                subtitle: Text('${partyTx.length} PENDING', style: TextStyle(color: Colors.red.shade700, fontSize: 11, fontWeight: FontWeight.bold, letterSpacing: 1.0)),
                backgroundColor: Colors.transparent,
                collapsedBackgroundColor: Colors.transparent,
-               childrenPadding: const EdgeInsets.fromLTRB(12, 0, 12, 12), 
+               childrenPadding: AdaptiveLayout.isLandscape(context) ? const EdgeInsets.fromLTRB(4, 0, 4, 8) : const EdgeInsets.fromLTRB(12, 0, 12, 12), 
                children: partyTx.map((tx) {
                   final id = tx['id'] as int;
                   return PendingTransactionCard(
@@ -608,7 +610,7 @@ class PendingTransactionCard extends StatelessWidget {
     final Color effectiveBorderColor = isDeleting ? Colors.redAccent.withValues(alpha: 0.5) : (isSelected ? Colors.blueAccent : HSLColor.fromColor(cardColor).withLightness((HSLColor.fromColor(cardColor).lightness - 0.1).clamp(0.0, 1.0)).toColor());
 
     return Card(
-      margin: const EdgeInsets.only(bottom: 8),
+      margin: AdaptiveLayout.getAdaptiveMargin(context, portraitH: 0, landscapeH: 0, portraitV: 8, landscapeV: 4),
       elevation: isSelected ? 4 : 2,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12), 
@@ -620,7 +622,7 @@ class PendingTransactionCard extends StatelessWidget {
         onTap: isDeleting ? null : onTap, // Disable interaction if deleting
         onLongPress: isDeleting ? null : onLongPress,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+          padding: AdaptiveLayout.getAdaptivePadding(context, portraitH: 10, landscapeH: 8, portraitV: 8, landscapeV: 6),
           child: Opacity( // Dim content if deleting
             opacity: isDeleting ? 0.5 : 1.0, 
             child: Column(
@@ -679,7 +681,7 @@ class PendingTransactionCard extends StatelessWidget {
                         style: TextStyle(fontWeight: FontWeight.bold, color: isCredit ? Colors.green : Colors.red, fontSize: 11),
                       ),
                       Text(
-                        '₹${amt?.toStringAsFixed(2) ?? '0.00'}',
+                        formatAmountDisplay(amt ?? 0),
                         style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
                       ),
                     ],
