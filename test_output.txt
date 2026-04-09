@@ -1,0 +1,76 @@
+00:00 +0: loading C:/Users/Admin/StudioProjects/digital_accounts/test/excel_color_parser_test.dart
+00:00 +0: C:/Users/Admin/StudioProjects/digital_accounts/test/excel_color_parser_test.dart: ExcelColorParser (Universal Spec v11.0) Rule A: patternType == none returns transparent
+00:00 +1: C:/Users/Admin/StudioProjects/digital_accounts/test/excel_color_parser_test.dart: ExcelColorParser (Universal Spec v11.0) Rule B: Standard Hex #RRGGBB normalization
+00:00 +1 -1: C:/Users/Admin/StudioProjects/digital_accounts/test/excel_color_parser_test.dart: ExcelColorParser (Universal Spec v11.0) Rule B: Standard Hex #RRGGBB normalization [E]
+  Expected: Color:<Color(alpha: 1.0000, red: 0.2000, green: 0.4000, blue: 0.6000, colorSpace: ColorSpace.sRGB)>
+    Actual: Color:<Color(alpha: 0.0000, red: 0.0000, green: 0.0000, blue: 0.0000, colorSpace: ColorSpace.sRGB)>
+  
+  package:matcher                                     expect
+  package:flutter_test/src/widget_tester.dart 473:18  expect
+  test\excel_color_parser_test.dart 47:7              main.<fn>.<fn>
+  
+00:00 +1 -1: C:/Users/Admin/StudioProjects/digital_accounts/test/excel_color_parser_test.dart: ExcelColorParser (Universal Spec v11.0) Rule B: ARGB Hex preservation
+00:00 +1 -2: C:/Users/Admin/StudioProjects/digital_accounts/test/excel_color_parser_test.dart: ExcelColorParser (Universal Spec v11.0) Rule B: ARGB Hex preservation [E]
+  Expected: Color:<Color(alpha: 0.5020, red: 0.2000, green: 0.4000, blue: 0.6000, colorSpace: ColorSpace.sRGB)>
+    Actual: Color:<Color(alpha: 0.0000, red: 0.0000, green: 0.0000, blue: 0.0000, colorSpace: ColorSpace.sRGB)>
+  
+  package:matcher                                     expect
+  package:flutter_test/src/widget_tester.dart 473:18  expect
+  test\excel_color_parser_test.dart 54:7              main.<fn>.<fn>
+  
+00:00 +1 -2: C:/Users/Admin/StudioProjects/digital_accounts/test/excel_color_parser_test.dart: ExcelColorParser (Universal Spec v11.0) Rule E: Final safety default to transparent
+00:00 +2 -2: C:/Users/Admin/StudioProjects/digital_accounts/test/excel_color_parser_test.dart: ExcelColorParser (Universal Spec v11.0) Missing style/fill returns transparent
+00:00 +3 -2: C:/Users/Admin/StudioProjects/digital_accounts/test/excel_color_parser_test.dart: ExcelColorParser (Universal Spec v11.0) Short Hex Expansion #F00 -> #FF0000
+00:00 +3 -3: C:/Users/Admin/StudioProjects/digital_accounts/test/excel_color_parser_test.dart: ExcelColorParser (Universal Spec v11.0) Short Hex Expansion #F00 -> #FF0000 [E]
+  Expected: Color:<Color(alpha: 1.0000, red: 1.0000, green: 0.0000, blue: 0.0000, colorSpace: ColorSpace.sRGB)>
+    Actual: Color:<Color(alpha: 0.0000, red: 0.0000, green: 0.0000, blue: 0.0000, colorSpace: ColorSpace.sRGB)>
+  
+  package:matcher                                     expect
+  package:flutter_test/src/widget_tester.dart 473:18  expect
+  test\excel_color_parser_test.dart 72:7              main.<fn>.<fn>
+  
+00:00 +3 -3: C:/Users/Admin/StudioProjects/digital_accounts/test/number_formatting_test.dart: formatNumber formats standard numbers to 2 decimal places
+00:00 +4 -3: C:/Users/Admin/StudioProjects/digital_accounts/test/number_formatting_test.dart: formatNumber formats specific columns with variable precision
+00:00 +4 -4: C:/Users/Admin/StudioProjects/digital_accounts/test/number_formatting_test.dart: formatNumber formats specific columns with variable precision [E]
+  Expected: '0.999'
+    Actual: '1.00'
+     Which: is different.
+            Expected: 0.999
+              Actual: 1.00
+                      ^
+             Differ at offset 0
+  
+  package:matcher                                     expect
+  package:flutter_test/src/widget_tester.dart 473:18  expect
+  test\number_formatting_test.dart 15:7               main.<fn>.<fn>
+  
+00:00 +4 -4: C:/Users/Admin/StudioProjects/digital_accounts/test/number_formatting_test.dart: formatNumber handles null and invalid inputs gracefully
+00:00 +5 -4: C:/Users/Admin/StudioProjects/digital_accounts/test/number_formatting_test.dart: formatNumber handles string inputs
+00:00 +6 -4: C:/Users/Admin/StudioProjects/digital_accounts/test/number_formatting_test.dart: formatNumber handles zero
+00:00 +7 -4: C:/Users/Admin/StudioProjects/digital_accounts/test/widget_test.dart: Counter increments smoke test
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: exactly one matching candidate
+  Actual: _TextWidgetFinder:<Found 0 widgets with text "0": []>
+   Which: means none were found but one was expected
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file:///C:/Users/Admin/StudioProjects/digital_accounts/test/widget_test.dart:19:5)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1682:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///C:/Users/Admin/StudioProjects/digital_accounts/test/widget_test.dart line 19
+The test description was:
+  Counter increments smoke test
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:01 +7 -5: C:/Users/Admin/StudioProjects/digital_accounts/test/widget_test.dart: Counter increments smoke test [E]
+  Test failed. See exception logs above.
+  The test description was: Counter increments smoke test
+  
+00:01 +7 -5: Some tests failed.

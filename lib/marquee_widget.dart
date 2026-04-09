@@ -30,7 +30,8 @@ class _MarqueeWidgetState extends State<MarqueeWidget> {
   void _scroll() async {
     while (_scrollController.hasClients) {
       await Future.delayed(widget.pauseDuration);
-      if (_scrollController.hasClients && _scrollController.position.maxScrollExtent > 0) {
+      if (_scrollController.hasClients &&
+          _scrollController.position.maxScrollExtent > 0) {
         await _scrollController.animateTo(
           _scrollController.position.maxScrollExtent,
           duration: widget.animationDuration,
@@ -38,7 +39,8 @@ class _MarqueeWidgetState extends State<MarqueeWidget> {
         );
       }
       await Future.delayed(widget.pauseDuration);
-      if (_scrollController.hasClients && _scrollController.position.maxScrollExtent > 0) {
+      if (_scrollController.hasClients &&
+          _scrollController.position.maxScrollExtent > 0) {
         await _scrollController.animateTo(
           0.0,
           duration: widget.backDuration,

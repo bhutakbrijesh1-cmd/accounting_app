@@ -1,0 +1,261 @@
+Launching lib\main.dart on NE2211 in debug mode...
+Running Gradle task 'assembleDebug'...                          
+lib/main.dart:1736:119: Error: No named parameter with the name 'isReadOnly'.
+                      MaterialPageRoute(builder: (context) => PartyDetailsPage(partyName: party['name'], partyId: id, isReadOnly: _isUserAccount)),
+                                                                                          ^^^^^^^^^^
+lib/party_details_page.dart:142:9: Context: Found this candidate, but the arguments don't match.
+  const PartyDetailsPage({
+        ^^^^^^^^^^^^^^^^
+lib/filtered_parties_page.dart:46:5: Error: The getter '_searchController' isn't defined for the type '_FilteredPartiesPageState'.
+ - '_FilteredPartiesPageState' is from 'package:digital_accounts/filtered_parties_page.dart' ('lib/filtered_parties_page.dart').
+Try correcting the name to the name of an existing getter, or defining a getter or field named '_searchController'.
+    _searchController.addListener(_onSearchChanged);
+    ^^^^^^^^^^^^^^^^^
+lib/filtered_parties_page.dart:54:24: Error: The getter '_searchController' isn't defined for the type '_FilteredPartiesPageState'.
+ - '_FilteredPartiesPageState' is from 'package:digital_accounts/filtered_parties_page.dart' ('lib/filtered_parties_page.dart').
+Try correcting the name to the name of an existing getter, or defining a getter or field named '_searchController'.
+        _searchQuery = _searchController.text.trim().toUpperCase();
+                       ^^^^^^^^^^^^^^^^^
+lib/filtered_parties_page.dart:54:9: Error: The setter '_searchQuery' isn't defined for the type '_FilteredPartiesPageState'.
+ - '_FilteredPartiesPageState' is from 'package:digital_accounts/filtered_parties_page.dart' ('lib/filtered_parties_page.dart').
+Try correcting the name to the name of an existing setter, or defining a setter or field named '_searchQuery'.
+        _searchQuery = _searchController.text.trim().toUpperCase();
+        ^^^^^^^^^^^^
+lib/filtered_parties_page.dart:75:17: Error: The getter '_searchQuery' isn't defined for the type '_FilteredPartiesPageState'.
+ - '_FilteredPartiesPageState' is from 'package:digital_accounts/filtered_parties_page.dart' ('lib/filtered_parties_page.dart').
+Try correcting the name to the name of an existing getter, or defining a getter or field named '_searchQuery'.
+        search: _searchQuery.isEmpty ? null : _searchQuery,
+                ^^^^^^^^^^^^
+lib/filtered_parties_page.dart:75:47: Error: The getter '_searchQuery' isn't defined for the type '_FilteredPartiesPageState'.
+ - '_FilteredPartiesPageState' is from 'package:digital_accounts/filtered_parties_page.dart' ('lib/filtered_parties_page.dart').
+Try correcting the name to the name of an existing getter, or defining a getter or field named '_searchQuery'.
+        search: _searchQuery.isEmpty ? null : _searchQuery,
+                                              ^^^^^^^^^^^^
+lib/filtered_parties_page.dart:104:25: Error: The getter '_deleteTimers' isn't defined for the type '_FilteredPartiesPageState'.
+ - '_FilteredPartiesPageState' is from 'package:digital_accounts/filtered_parties_page.dart' ('lib/filtered_parties_page.dart').
+Try correcting the name to the name of an existing getter, or defining a getter or field named '_deleteTimers'.
+    for (final timer in _deleteTimers.values) {
+                        ^^^^^^^^^^^^^
+lib/filtered_parties_page.dart:107:5: Error: The getter '_searchController' isn't defined for the type '_FilteredPartiesPageState'.
+ - '_FilteredPartiesPageState' is from 'package:digital_accounts/filtered_parties_page.dart' ('lib/filtered_parties_page.dart').
+Try correcting the name to the name of an existing getter, or defining a getter or field named '_searchController'.
+    _searchController.dispose();
+    ^^^^^^^^^^^^^^^^^
+lib/filtered_parties_page.dart:115:7: Error: The getter '_pendingDeletions' isn't defined for the type '_FilteredPartiesPageState'.
+ - '_FilteredPartiesPageState' is from 'package:digital_accounts/filtered_parties_page.dart' ('lib/filtered_parties_page.dart').
+Try correcting the name to the name of an existing getter, or defining a getter or field named '_pendingDeletions'.
+      _pendingDeletions.add(id);
+      ^^^^^^^^^^^^^^^^^
+lib/filtered_parties_page.dart:122:5: Error: The getter '_deleteTimers' isn't defined for the type '_FilteredPartiesPageState'.
+ - '_FilteredPartiesPageState' is from 'package:digital_accounts/filtered_parties_page.dart' ('lib/filtered_parties_page.dart').
+Try correcting the name to the name of an existing getter, or defining a getter or field named '_deleteTimers'.
+    _deleteTimers[id] = Timer(const Duration(seconds: 5), () async {
+    ^^^^^^^^^^^^^
+lib/filtered_parties_page.dart:141:11: Error: The getter '_pendingDeletions' isn't defined for the type '_FilteredPartiesPageState'.
+ - '_FilteredPartiesPageState' is from 'package:digital_accounts/filtered_parties_page.dart' ('lib/filtered_parties_page.dart').
+Try correcting the name to the name of an existing getter, or defining a getter or field named '_pendingDeletions'.
+          _pendingDeletions.remove(id);
+          ^^^^^^^^^^^^^^^^^
+lib/filtered_parties_page.dart:142:11: Error: The getter '_deleteTimers' isn't defined for the type '_FilteredPartiesPageState'.
+ - '_FilteredPartiesPageState' is from 'package:digital_accounts/filtered_parties_page.dart' ('lib/filtered_parties_page.dart').
+Try correcting the name to the name of an existing getter, or defining a getter or field named '_deleteTimers'.
+          _deleteTimers.remove(id);
+          ^^^^^^^^^^^^^
+lib/filtered_parties_page.dart:151:7: Error: The getter '_pendingDeletions' isn't defined for the type '_FilteredPartiesPageState'.
+ - '_FilteredPartiesPageState' is from 'package:digital_accounts/filtered_parties_page.dart' ('lib/filtered_parties_page.dart').
+Try correcting the name to the name of an existing getter, or defining a getter or field named '_pendingDeletions'.
+      _pendingDeletions.addAll(ids);
+      ^^^^^^^^^^^^^^^^^
+lib/filtered_parties_page.dart:204:25: Error: The getter '_deleteTimers' isn't defined for the type '_FilteredPartiesPageState'.
+ - '_FilteredPartiesPageState' is from 'package:digital_accounts/filtered_parties_page.dart' ('lib/filtered_parties_page.dart').
+Try correcting the name to the name of an existing getter, or defining a getter or field named '_deleteTimers'.
+                    if (_deleteTimers.containsKey(id)) {
+                        ^^^^^^^^^^^^^
+lib/filtered_parties_page.dart:205:23: Error: The getter '_deleteTimers' isn't defined for the type '_FilteredPartiesPageState'.
+ - '_FilteredPartiesPageState' is from 'package:digital_accounts/filtered_parties_page.dart' ('lib/filtered_parties_page.dart').
+Try correcting the name to the name of an existing getter, or defining a getter or field named '_deleteTimers'.
+                      _deleteTimers[id]?.cancel();
+                      ^^^^^^^^^^^^^
+lib/filtered_parties_page.dart:206:23: Error: The getter '_deleteTimers' isn't defined for the type '_FilteredPartiesPageState'.
+ - '_FilteredPartiesPageState' is from 'package:digital_accounts/filtered_parties_page.dart' ('lib/filtered_parties_page.dart').
+Try correcting the name to the name of an existing getter, or defining a getter or field named '_deleteTimers'.
+                      _deleteTimers.remove(id);
+                      ^^^^^^^^^^^^^
+lib/filtered_parties_page.dart:208:25: Error: The getter '_pendingDeletions' isn't defined for the type '_FilteredPartiesPageState'.
+ - '_FilteredPartiesPageState' is from 'package:digital_accounts/filtered_parties_page.dart' ('lib/filtered_parties_page.dart').
+Try correcting the name to the name of an existing getter, or defining a getter or field named '_pendingDeletions'.
+                        _pendingDeletions.remove(id);
+                        ^^^^^^^^^^^^^^^^^
+lib/filtered_parties_page.dart:229:7: Error: The setter '_isSelectionMode' isn't defined for the type '_FilteredPartiesPageState'.
+ - '_FilteredPartiesPageState' is from 'package:digital_accounts/filtered_parties_page.dart' ('lib/filtered_parties_page.dart').
+Try correcting the name to the name of an existing setter, or defining a setter or field named '_isSelectionMode'.
+      _isSelectionMode = true;
+      ^^^^^^^^^^^^^^^^
+lib/filtered_parties_page.dart:230:7: Error: The getter '_selectedIds' isn't defined for the type '_FilteredPartiesPageState'.
+ - '_FilteredPartiesPageState' is from 'package:digital_accounts/filtered_parties_page.dart' ('lib/filtered_parties_page.dart').
+Try correcting the name to the name of an existing getter, or defining a getter or field named '_selectedIds'.
+      _selectedIds.clear();
+      ^^^^^^^^^^^^
+lib/filtered_parties_page.dart:231:7: Error: The getter '_selectedIds' isn't defined for the type '_FilteredPartiesPageState'.
+ - '_FilteredPartiesPageState' is from 'package:digital_accounts/filtered_parties_page.dart' ('lib/filtered_parties_page.dart').
+Try correcting the name to the name of an existing getter, or defining a getter or field named '_selectedIds'.
+      _selectedIds.add(id);
+      ^^^^^^^^^^^^
+lib/filtered_parties_page.dart:237:7: Error: The setter '_isSelectionMode' isn't defined for the type '_FilteredPartiesPageState'.
+ - '_FilteredPartiesPageState' is from 'package:digital_accounts/filtered_parties_page.dart' ('lib/filtered_parties_page.dart').
+Try correcting the name to the name of an existing setter, or defining a setter or field named '_isSelectionMode'.
+      _isSelectionMode = false;
+      ^^^^^^^^^^^^^^^^
+lib/filtered_parties_page.dart:238:7: Error: The getter '_selectedIds' isn't defined for the type '_FilteredPartiesPageState'.
+ - '_FilteredPartiesPageState' is from 'package:digital_accounts/filtered_parties_page.dart' ('lib/filtered_parties_page.dart').
+Try correcting the name to the name of an existing getter, or defining a getter or field named '_selectedIds'.
+      _selectedIds.clear();
+      ^^^^^^^^^^^^
+lib/filtered_parties_page.dart:244:11: Error: The getter '_selectedIds' isn't defined for the type '_FilteredPartiesPageState'.
+ - '_FilteredPartiesPageState' is from 'package:digital_accounts/filtered_parties_page.dart' ('lib/filtered_parties_page.dart').
+Try correcting the name to the name of an existing getter, or defining a getter or field named '_selectedIds'.
+      if (_selectedIds.contains(id)) {
+          ^^^^^^^^^^^^
+lib/filtered_parties_page.dart:245:9: Error: The getter '_selectedIds' isn't defined for the type '_FilteredPartiesPageState'.
+ - '_FilteredPartiesPageState' is from 'package:digital_accounts/filtered_parties_page.dart' ('lib/filtered_parties_page.dart').
+Try correcting the name to the name of an existing getter, or defining a getter or field named '_selectedIds'.
+        _selectedIds.remove(id);
+        ^^^^^^^^^^^^
+lib/filtered_parties_page.dart:246:13: Error: The getter '_selectedIds' isn't defined for the type '_FilteredPartiesPageState'.
+ - '_FilteredPartiesPageState' is from 'package:digital_accounts/filtered_parties_page.dart' ('lib/filtered_parties_page.dart').
+Try correcting the name to the name of an existing getter, or defining a getter or field named '_selectedIds'.
+        if (_selectedIds.isEmpty) _isSelectionMode = false;
+            ^^^^^^^^^^^^
+lib/filtered_parties_page.dart:246:35: Error: The setter '_isSelectionMode' isn't defined for the type '_FilteredPartiesPageState'.
+ - '_FilteredPartiesPageState' is from 'package:digital_accounts/filtered_parties_page.dart' ('lib/filtered_parties_page.dart').
+Try correcting the name to the name of an existing setter, or defining a setter or field named '_isSelectionMode'.
+        if (_selectedIds.isEmpty) _isSelectionMode = false;
+                                  ^^^^^^^^^^^^^^^^
+lib/filtered_parties_page.dart:248:9: Error: The getter '_selectedIds' isn't defined for the type '_FilteredPartiesPageState'.
+ - '_FilteredPartiesPageState' is from 'package:digital_accounts/filtered_parties_page.dart' ('lib/filtered_parties_page.dart').
+Try correcting the name to the name of an existing getter, or defining a getter or field named '_selectedIds'.
+        _selectedIds.add(id);
+        ^^^^^^^^^^^^
+lib/filtered_parties_page.dart:255:22: Error: The getter '_allFilteredCurrent' isn't defined for the type '_FilteredPartiesPageState'.
+ - '_FilteredPartiesPageState' is from 'package:digital_accounts/filtered_parties_page.dart' ('lib/filtered_parties_page.dart').
+Try correcting the name to the name of an existing getter, or defining a getter or field named '_allFilteredCurrent'.
+      final allIds = _allFilteredCurrent.map((p) => p['id'] as int).toSet();
+                     ^^^^^^^^^^^^^^^^^^^
+lib/filtered_parties_page.dart:256:11: Error: The getter '_selectedIds' isn't defined for the type '_FilteredPartiesPageState'.
+ - '_FilteredPartiesPageState' is from 'package:digital_accounts/filtered_parties_page.dart' ('lib/filtered_parties_page.dart').
+Try correcting the name to the name of an existing getter, or defining a getter or field named '_selectedIds'.
+      if (_selectedIds.containsAll(allIds)) {
+          ^^^^^^^^^^^^
+lib/filtered_parties_page.dart:257:9: Error: The getter '_selectedIds' isn't defined for the type '_FilteredPartiesPageState'.
+ - '_FilteredPartiesPageState' is from 'package:digital_accounts/filtered_parties_page.dart' ('lib/filtered_parties_page.dart').
+Try correcting the name to the name of an existing getter, or defining a getter or field named '_selectedIds'.
+        _selectedIds.clear();
+        ^^^^^^^^^^^^
+lib/filtered_parties_page.dart:258:9: Error: The setter '_isSelectionMode' isn't defined for the type '_FilteredPartiesPageState'.
+ - '_FilteredPartiesPageState' is from 'package:digital_accounts/filtered_parties_page.dart' ('lib/filtered_parties_page.dart').
+Try correcting the name to the name of an existing setter, or defining a setter or field named '_isSelectionMode'.
+        _isSelectionMode = false;
+        ^^^^^^^^^^^^^^^^
+lib/filtered_parties_page.dart:260:9: Error: The getter '_selectedIds' isn't defined for the type '_FilteredPartiesPageState'.
+ - '_FilteredPartiesPageState' is from 'package:digital_accounts/filtered_parties_page.dart' ('lib/filtered_parties_page.dart').
+Try correcting the name to the name of an existing getter, or defining a getter or field named '_selectedIds'.
+        _selectedIds.addAll(allIds);
+        ^^^^^^^^^^^^
+lib/filtered_parties_page.dart:261:9: Error: The setter '_isSelectionMode' isn't defined for the type '_FilteredPartiesPageState'.
+ - '_FilteredPartiesPageState' is from 'package:digital_accounts/filtered_parties_page.dart' ('lib/filtered_parties_page.dart').
+Try correcting the name to the name of an existing setter, or defining a setter or field named '_isSelectionMode'.
+        _isSelectionMode = true;
+        ^^^^^^^^^^^^^^^^
+lib/filtered_parties_page.dart:267:31: Error: The getter '_selectedIds' isn't defined for the type '_FilteredPartiesPageState'.
+ - '_FilteredPartiesPageState' is from 'package:digital_accounts/filtered_parties_page.dart' ('lib/filtered_parties_page.dart').
+Try correcting the name to the name of an existing getter, or defining a getter or field named '_selectedIds'.
+    final ids = Set<int>.from(_selectedIds);
+                              ^^^^^^^^^^^^
+lib/filtered_parties_page.dart:273:9: Error: The getter '_isSelectionMode' isn't defined for the type '_FilteredPartiesPageState'.
+ - '_FilteredPartiesPageState' is from 'package:digital_accounts/filtered_parties_page.dart' ('lib/filtered_parties_page.dart').
+Try correcting the name to the name of an existing getter, or defining a getter or field named '_isSelectionMode'.
+    if (_isSelectionMode) {
+        ^^^^^^^^^^^^^^^^
+lib/filtered_parties_page.dart:279:34: Error: The getter '_selectedIds' isn't defined for the type '_FilteredPartiesPageState'.
+ - '_FilteredPartiesPageState' is from 'package:digital_accounts/filtered_parties_page.dart' ('lib/filtered_parties_page.dart').
+Try correcting the name to the name of an existing getter, or defining a getter or field named '_selectedIds'.
+        title: Text('SELECTED: ${_selectedIds.length}', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, letterSpacing: 1)),
+                                 ^^^^^^^^^^^^
+lib/filtered_parties_page.dart:287:17: Error: The getter '_selectedIds' isn't defined for the type '_FilteredPartiesPageState'.
+ - '_FilteredPartiesPageState' is from 'package:digital_accounts/filtered_parties_page.dart' ('lib/filtered_parties_page.dart').
+Try correcting the name to the name of an existing getter, or defining a getter or field named '_selectedIds'.
+                _selectedIds.containsAll(_allFilteredCurrent.map((e) => e['id'] as int)) ? Icons.deselect_rounded : Icons.select_all_rounded,
+                ^^^^^^^^^^^^
+lib/filtered_parties_page.dart:287:42: Error: The getter '_allFilteredCurrent' isn't defined for the type '_FilteredPartiesPageState'.
+ - '_FilteredPartiesPageState' is from 'package:digital_accounts/filtered_parties_page.dart' ('lib/filtered_parties_page.dart').
+Try correcting the name to the name of an existing getter, or defining a getter or field named '_allFilteredCurrent'.
+                _selectedIds.containsAll(_allFilteredCurrent.map((e) => e['id'] as int)) ? Icons.deselect_rounded : Icons.select_all_rounded,
+                                         ^^^^^^^^^^^^^^^^^^^
+lib/filtered_parties_page.dart:292:17: Error: The getter '_selectedIds' isn't defined for the type '_FilteredPartiesPageState'.
+ - '_FilteredPartiesPageState' is from 'package:digital_accounts/filtered_parties_page.dart' ('lib/filtered_parties_page.dart').
+Try correcting the name to the name of an existing getter, or defining a getter or field named '_selectedIds'.
+                _selectedIds.containsAll(_allFilteredCurrent.map((e) => e['id'] as int)) ? 'DESELECT' : 'SELECT ALL',
+                ^^^^^^^^^^^^
+lib/filtered_parties_page.dart:292:42: Error: The getter '_allFilteredCurrent' isn't defined for the type '_FilteredPartiesPageState'.
+ - '_FilteredPartiesPageState' is from 'package:digital_accounts/filtered_parties_page.dart' ('lib/filtered_parties_page.dart').
+Try correcting the name to the name of an existing getter, or defining a getter or field named '_allFilteredCurrent'.
+                _selectedIds.containsAll(_allFilteredCurrent.map((e) => e['id'] as int)) ? 'DESELECT' : 'SELECT ALL',
+                                         ^^^^^^^^^^^^^^^^^^^
+lib/filtered_parties_page.dart:329:54: Error: The getter '_pendingDeletions' isn't defined for the type '_FilteredPartiesPageState'.
+ - '_FilteredPartiesPageState' is from 'package:digital_accounts/filtered_parties_page.dart' ('lib/filtered_parties_page.dart').
+Try correcting the name to the name of an existing getter, or defining a getter or field named '_pendingDeletions'.
+    final displayParties = _allParties.where((p) => !_pendingDeletions.contains(p['id'])).toList();
+                                                     ^^^^^^^^^^^^^^^^^
+lib/filtered_parties_page.dart:330:5: Error: The setter '_allFilteredCurrent' isn't defined for the type '_FilteredPartiesPageState'.
+ - '_FilteredPartiesPageState' is from 'package:digital_accounts/filtered_parties_page.dart' ('lib/filtered_parties_page.dart').
+Try correcting the name to the name of an existing setter, or defining a setter or field named '_allFilteredCurrent'.
+    _allFilteredCurrent = displayParties;
+    ^^^^^^^^^^^^^^^^^^^
+lib/filtered_parties_page.dart:356:29: Error: The getter '_isSelectionMode' isn't defined for the type '_FilteredPartiesPageState'.
+ - '_FilteredPartiesPageState' is from 'package:digital_accounts/filtered_parties_page.dart' ('lib/filtered_parties_page.dart').
+Try correcting the name to the name of an existing getter, or defining a getter or field named '_isSelectionMode'.
+      floatingActionButton: _isSelectionMode ? null : FloatingActionButton.extended(
+                            ^^^^^^^^^^^^^^^^
+lib/filtered_parties_page.dart:380:21: Error: The getter '_searchController' isn't defined for the type '_FilteredPartiesPageState'.
+ - '_FilteredPartiesPageState' is from 'package:digital_accounts/filtered_parties_page.dart' ('lib/filtered_parties_page.dart').
+Try correcting the name to the name of an existing getter, or defining a getter or field named '_searchController'.
+        controller: _searchController,
+                    ^^^^^^^^^^^^^^^^^
+lib/filtered_parties_page.dart:420:28: Error: The getter '_selectedIds' isn't defined for the type '_FilteredPartiesPageState'.
+ - '_FilteredPartiesPageState' is from 'package:digital_accounts/filtered_parties_page.dart' ('lib/filtered_parties_page.dart').
+Try correcting the name to the name of an existing getter, or defining a getter or field named '_selectedIds'.
+        final isSelected = _selectedIds.contains(id);
+                           ^^^^^^^^^^^^
+lib/filtered_parties_page.dart:475:25: Error: The getter '_isSelectionMode' isn't defined for the type '_FilteredPartiesPageState'.
+ - '_FilteredPartiesPageState' is from 'package:digital_accounts/filtered_parties_page.dart' ('lib/filtered_parties_page.dart').
+Try correcting the name to the name of an existing getter, or defining a getter or field named '_isSelectionMode'.
+                    if (_isSelectionMode)
+                        ^^^^^^^^^^^^^^^^
+lib/filtered_parties_page.dart:446:21: Error: The getter '_isSelectionMode' isn't defined for the type '_FilteredPartiesPageState'.
+ - '_FilteredPartiesPageState' is from 'package:digital_accounts/filtered_parties_page.dart' ('lib/filtered_parties_page.dart').
+Try correcting the name to the name of an existing getter, or defining a getter or field named '_isSelectionMode'.
+                if (_isSelectionMode) {
+                    ^^^^^^^^^^^^^^^^
+lib/filtered_parties_page.dart:465:22: Error: The getter '_isSelectionMode' isn't defined for the type '_FilteredPartiesPageState'.
+ - '_FilteredPartiesPageState' is from 'package:digital_accounts/filtered_parties_page.dart' ('lib/filtered_parties_page.dart').
+Try correcting the name to the name of an existing getter, or defining a getter or field named '_isSelectionMode'.
+                if (!_isSelectionMode) {
+                     ^^^^^^^^^^^^^^^^
+Target kernel_snapshot_program failed: Exception
+
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':app:compileFlutterBuildDebug'.
+> Process 'command 'C:\src\flutter\bin\flutter.bat'' finished with non-zero exit value 1
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights.
+> Get more help at https://help.gradle.org.
+
+BUILD FAILED in 6s
+Running Gradle task 'assembleDebug'...                              6.9s
+Error: Gradle task assembleDebug failed with exit code 1

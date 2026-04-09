@@ -1,0 +1,67 @@
+Resolving dependencies...
+Downloading packages...
+  archive 3.6.1 (4.0.9 available)
+  cross_file 0.3.5+1 (0.3.5+2 available)
+  ffi 2.1.4 (2.2.0 available)
+  file_picker 8.3.7 (10.3.10 available)
+  fl_chart 0.68.0 (1.1.1 available)
+  flutter_lints 3.0.2 (6.0.0 available)
+  google_fonts 8.0.1 (8.0.2 available)
+  hooks 1.0.0 (1.0.1 available)
+  image 4.3.0 (4.8.0 available)
+  jiffy 6.3.2 (6.4.4 available)
+  lints 3.0.0 (6.1.0 available)
+  matcher 0.12.18 (0.12.19 available)
+  meta 1.17.0 (1.18.1 available)
+  path_provider_foundation 2.5.1 (2.6.0 available)
+  petitparser 7.0.1 (7.0.2 available)
+  share_plus 10.1.4 (12.0.1 available)
+  share_plus_platform_interface 5.0.2 (6.1.0 available)
+  shared_preferences_android 2.4.18 (2.4.21 available)
+  source_span 1.10.1 (1.10.2 available)
+  sqlite3 3.1.4 (3.1.6 available)
+  sqlite3_flutter_libs 0.5.41 (0.6.0+eol available)
+  syncfusion_flutter_core 29.2.11 (32.2.7 available)
+  syncfusion_flutter_xlsio 29.2.11 (32.2.7 available)
+  syncfusion_officecore 29.2.11 (32.2.7 available)
+  test_api 0.7.9 (0.7.10 available)
+  timezone 0.10.1 (0.11.0 available)
+  win32 5.15.0 (6.0.0 available)
+  win32_registry 2.1.0 (3.0.2 available)
+Got dependencies!
+28 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+Analyzing 2 items...                                            
+
+warning - Unused import: 'package:cloud_firestore/cloud_firestore.dart' - lib\chat_page.dart:3:8 - unused_import
+warning - Unused import: 'package:url_launcher/url_launcher.dart' - lib\chat_page.dart:6:8 - unused_import
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\chat_page.dart:168:51 - deprecated_member_use
+   info - Use a 'SizedBox' to add whitespace to a layout - lib\chat_page.dart:232:29 - sized_box_for_whitespace
+   info - Unnecessary use of double quotes - lib\chat_page.dart:245:77 - prefer_single_quotes
+   info - Unnecessary use of double quotes - lib\chat_page.dart:247:68 - prefer_single_quotes
+   info - Unnecessary use of double quotes - lib\chat_page.dart:252:72 - prefer_single_quotes
+   info - Unnecessary use of double quotes - lib\chat_page.dart:262:67 - prefer_single_quotes
+   info - Unnecessary use of double quotes - lib\chat_page.dart:262:98 - prefer_single_quotes
+   info - Unnecessary use of double quotes - lib\chat_page.dart:264:77 - prefer_single_quotes
+   info - Unnecessary use of double quotes - lib\chat_page.dart:264:113 - prefer_single_quotes
+   info - Unnecessary use of double quotes - lib\chat_page.dart:266:70 - prefer_single_quotes
+   info - Unnecessary use of double quotes - lib\chat_page.dart:266:108 - prefer_single_quotes
+   info - Unnecessary use of double quotes - lib\chat_page.dart:280:21 - prefer_single_quotes
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\chat_page.dart:309:59 - deprecated_member_use
+   info - Unnecessary use of double quotes - lib\chat_page.dart:323:35 - prefer_single_quotes
+   info - Unnecessary use of double quotes - lib\chat_page.dart:338:79 - prefer_single_quotes
+   info - Unnecessary use of double quotes - lib\chat_page.dart:441:24 - prefer_single_quotes
+   info - Use 'const' with the constructor to improve performance - lib\chat_page.dart:525:50 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\chat_page.dart:525:68 - prefer_const_constructors
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\chat_page.dart:575:31 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\chat_page.dart:584:34 - deprecated_member_use
+warning - Unused import: 'package:firebase_auth/firebase_auth.dart' - lib\services\cloud_sync_service.dart:6:8 - unused_import
+   info - Unnecessary use of double quotes - lib\services\cloud_sync_service.dart:65:18 - prefer_single_quotes
+   info - Local variables should be final - lib\services\cloud_sync_service.dart:155:11 - prefer_final_locals
+   info - Unnecessary use of double quotes - lib\services\cloud_sync_service.dart:179:28 - prefer_single_quotes
+   info - Unnecessary use of double quotes - lib\services\cloud_sync_service.dart:183:26 - prefer_single_quotes
+   info - Local variables should be final - lib\services\cloud_sync_service.dart:188:11 - prefer_final_locals
+   info - Unnecessary use of double quotes - lib\services\cloud_sync_service.dart:280:18 - prefer_single_quotes
+   info - Unnecessary use of double quotes - lib\services\cloud_sync_service.dart:317:18 - prefer_single_quotes
+
+30 issues found. (ran in 14.3s)

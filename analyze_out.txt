@@ -1,0 +1,437 @@
+Analyzing digital_accounts...                                   
+
+   info - Don't use 'BuildContext's across async gaps - lib\add_transaction_page.dart:141:58 - use_build_context_synchronously
+   info - Don't use 'BuildContext's across async gaps - lib\add_transaction_page.dart:146:58 - use_build_context_synchronously
+  error - The method 'uploadUnsynced' isn't defined for the type 'CloudSyncService' - lib\add_transaction_page.dart:451:29 - undefined_method
+   info - Unnecessary use of double quotes - lib\admin_control_page.dart:37:18 - prefer_single_quotes
+   info - Unnecessary use of double quotes - lib\admin_control_page.dart:51:20 - prefer_single_quotes
+   info - Local variables should be final - lib\admin_control_page.dart:72:5 - prefer_final_locals
+   info - Local variables should be final - lib\admin_control_page.dart:168:15 - prefer_final_locals
+   info - Local variables should be final - lib\admin_control_page.dart:169:15 - prefer_final_locals
+   info - Don't use 'BuildContext's across async gaps, guarded by an unrelated 'mounted' check - lib\admin_control_page.dart:205:31 - use_build_context_synchronously
+   info - Local variables should be final - lib\admin_control_page.dart:239:5 - prefer_final_locals
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\admin_control_page.dart:329:73 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\admin_control_page.dart:337:63 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\admin_control_page.dart:364:60 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\admin_control_page.dart:388:58 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\admin_control_page.dart:401:51 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\admin_control_page.dart:407:50 - deprecated_member_use
+  error - The method 'uploadUnsynced' isn't defined for the type 'CloudSyncService' - lib\bin_page.dart:400:26 - undefined_method
+warning - Unused import: 'dart:io' - lib\calling_page.dart:5:8 - unused_import
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\calling_page.dart:290:56 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\calling_page.dart:297:44 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\calling_page.dart:308:52 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\calling_page.dart:320:48 - deprecated_member_use
+   info - Unnecessary instance of 'Container' - lib\chat_page.dart:160:11 - avoid_unnecessary_containers
+   info - Don't use 'BuildContext's across async gaps, guarded by an unrelated 'mounted' check - lib\chat_page.dart:301:62 - use_build_context_synchronously
+   info - Statements in an if should be enclosed in a block - lib\chat_page.dart:345:61 - curly_braces_in_flow_control_structures
+   info - Don't use 'BuildContext's across async gaps, guarded by an unrelated 'mounted' check - lib\chat_page.dart:502:44 - use_build_context_synchronously
+  error - The method 'uploadUnsynced' isn't defined for the type 'CloudSyncService' - lib\chat_page.dart:790:24 - undefined_method
+  error - The method 'uploadUnsynced' isn't defined for the type 'CloudSyncService' - lib\chat_page.dart:843:28 - undefined_method
+  error - The method 'bulkInsertTransactions' isn't defined for the type 'DatabaseHelper' - lib\data_transfer_page.dart:93:24 - undefined_method
+   info - Unnecessary 'await' - lib\database_helper.dart:167:12 - unnecessary_await_in_return
+   info - Unnecessary use of double quotes - lib\database_helper.dart:526:38 - prefer_single_quotes
+  error - The method 'uploadUnsynced' isn't defined for the type 'CloudSyncService' - lib\database_helper.dart:765:24 - undefined_method
+  error - The method 'uploadUnsynced' isn't defined for the type 'CloudSyncService' - lib\database_helper.dart:808:22 - undefined_method
+  error - The method 'uploadUnsyncedFast' isn't defined for the type 'CloudSyncService' - lib\database_helper.dart:875:27 - undefined_method
+  error - The method 'uploadUnsyncedFast' isn't defined for the type 'CloudSyncService' - lib\database_helper.dart:904:24 - undefined_method
+  error - The method 'deleteTransactionFromCloud' isn't defined for the type 'CloudSyncService' - lib\database_helper.dart:940:32 - undefined_method
+  error - The method 'deletePartyFromCloud' isn't defined for the type 'CloudSyncService' - lib\database_helper.dart:1122:32 - undefined_method
+   info - Unnecessary braces in a string interpolation - lib\database_helper.dart:1212:24 - unnecessary_brace_in_string_interps
+   info - Unnecessary braces in a string interpolation - lib\database_helper.dart:1218:24 - unnecessary_brace_in_string_interps
+  error - The method 'uploadUnsynced' isn't defined for the type 'CloudSyncService' - lib\database_helper.dart:1328:22 - undefined_method
+   info - Unnecessary 'await' - lib\database_helper.dart:1440:14 - unnecessary_await_in_return
+  error - The method 'deleteTransactionFromCloud' isn't defined for the type 'CloudSyncService' - lib\database_helper.dart:1604:30 - undefined_method
+  error - The method 'deleteTransactionFromCloud' isn't defined for the type 'CloudSyncService' - lib\database_helper.dart:1630:32 - undefined_method
+   info - Unnecessary 'await' - lib\database_helper.dart:1649:12 - unnecessary_await_in_return
+  error - The method 'uploadUnsynced' isn't defined for the type 'CloudSyncService' - lib\database_helper.dart:1819:31 - undefined_method
+   info - Local variables should be final - lib\database_helper.dart:1840:9 - prefer_final_locals
+  error - The method 'uploadUnsynced' isn't defined for the type 'CloudSyncService' - lib\database_helper.dart:1857:26 - undefined_method
+   info - Unnecessary 'await' - lib\database_helper.dart:1928:12 - unnecessary_await_in_return
+  error - The method 'uploadUnsynced' isn't defined for the type 'CloudSyncService' - lib\database_helper.dart:1948:22 - undefined_method
+   info - Unnecessary 'await' - lib\database_helper.dart:2018:12 - unnecessary_await_in_return
+   info - Unnecessary 'await' - lib\database_helper.dart:2028:12 - unnecessary_await_in_return
+   info - Unnecessary 'await' - lib\database_helper.dart:2033:12 - unnecessary_await_in_return
+   info - Statements in an if should be enclosed in a block - lib\day_book_page.dart:458:34 - curly_braces_in_flow_control_structures
+   info - Statements in an if should be enclosed in a block - lib\day_book_page.dart:459:32 - curly_braces_in_flow_control_structures
+   info - Local variables should be final - lib\day_book_page.dart:1055:9 - prefer_final_locals
+   info - 'value' is deprecated and shouldn't be used. Use component accessors like .r or .g, or toARGB32 for an explicit conversion - lib\day_book_page.dart:1385:60 - deprecated_member_use
+   info - 'value' is deprecated and shouldn't be used. Use component accessors like .r or .g, or toARGB32 for an explicit conversion - lib\day_book_page.dart:1391:60 - deprecated_member_use
+   info - Don't use 'BuildContext's across async gaps - lib\day_book_page.dart:1511:32 - use_build_context_synchronously
+   info - Don't use 'BuildContext's across async gaps - lib\day_book_page.dart:1868:26 - use_build_context_synchronously
+   info - Don't invoke 'print' in production code - lib\excel_import_page.dart:49:3 - avoid_print
+   info - Local variables should be final - lib\excel_import_page.dart:53:3 - prefer_final_locals
+   info - Local variables should be final - lib\excel_import_page.dart:87:12 - prefer_final_locals
+   info - Local variables should be final - lib\excel_import_page.dart:88:12 - prefer_final_locals
+   info - 'value' is deprecated and shouldn't be used. Use component accessors like .r or .g, or toARGB32 for an explicit conversion - lib\excel_import_page.dart:100:45 - deprecated_member_use
+warning - The value of the field '_lastDraftSave' isn't used - lib\excel_import_page.dart:191:13 - unused_field
+warning - The '!' will have no effect because the receiver can't be null - lib\excel_import_page.dart:355:54 - unnecessary_non_null_assertion
+warning - The '!' will have no effect because the receiver can't be null - lib\excel_import_page.dart:356:32 - unnecessary_non_null_assertion
+warning - The '!' will have no effect because the receiver can't be null - lib\excel_import_page.dart:357:57 - unnecessary_non_null_assertion
+   info - Don't use 'BuildContext's across async gaps - lib\excel_import_page.dart:394:32 - use_build_context_synchronously
+   info - Don't use 'BuildContext's across async gaps - lib\excel_import_page.dart:394:56 - use_build_context_synchronously
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\excel_import_page.dart:403:47 - deprecated_member_use
+   info - Don't invoke 'print' in production code - lib\excel_import_page.dart:744:17 - avoid_print
+   info - Don't invoke 'print' in production code - lib\excel_import_page.dart:793:32 - avoid_print
+   info - Local variables should be final - lib\excel_import_page.dart:816:11 - prefer_final_locals
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\excel_import_page.dart:1094:29 - deprecated_member_use
+   info - Don't use 'BuildContext's across async gaps, guarded by an unrelated 'mounted' check - lib\excel_import_page.dart:1501:44 - use_build_context_synchronously
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\excel_import_page.dart:1693:41 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\excel_import_page.dart:1736:52 - deprecated_member_use
+   info - 'value' is deprecated and shouldn't be used. Use component accessors like .r or .g, or toARGB32 for an explicit conversion - lib\excel_import_page.dart:2201:27 - deprecated_member_use
+   info - 'value' is deprecated and shouldn't be used. Use component accessors like .r or .g, or toARGB32 for an explicit conversion - lib\excel_import_page.dart:2201:56 - deprecated_member_use
+   info - 'value' is deprecated and shouldn't be used. Use component accessors like .r or .g, or toARGB32 for an explicit conversion - lib\excel_import_page.dart:2202:27 - deprecated_member_use
+   info - 'value' is deprecated and shouldn't be used. Use component accessors like .r or .g, or toARGB32 for an explicit conversion - lib\excel_import_page.dart:2202:56 - deprecated_member_use
+   info - 'value' is deprecated and shouldn't be used. Use component accessors like .r or .g, or toARGB32 for an explicit conversion - lib\excel_import_page.dart:2203:27 - deprecated_member_use
+   info - 'value' is deprecated and shouldn't be used. Use component accessors like .r or .g, or toARGB32 for an explicit conversion - lib\excel_import_page.dart:2203:56 - deprecated_member_use
+   info - Use interpolation to compose strings and values - lib\excel_import_page.dart:2211:34 - prefer_interpolation_to_compose_strings
+   info - 'value' is deprecated and shouldn't be used. Use component accessors like .r or .g, or toARGB32 for an explicit conversion - lib\excel_import_page.dart:2211:55 - deprecated_member_use
+   info - Use 'const' with the constructor to improve performance - lib\excel_import_page.dart:2335:14 - prefer_const_constructors
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\excel_import_page.dart:2699:24 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\excel_import_page.dart:2701:43 - deprecated_member_use
+   info - Use 'const' with the constructor to improve performance - lib\excel_import_page.dart:2856:27 - prefer_const_constructors
+   info - Statements in an if should be enclosed in a block - lib\excel_import_page.dart:2874:52 - curly_braces_in_flow_control_structures
+   info - Statements in an if should be enclosed in a block - lib\excel_import_page.dart:2875:42 - curly_braces_in_flow_control_structures
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\excel_import_page.dart:3358:71 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\excel_import_page.dart:3503:69 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\excel_import_page.dart:3527:74 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\excel_import_page.dart:3529:55 - deprecated_member_use
+   info - Local variables should be final - lib\excel_import_page.dart:4510:5 - prefer_final_locals
+warning - Unused import: 'package:shared_preferences/shared_preferences.dart' - lib\filtered_parties_page.dart:14:8 - unused_import
+   info - Unnecessary use of double quotes - lib\filtered_parties_page.dart:543:69 - prefer_single_quotes
+warning - Unused import: 'party_details_page.dart' - lib\login_page.dart:7:8 - unused_import
+   info - Constructors in '@immutable' classes should be declared as 'const' - lib\login_page.dart:16:3 - prefer_const_constructors_in_immutables
+   info - Local variables should be final - lib\login_page.dart:140:7 - prefer_final_locals
+   info - Local variables should be final - lib\login_page.dart:141:7 - prefer_final_locals
+   info - Local variables should be final - lib\login_page.dart:142:7 - prefer_final_locals
+   info - Local variables should be final - lib\login_page.dart:149:7 - prefer_final_locals
+  error - The method '[]' can't be unconditionally invoked because the receiver can be 'null' - lib\login_page.dart:233:76 - unchecked_use_of_nullable_value
+   info - Don't use 'BuildContext's across async gaps - lib\login_page.dart:314:9 - use_build_context_synchronously
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\login_page.dart:350:42 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\login_page.dart:369:52 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\login_page.dart:384:62 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\login_page.dart:391:47 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\login_page.dart:393:66 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\login_page.dart:432:72 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\login_page.dart:475:48 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\login_page.dart:489:37 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\login_page.dart:497:131 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\login_page.dart:500:54 - deprecated_member_use
+   info - Local variables should be final - lib\login_page.dart:547:15 - prefer_final_locals
+   info - Local variables should be final - lib\login_page.dart:548:15 - prefer_final_locals
+   info - Local variables should be final - lib\login_page.dart:549:15 - prefer_final_locals
+   info - Local variables should be final - lib\login_page.dart:550:15 - prefer_final_locals
+   info - Local variables should be final - lib\login_page.dart:551:15 - prefer_final_locals
+   info - Local variables should be final - lib\login_page.dart:552:15 - prefer_final_locals
+   info - Don't use 'BuildContext's across async gaps, guarded by an unrelated 'mounted' check - lib\login_page.dart:578:33 - use_build_context_synchronously
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\login_page.dart:613:51 - deprecated_member_use
+   info - The import of 'package:sqflite/sqflite.dart' is unnecessary because all of the used elements are also provided by the import of 'package:sqflite_common_ffi/sqflite_ffi.dart' - lib\main.dart:16:8 - unnecessary_import
+warning - Unused import: 'filtered_parties_page.dart' - lib\main.dart:21:8 - unused_import
+warning - Unused import: 'utils/stress_tests.dart' - lib\main.dart:37:8 - unused_import
+   info - The member 'build' overrides an inherited member but isn't annotated with '@override' - lib\main.dart:89:10 - annotate_overrides
+   info - Use 'const' with the constructor to improve performance - lib\main.dart:112:13 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\main.dart:115:22 - prefer_const_constructors
+  error - The method 'uploadUnsynced' isn't defined for the type 'CloudSyncService' - lib\main.dart:241:24 - undefined_method
+   info - Use 'const' with the constructor to improve performance - lib\main.dart:349:16 - prefer_const_constructors
+   info - Use 'const' literals as arguments to constructors of '@immutable' classes - lib\main.dart:350:21 - prefer_const_literals_to_create_immutables
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\main.dart:588:37 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\main.dart:593:52 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\main.dart:623:49 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\main.dart:685:45 - deprecated_member_use
+   info - Local variables should be final - lib\main.dart:749:19 - prefer_final_locals
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\main.dart:823:40 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\main.dart:1039:107 - deprecated_member_use
+   info - Use 'const' with the constructor to improve performance - lib\main.dart:1043:23 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\main.dart:1043:58 - prefer_const_constructors
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\main.dart:1070:129 - deprecated_member_use
+   info - Don't use 'BuildContext's across async gaps, guarded by an unrelated 'mounted' check - lib\main.dart:1120:65 - use_build_context_synchronously
+   info - Use 'const' literals as arguments to constructors of '@immutable' classes - lib\main.dart:1136:20 - prefer_const_literals_to_create_immutables
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\main.dart:1397:48 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\main.dart:1560:33 - deprecated_member_use
+   info - Unnecessary use of double quotes - lib\main.dart:1718:69 - prefer_single_quotes
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\main.dart:1934:41 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\main.dart:2037:64 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\main.dart:2039:83 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\main.dart:2120:36 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\main.dart:2120:68 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\main.dart:2122:55 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\main.dart:2122:86 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\main.dart:2133:42 - deprecated_member_use
+   info - Unnecessary use of double quotes - lib\main.dart:2256:63 - prefer_single_quotes
+   info - Unnecessary use of double quotes - lib\main.dart:2256:78 - prefer_single_quotes
+   info - Unnecessary use of double quotes - lib\main.dart:2269:33 - prefer_single_quotes
+   info - The import of 'dart:ui' is unnecessary because all of the used elements are also provided by the import of 'package:flutter/material.dart' - lib\manage_members_page.dart:4:8 - unnecessary_import
+   info - Unnecessary use of double quotes - lib\manage_members_page.dart:19:25 - prefer_single_quotes
+   info - Unnecessary use of double quotes - lib\manage_members_page.dart:117:150 - prefer_single_quotes
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\manage_members_page.dart:135:64 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\manage_members_page.dart:136:85 - deprecated_member_use
+warning - The declaration '_buildErrorState' isn't referenced - lib\manage_members_page.dart:147:10 - unused_element
+   info - Local variables should be final - lib\manage_members_page.dart:152:5 - prefer_final_locals
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\manage_members_page.dart:176:51 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\manage_members_page.dart:192:38 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\manage_members_page.dart:208:68 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\manage_members_page.dart:295:100 - deprecated_member_use
+   info - Local variables should be final - lib\manage_members_page.dart:353:23 - prefer_final_locals
+   info - Don't use 'BuildContext's across async gaps, guarded by an unrelated 'mounted' check - lib\manage_members_page.dart:395:39 - use_build_context_synchronously
+   info - Don't use 'BuildContext's across async gaps, guarded by an unrelated 'mounted' check - lib\manage_members_page.dart:396:46 - use_build_context_synchronously
+   info - Don't use 'BuildContext's across async gaps, guarded by an unrelated 'mounted' check - lib\manage_members_page.dart:406:42 - use_build_context_synchronously
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\manage_members_page.dart:433:96 - deprecated_member_use
+   info - Local variables should be final - lib\manage_members_page.dart:480:5 - prefer_final_locals
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\manage_members_page.dart:488:37 - deprecated_member_use
+   info - Don't use 'BuildContext's across async gaps, guarded by an unrelated 'mounted' check - lib\manage_members_page.dart:578:42 - use_build_context_synchronously
+   info - Statements in an if should be enclosed in a block - lib\master_aging_report_screen.dart:158:46 - curly_braces_in_flow_control_structures
+warning - The value of the local variable 'now' isn't used - lib\master_aging_report_screen.dart:320:20 - unused_local_variable
+   info - Statements in an if should be enclosed in a block - lib\master_aging_report_screen.dart:345:28 - curly_braces_in_flow_control_structures
+   info - Statements in an if should be enclosed in a block - lib\master_aging_report_screen.dart:346:26 - curly_braces_in_flow_control_structures
+   info - Statements in an if should be enclosed in a block - lib\master_aging_report_screen.dart:347:26 - curly_braces_in_flow_control_structures
+   info - Statements in an if should be enclosed in a block - lib\master_aging_report_screen.dart:348:26 - curly_braces_in_flow_control_structures
+   info - Statements in an if should be enclosed in a block - lib\master_aging_report_screen.dart:349:14 - curly_braces_in_flow_control_structures
+   info - Statements in an if should be enclosed in a block - lib\master_aging_report_screen.dart:362:31 - curly_braces_in_flow_control_structures
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\member_activity_logs_page.dart:121:58 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\member_activity_logs_page.dart:168:72 - deprecated_member_use
+warning - The value of the field '_supabase' isn't used - lib\party_dashboard_page.dart:26:9 - unused_field
+warning - The value of the field '_isLoading' isn't used - lib\party_dashboard_page.dart:29:8 - unused_field
+   info - Don't use 'BuildContext's across async gaps, guarded by an unrelated 'mounted' check - lib\party_dashboard_page.dart:65:19 - use_build_context_synchronously
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\party_dashboard_page.dart:162:42 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\party_dashboard_page.dart:170:63 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\party_dashboard_page.dart:183:60 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\party_dashboard_page.dart:207:58 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\party_dashboard_page.dart:220:51 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\party_dashboard_page.dart:226:50 - deprecated_member_use
+   info - The import of 'package:flutter/rendering.dart' is unnecessary because all of the used elements are also provided by the import of 'package:flutter/material.dart' - lib\party_details_page.dart:17:8 - unnecessary_import
+warning - Unused import: 'package:digital_accounts/calling_page.dart' - lib\party_details_page.dart:24:8 - unused_import
+warning - Unused import: 'package:digital_accounts/services/call_provider.dart' - lib\party_details_page.dart:25:8 - unused_import
+warning - Unused import: 'package:provider/provider.dart' - lib\party_details_page.dart:26:8 - unused_import
+   info - Local variables should be final - lib\party_details_page.dart:48:3 - prefer_final_locals
+   info - Unnecessary braces in a string interpolation - lib\party_details_page.dart:68:21 - unnecessary_brace_in_string_interps
+   info - Unnecessary braces in a string interpolation - lib\party_details_page.dart:74:21 - unnecessary_brace_in_string_interps
+   info - Type could be non-nullable - lib\party_details_page.dart:111:14 - unnecessary_nullable_for_final_variable_declarations
+warning - The value of the field '_isOrientationChanging' isn't used - lib\party_details_page.dart:199:8 - unused_field
+warning - The value of the field '_expansionJumpDone' isn't used - lib\party_details_page.dart:200:8 - unused_field
+   info - The private field _rowHeightCapture could be 'final' - lib\party_details_page.dart:202:10 - prefer_final_fields
+   info - Local variables should be final - lib\party_details_page.dart:567:12 - prefer_final_locals
+   info - Statements in an if should be enclosed in a block - lib\party_details_page.dart:580:43 - curly_braces_in_flow_control_structures
+   info - Statements in an if should be enclosed in a block - lib\party_details_page.dart:581:32 - curly_braces_in_flow_control_structures
+   info - Statements in an if should be enclosed in a block - lib\party_details_page.dart:582:32 - curly_braces_in_flow_control_structures
+   info - Local variables should be final - lib\party_details_page.dart:625:5 - prefer_final_locals
+   info - Local variables should be final - lib\party_details_page.dart:627:5 - prefer_final_locals
+   info - 'dialogBackgroundColor' is deprecated and shouldn't be used. Use DialogThemeData.backgroundColor instead. This feature was deprecated after v3.27.0-0.1.pre - lib\party_details_page.dart:646:48 - deprecated_member_use
+   info - Use 'const' literals as arguments to constructors of '@immutable' classes - lib\party_details_page.dart:648:34 - prefer_const_literals_to_create_immutables
+   info - Use 'const' with the constructor to improve performance - lib\party_details_page.dart:649:25 - prefer_const_constructors
+   info - Unnecessary use of double quotes - lib\party_details_page.dart:745:53 - prefer_single_quotes
+   info - Use 'const' literals as arguments to constructors of '@immutable' classes - lib\party_details_page.dart:844:38 - prefer_const_literals_to_create_immutables
+   info - Use 'const' with the constructor to improve performance - lib\party_details_page.dart:845:29 - prefer_const_constructors
+   info - 'dialogBackgroundColor' is deprecated and shouldn't be used. Use DialogThemeData.backgroundColor instead. This feature was deprecated after v3.27.0-0.1.pre - lib\party_details_page.dart:892:50 - deprecated_member_use
+   info - Use 'const' literals as arguments to constructors of '@immutable' classes - lib\party_details_page.dart:894:36 - prefer_const_literals_to_create_immutables
+   info - Use 'const' with the constructor to improve performance - lib\party_details_page.dart:895:27 - prefer_const_constructors
+   info - Use 'const' literals as arguments to constructors of '@immutable' classes - lib\party_details_page.dart:999:40 - prefer_const_literals_to_create_immutables
+   info - Use 'const' with the constructor to improve performance - lib\party_details_page.dart:1000:31 - prefer_const_constructors
+   info - Local variables should be final - lib\party_details_page.dart:1141:5 - prefer_final_locals
+   info - Use 'const' for final variables initialized to a constant value - lib\party_details_page.dart:1185:7 - prefer_const_declarations
+   info - Unclosed instance of 'Sink' - lib\party_details_page.dart:1282:11 - close_sinks
+   info - Local variables should be final - lib\party_details_page.dart:1758:5 - prefer_final_locals
+   info - Local variables should be final - lib\party_details_page.dart:1762:5 - prefer_final_locals
+   info - Don't use 'BuildContext's across async gaps - lib\party_details_page.dart:1773:26 - use_build_context_synchronously
+   info - Don't use 'BuildContext's across async gaps - lib\party_details_page.dart:1801:7 - use_build_context_synchronously
+   info - Local variables should be final - lib\party_details_page.dart:2259:5 - prefer_final_locals
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\party_details_page.dart:2302:46 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\party_details_page.dart:2366:51 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\party_details_page.dart:2368:70 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\party_details_page.dart:2371:55 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\party_details_page.dart:2391:66 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\party_details_page.dart:2435:64 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\party_details_page.dart:2437:83 - deprecated_member_use
+   info - Local variables should be final - lib\party_details_page.dart:2473:7 - prefer_final_locals
+   info - Statements in an if should be enclosed in a block - lib\party_details_page.dart:3321:40 - curly_braces_in_flow_control_structures
+   info - Statements in an if should be enclosed in a block - lib\party_details_page.dart:3322:46 - curly_braces_in_flow_control_structures
+   info - Statements in an if should be enclosed in a block - lib\party_details_page.dart:3323:47 - curly_braces_in_flow_control_structures
+   info - Statements in an if should be enclosed in a block - lib\party_details_page.dart:3324:46 - curly_braces_in_flow_control_structures
+   info - Statements in an if should be enclosed in a block - lib\party_details_page.dart:3325:44 - curly_braces_in_flow_control_structures
+   info - Statements in an if should be enclosed in a block - lib\party_details_page.dart:3326:46 - curly_braces_in_flow_control_structures
+   info - Statements in an if should be enclosed in a block - lib\party_details_page.dart:3327:46 - curly_braces_in_flow_control_structures
+   info - Statements in an if should be enclosed in a block - lib\party_details_page.dart:3328:51 - curly_braces_in_flow_control_structures
+   info - Statements in an if should be enclosed in a block - lib\party_details_page.dart:3329:43 - curly_braces_in_flow_control_structures
+   info - Statements in an if should be enclosed in a block - lib\party_details_page.dart:3330:49 - curly_braces_in_flow_control_structures
+   info - Unnecessary use of double quotes - lib\party_details_page.dart:3939:75 - prefer_single_quotes
+   info - Unnecessary use of double quotes - lib\party_details_page.dart:4080:67 - prefer_single_quotes
+   info - Unnecessary use of double quotes - lib\party_details_page.dart:4206:69 - prefer_single_quotes
+   info - Use 'const' literals as arguments to constructors of '@immutable' classes - lib\party_details_page.dart:4400:20 - prefer_const_literals_to_create_immutables
+   info - Use 'const' with the constructor to improve performance - lib\party_details_page.dart:4400:21 - prefer_const_constructors
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\party_details_page.dart:4883:30 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\party_details_page.dart:4885:49 - deprecated_member_use
+   info - Unnecessary use of double quotes - lib\party_details_page.dart:4904:47 - prefer_single_quotes
+   info - Unnecessary use of double quotes - lib\party_details_page.dart:4905:41 - prefer_single_quotes
+   info - Unnecessary use of double quotes - lib\party_details_page.dart:4911:54 - prefer_single_quotes
+   info - Local variables should be final - lib\party_details_page.dart:4985:15 - prefer_final_locals
+   info - Statements in a for should be enclosed in a block - lib\party_details_page.dart:5143:41 - curly_braces_in_flow_control_structures
+   info - Unnecessary use of double quotes - lib\party_details_page.dart:5191:40 - prefer_single_quotes
+   info - Unnecessary use of double quotes - lib\party_details_page.dart:5193:31 - prefer_single_quotes
+   info - Unnecessary use of double quotes - lib\party_details_page.dart:5197:31 - prefer_single_quotes
+   info - Unnecessary use of double quotes - lib\party_details_page.dart:5201:31 - prefer_single_quotes
+   info - Unnecessary use of double quotes - lib\party_details_page.dart:5207:32 - prefer_single_quotes
+   info - Unnecessary use of double quotes - lib\party_details_page.dart:5211:31 - prefer_single_quotes
+   info - Unnecessary use of double quotes - lib\party_details_page.dart:5327:40 - prefer_single_quotes
+   info - Unnecessary use of double quotes - lib\party_details_page.dart:5329:30 - prefer_single_quotes
+   info - Unnecessary use of double quotes - lib\party_details_page.dart:5333:30 - prefer_single_quotes
+   info - Unnecessary use of double quotes - lib\party_details_page.dart:5337:30 - prefer_single_quotes
+   info - Unnecessary use of double quotes - lib\party_details_page.dart:5343:31 - prefer_single_quotes
+   info - Unnecessary use of double quotes - lib\party_details_page.dart:5347:30 - prefer_single_quotes
+   info - Local variables should be final - lib\party_details_page.dart:5479:6 - prefer_final_locals
+   info - Use 'const' with the constructor to improve performance - lib\party_details_page.dart:5544:31 - prefer_const_constructors
+   info - Use 'const' literals as arguments to constructors of '@immutable' classes - lib\party_details_page.dart:5547:36 - prefer_const_literals_to_create_immutables
+   info - Use 'const' with the constructor to improve performance - lib\party_details_page.dart:5548:29 - prefer_const_constructors
+   info - Local variables should be final - lib\party_details_page.dart:6320:9 - prefer_final_locals
+   info - Statements in an if should be enclosed in a block - lib\party_details_page.dart:6328:41 - curly_braces_in_flow_control_structures
+   info - Statements in an if should be enclosed in a block - lib\party_details_page.dart:6329:20 - curly_braces_in_flow_control_structures
+   info - Local variables should be final - lib\party_details_page.dart:6336:9 - prefer_final_locals
+   info - Unnecessary use of double quotes - lib\party_details_page.dart:6362:61 - prefer_single_quotes
+   info - Local variables should be final - lib\party_details_page.dart:6369:9 - prefer_final_locals
+   info - Unnecessary use of double quotes - lib\party_details_page.dart:6459:92 - prefer_single_quotes
+   info - Unnecessary use of double quotes - lib\party_details_page.dart:6487:80 - prefer_single_quotes
+   info - Unnecessary use of double quotes - lib\party_details_page.dart:6491:84 - prefer_single_quotes
+   info - The import of 'dart:ui' is unnecessary because all of the used elements are also provided by the import of 'package:flutter/material.dart' - lib\party_portal_page.dart:1:8 - unnecessary_import
+   info - Unnecessary use of double quotes - lib\party_portal_page.dart:22:25 - prefer_single_quotes
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\party_portal_page.dart:120:48 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\party_portal_page.dart:212:32 - deprecated_member_use
+   info - Unnecessary use of double quotes - lib\party_portal_page.dart:246:34 - prefer_single_quotes
+   info - Local variables should be final - lib\party_portal_page.dart:334:5 - prefer_final_locals
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\party_portal_page.dart:345:71 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\party_portal_page.dart:376:41 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\pending_requests_page.dart:125:61 - deprecated_member_use
+   info - Don't use 'BuildContext's across async gaps - lib\pending_transactions_page.dart:405:47 - use_build_context_synchronously
+warning - The value of the local variable 'userRole' isn't used - lib\services\cloud_sync_service.dart:34:21 - unused_local_variable
+   info - Unnecessary use of double quotes - lib\services\cloud_sync_service.dart:122:20 - prefer_single_quotes
+   info - Unnecessary use of double quotes - lib\services\cloud_sync_service.dart:126:18 - prefer_single_quotes
+   info - Unnecessary use of double quotes - lib\services\cloud_sync_service.dart:137:22 - prefer_single_quotes
+   info - Unnecessary use of double quotes - lib\services\cloud_sync_service.dart:145:19 - prefer_single_quotes
+  error - The method 'uploadUnsynced' isn't defined for the type 'CloudSyncService' - lib\services\cloud_sync_service.dart:146:8 - undefined_method
+   info - Unnecessary use of double quotes - lib\services\cloud_sync_service.dart:156:25 - prefer_single_quotes
+  error - The method 'uploadUnsynced' isn't defined for the type 'CloudSyncService' - lib\services\cloud_sync_service.dart:159:11 - undefined_method
+warning - The value of the local variable 'password' isn't used - lib\services\cloud_sync_service.dart:174:15 - unused_local_variable
+  error - The method 'uploadUnsynced' isn't defined for the type 'CloudSyncService' - lib\services\cloud_sync_service.dart:232:13 - undefined_method
+   info - Unnecessary use of double quotes - lib\services\cloud_sync_service.dart:367:18 - prefer_single_quotes
+   info - Unnecessary use of double quotes - lib\services\cloud_sync_service.dart:378:16 - prefer_single_quotes
+warning - The '!' will have no effect because the receiver can't be null - lib\services\cloud_sync_service.dart:437:68 - unnecessary_non_null_assertion
+   info - Local variables should be final - lib\services\cloud_sync_service.dart:518:20 - prefer_final_locals
+   info - Uses 'await' on an instance of 'DatabaseHelper', which is not a subtype of 'Future' - lib\services\cloud_sync_service.dart:539:26 - await_only_futures
+   info - Unnecessary use of double quotes - lib\services\cloud_sync_service.dart:611:68 - prefer_single_quotes
+   info - Unnecessary use of double quotes - lib\services\cloud_sync_service.dart:635:20 - prefer_single_quotes
+   info - Unnecessary use of double quotes - lib\services\cloud_sync_service.dart:637:20 - prefer_single_quotes
+   info - Unnecessary use of double quotes - lib\services\cloud_sync_service.dart:641:20 - prefer_single_quotes
+warning - The value of the local variable 'deviceId' isn't used - lib\services\cloud_sync_service.dart:653:11 - unused_local_variable
+   info - Uncancelled instance of 'StreamSubscription' - lib\services\cloud_sync_service.dart:659:11 - cancel_subscriptions
+   info - Unnecessary use of double quotes - lib\services\cloud_sync_service.dart:693:24 - prefer_single_quotes
+   info - Uncancelled instance of 'StreamSubscription' - lib\services\cloud_sync_service.dart:701:11 - cancel_subscriptions
+   info - Unnecessary use of double quotes - lib\services\cloud_sync_service.dart:705:33 - prefer_single_quotes
+   info - Unnecessary use of double quotes - lib\services\cloud_sync_service.dart:751:33 - prefer_single_quotes
+   info - Uncancelled instance of 'StreamSubscription' - lib\services\cloud_sync_service.dart:755:11 - cancel_subscriptions
+   info - Unnecessary use of double quotes - lib\services\cloud_sync_service.dart:757:34 - prefer_single_quotes
+   info - Unnecessary use of double quotes - lib\services\cloud_sync_service.dart:801:34 - prefer_single_quotes
+warning - The value of the local variable 'hasProfileUpdates' isn't used - lib\services\cloud_sync_service.dart:814:16 - unused_local_variable
+   info - Local variables should be final - lib\services\cloud_sync_service.dart:916:7 - prefer_final_locals
+   info - Unnecessary use of double quotes - lib\services\cloud_sync_service.dart:923:18 - prefer_single_quotes
+   info - Unnecessary use of double quotes - lib\services\cloud_sync_service.dart:954:18 - prefer_single_quotes
+   info - Unnecessary use of double quotes - lib\services\cloud_sync_service.dart:996:18 - prefer_single_quotes
+  error - A try block must be followed by an 'on', 'catch', or 'finally' clause - lib\services\cloud_sync_service.dart:1003:5 - missing_catch_or_finally
+   info - Unnecessary use of double quotes - lib\services\cloud_sync_service.dart:1007:29 - prefer_single_quotes
+  error - 'catch' can't be used as an identifier because it's a keyword - lib\services\cloud_sync_service.dart:1063:7 - expected_identifier_but_got_keyword
+  error - The method 'catch' isn't defined for the type 'CloudSyncService' - lib\services\cloud_sync_service.dart:1063:7 - undefined_method
+  error - Undefined name 'e' - lib\services\cloud_sync_service.dart:1063:14 - undefined_identifier
+  error - Expected to find ';' - lib\services\cloud_sync_service.dart:1063:15 - expected_token
+   info - Unnecessary use of double quotes - lib\services\cloud_sync_service.dart:1064:18 - prefer_single_quotes
+  error - Undefined name 'e' - lib\services\cloud_sync_service.dart:1064:43 - undefined_identifier
+  error - Undefined name 'e' - lib\services\cloud_sync_service.dart:1065:48 - undefined_identifier
+  error - Can't have modifier 'static' here - lib\services\cloud_sync_service.dart:1070:3 - extraneous_modifier
+warning - Dead code - lib\services\cloud_sync_service.dart:1070:10 - dead_code
+warning - The declaration 'deleteTransactionFromCloud' isn't referenced - lib\services\cloud_sync_service.dart:1070:23 - unused_element
+   info - Unnecessary use of double quotes - lib\services\cloud_sync_service.dart:1097:18 - prefer_single_quotes
+  error - Can't have modifier 'static' here - lib\services\cloud_sync_service.dart:1103:3 - extraneous_modifier
+warning - The declaration 'deletePartyFromCloud' isn't referenced - lib\services\cloud_sync_service.dart:1103:23 - unused_element
+   info - Unnecessary use of double quotes - lib\services\cloud_sync_service.dart:1117:18 - prefer_single_quotes
+  error - Can't have modifier 'static' here - lib\services\cloud_sync_service.dart:1124:3 - extraneous_modifier
+warning - The declaration 'uploadUnsyncedFast' isn't referenced - lib\services\cloud_sync_service.dart:1124:23 - unused_element
+  error - Can't have modifier 'static' here - lib\services\cloud_sync_service.dart:1222:3 - extraneous_modifier
+warning - The declaration 'uploadUnsynced' isn't referenced - lib\services\cloud_sync_service.dart:1222:23 - unused_element
+  error - A try block must be followed by an 'on', 'catch', or 'finally' clause - lib\services\cloud_sync_service.dart:1233:5 - missing_catch_or_finally
+   info - Unnecessary use of double quotes - lib\services\cloud_sync_service.dart:1262:37 - prefer_single_quotes
+   info - Unnecessary use of double quotes - lib\services\cloud_sync_service.dart:1281:37 - prefer_single_quotes
+   info - Unnecessary use of double quotes - lib\services\cloud_sync_service.dart:1316:33 - prefer_single_quotes
+   info - Unnecessary use of double quotes - lib\services\cloud_sync_service.dart:1346:33 - prefer_single_quotes
+   info - Unnecessary use of double quotes - lib\services\cloud_sync_service.dart:1365:37 - prefer_single_quotes
+   info - Unnecessary use of double quotes - lib\services\cloud_sync_service.dart:1380:37 - prefer_single_quotes
+   info - Unnecessary use of double quotes - lib\services\cloud_sync_service.dart:1403:33 - prefer_single_quotes
+   info - Unnecessary use of double quotes - lib\services\cloud_sync_service.dart:1438:33 - prefer_single_quotes
+  error - Expected to find '}' - lib\services\cloud_sync_service.dart:1511:3 - expected_token
+  error - 'catch' can't be used as an identifier because it's a keyword - lib\services\cloud_sync_service.dart:1513:7 - expected_identifier_but_got_keyword
+  error - The method 'catch' isn't defined for the type 'CloudSyncService' - lib\services\cloud_sync_service.dart:1513:7 - undefined_method
+  error - Undefined name 'e' - lib\services\cloud_sync_service.dart:1513:14 - undefined_identifier
+  error - Expected to find ';' - lib\services\cloud_sync_service.dart:1513:15 - expected_token
+  error - Undefined name 'e' - lib\services\cloud_sync_service.dart:1514:47 - undefined_identifier
+  error - 'finally' can't be used as an identifier because it's a keyword - lib\services\cloud_sync_service.dart:1515:7 - expected_identifier_but_got_keyword
+  error - Expected a statement - lib\services\cloud_sync_service.dart:1515:7 - missing_statement
+  error - Expected to find ';' - lib\services\cloud_sync_service.dart:1515:7 - expected_token
+  error - Undefined name 'finally' - lib\services\cloud_sync_service.dart:1515:7 - undefined_identifier
+   info - Unnecessary use of double quotes - lib\services\cloud_sync_service.dart:1558:18 - prefer_single_quotes
+   info - Unnecessary use of double quotes - lib\services\cloud_sync_service.dart:1567:18 - prefer_single_quotes
+   info - Unnecessary use of double quotes - lib\services\cloud_sync_service.dart:1576:18 - prefer_single_quotes
+   info - Unnecessary use of double quotes - lib\services\cloud_sync_service.dart:1592:19 - prefer_single_quotes
+warning - Unused import: 'dart:io' - lib\services\integrity_sync_service.dart:2:8 - unused_import
+   info - Unnecessary use of double quotes - lib\services\integrity_sync_service.dart:18:18 - prefer_single_quotes
+   info - Unnecessary use of double quotes - lib\services\integrity_sync_service.dart:43:20 - prefer_single_quotes
+   info - Unnecessary use of double quotes - lib\services\integrity_sync_service.dart:47:18 - prefer_single_quotes
+   info - Unnecessary use of double quotes - lib\services\integrity_sync_service.dart:54:18 - prefer_single_quotes
+   info - Unnecessary use of double quotes - lib\services\integrity_sync_service.dart:61:16 - prefer_single_quotes
+   info - Unnecessary use of double quotes - lib\services\integrity_sync_service.dart:67:16 - prefer_single_quotes
+   info - Unnecessary use of double quotes - lib\services\integrity_sync_service.dart:112:18 - prefer_single_quotes
+   info - Unnecessary use of double quotes - lib\services\integrity_sync_service.dart:116:20 - prefer_single_quotes
+   info - Unnecessary use of double quotes - lib\services\integrity_sync_service.dart:143:20 - prefer_single_quotes
+  error - The method 'uploadUnsynced' isn't defined for the type 'CloudSyncService' - lib\services\integrity_sync_service.dart:145:26 - undefined_method
+   info - Unnecessary use of double quotes - lib\services\integrity_sync_service.dart:148:18 - prefer_single_quotes
+   info - Unnecessary use of double quotes - lib\services\integrity_sync_service.dart:173:22 - prefer_single_quotes
+   info - Unnecessary use of double quotes - lib\services\integrity_sync_service.dart:194:18 - prefer_single_quotes
+   info - Unnecessary use of double quotes - lib\services\integrity_sync_service.dart:230:22 - prefer_single_quotes
+   info - Unnecessary use of double quotes - lib\services\integrity_sync_service.dart:244:18 - prefer_single_quotes
+   info - Local variables should be final - lib\services\integrity_sync_service.dart:251:5 - prefer_final_locals
+   info - Unnecessary use of double quotes - lib\services\integrity_sync_service.dart:252:16 - prefer_single_quotes
+warning - Unused import: 'dart:io' - lib\services\notification_service.dart:4:8 - unused_import
+   info - The constant name 'ROLE_MASTER' isn't a lowerCamelCase identifier - lib\services\permission_service.dart:21:23 - constant_identifier_names
+   info - The constant name 'ROLE_PARTNER' isn't a lowerCamelCase identifier - lib\services\permission_service.dart:22:23 - constant_identifier_names
+   info - The constant name 'ROLE_MANAGER' isn't a lowerCamelCase identifier - lib\services\permission_service.dart:23:23 - constant_identifier_names
+   info - The constant name 'ROLE_RECORDER' isn't a lowerCamelCase identifier - lib\services\permission_service.dart:24:23 - constant_identifier_names
+   info - The constant name 'ROLE_OBSERVER' isn't a lowerCamelCase identifier - lib\services\permission_service.dart:25:23 - constant_identifier_names
+warning - Unused import: 'package:flutter/foundation.dart' - lib\services\supabase_signaling_service.dart:2:8 - unused_import
+   info - Don't invoke 'print' in production code - lib\utils\advanced_excel_parser.dart:28:9 - avoid_print
+   info - Don't invoke 'print' in production code - lib\utils\advanced_excel_parser.dart:39:12 - avoid_print
+   info - Don't invoke 'print' in production code - lib\utils\advanced_excel_parser.dart:64:7 - avoid_print
+   info - Don't invoke 'print' in production code - lib\utils\advanced_excel_parser.dart:94:7 - avoid_print
+   info - Don't invoke 'print' in production code - lib\utils\advanced_excel_parser.dart:98:7 - avoid_print
+   info - An uninitialized variable should have an explicit type annotation - lib\utils\excel_color_parser.dart:70:16 - prefer_typing_uninitialized_variables
+warning - The value of the field '_supabase' isn't used - lib\utils\stress_tests.dart:9:16 - unused_field
+   info - Unnecessary use of double quotes - lib\utils\stress_tests.dart:28:32 - prefer_single_quotes
+   info - Local variables should be final - lib\utils\stress_tests.dart:29:7 - prefer_final_locals
+   info - Local variables should be final - lib\utils\stress_tests.dart:57:5 - prefer_final_locals
+   info - Local variables should be final - lib\utils\stress_tests.dart:62:9 - prefer_final_locals
+   info - Local variables should be final - lib\utils\stress_tests.dart:94:5 - prefer_final_locals
+   info - Local variables should be final - lib\utils\stress_tests.dart:99:9 - prefer_final_locals
+  error - The method 'uploadUnsyncedFast' isn't defined for the type 'CloudSyncService' - lib\utils\stress_tests.dart:113:22 - undefined_method
+  error - The method 'uploadUnsynced' isn't defined for the type 'CloudSyncService' - lib\utils\stress_tests.dart:153:28 - undefined_method
+   info - Local variables should be final - lib\utils\stress_tests.dart:161:5 - prefer_final_locals
+   info - Local variables should be final - lib\utils\stress_tests.dart:174:8 - prefer_final_locals
+   info - Don't invoke 'print' in production code - test_formatting.dart:13:7 - avoid_print
+   info - Don't invoke 'print' in production code - test_formatting.dart:15:7 - avoid_print
+   info - Don't invoke 'print' in production code - test_formatting.dart:19:3 - avoid_print
+   info - Don't invoke 'print' in production code - test_formatting.dart:33:3 - avoid_print
+   info - Don't invoke 'print' in production code - test_formatting.dart:39:3 - avoid_print
+   info - Don't invoke 'print' in production code - tool\generate_test_excel.dart:59:7 - avoid_print
+   info - Statements in an if should be enclosed in a block - tool\generate_test_excel.dart:89:33 - curly_braces_in_flow_control_structures
+   info - Statements in an if should be enclosed in a block - tool\generate_test_excel.dart:90:12 - curly_braces_in_flow_control_structures
+   info - Don't invoke 'print' in production code - tool\test_parser.dart:7:5 - avoid_print
+   info - Don't invoke 'print' in production code - tool\test_parser.dart:11:3 - avoid_print
+   info - Don't invoke 'print' in production code - tool\test_parser.dart:14:3 - avoid_print
+   info - Don't invoke 'print' in production code - tool\test_parser.dart:19:7 - avoid_print
+   info - Don't invoke 'print' in production code - tool\test_parser.dart:21:7 - avoid_print
+   info - Don't invoke 'print' in production code - tool\test_parser.dart:23:9 - avoid_print
+   info - Don't invoke 'print' in production code - tool\test_parser.dart:27:5 - avoid_print
+   info - Don't invoke 'print' in production code - tool\test_parser.dart:28:5 - avoid_print
+
+433 issues found. (ran in 3.8s)

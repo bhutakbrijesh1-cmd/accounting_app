@@ -1,0 +1,156 @@
+
+  [   +1 ms] Skipping target: _composite
+  [   +1 ms] complete
+  [   +3 ms] Launching lib\main.dart on Windows in debug mode...
+> [   +3 ms] C:\src\flutter\bin\cache\dart-sdk\bin\dartaotruntime.exe C:\src\flutter\bin\cache\dart-sdk\bin\snapshots\frontend_server_aot.dart.snapshot --sdk-root C:\src\flutter\bin\cache\artifacts\engine\common\flutter_patched_sdk/ --incremental --target=flutter --experimental-emit-debug-metadata -DFLUTTER_VERSION=3.41.4 -DFLUTTER_CHANNEL=stable -DFLUTTER_GIT_URL=https://github.com/flutter/flutter.git -DFLUTTER_FRAMEWORK_REVISION=ff37bef603 -DFLUTTER_ENGINE_REVISION=e4b8dca3f1 -DFLUTTER_DART_VERSION=3.11.1 --output-dill C:\Users\Admin\AppData\Local\Temp\flutter_tools.8ad49a82\flutter_tool.2cfe0a3d\app.dill --packages C:\Users\Admin\StudioProjects\digital_accounts\.dart_tool\package_config.json -Ddart.vm.profile=false -Ddart.vm.product=false --enable-asserts --track-widget-creation --filesystem-scheme org-dartlang-root --initialize-from-dill build\8730b13ca0249799964d0a71255a8f3b.cache.dill.track.dill --source file:///C:/Users/Admin/StudioProjects/digital_accounts/.dart_tool/flutter_build/dart_plugin_registrant.dart --source package:flutter/src/dart_plugin_registrant.dart -Dflutter.dart_plugin_registrant=file:///C:/Users/Admin/StudioProjects/digital_accounts/.dart_tool/flutter_build/dart_plugin_registrant.dart --verbosity=error --enable-experiment=alternative-invalidation-strategy
+  [  +21 ms] executing: C:\Program Files (x86)\Microsoft Visual Studio\Installer\vswhere.exe -format json -products * -utf8 -latest -version 16 -requires Microsoft.VisualStudio.Workload.NativeDesktop Microsoft.VisualStudio.Component.VC.Tools.x86.x64 Microsoft.VisualStudio.Component.VC.CMake.Project
+  [  +29 ms] Exit code 0 from: C:\Program Files (x86)\Microsoft Visual Studio\Installer\vswhere.exe -format json -products * -utf8 -latest -version 16 -requires Microsoft.VisualStudio.Workload.NativeDesktop Microsoft.VisualStudio.Component.VC.Tools.x86.x64 Microsoft.VisualStudio.Component.VC.CMake.Project
+  [        ] [
+  [ +131 ms] Project "C:\Users\Admin\StudioProjects\digital_accounts\build\windows\x64\INSTALL.vcxproj" on node 1 (default targets).
+  [        ] Project "C:\Users\Admin\StudioProjects\digital_accounts\build\windows\x64\INSTALL.vcxproj" (1) is building "C:\Users\Admin\StudioProjects\digital_accounts\build\windows\x64\ZERO_CHECK.vcxproj" (2) on node 1 (default targets).
+  [        ] PrepareForBuild:
+> [        ]   Structured output is enabled. The formatting of compiler diagnostics will reflect the error hierarchy. See https://aka.ms/cpp/structured-output for more details.
+  [   +2 ms] InitializeBuildStatus:
+  [        ]   Creating "x64\Debug\ZERO_CHECK\ZERO_CHECK.tlog\unsuccessfulbuild" because "AlwaysCreate" was specified.
+  [        ]   Touching "x64\Debug\ZERO_CHECK\ZERO_CHECK.tlog\unsuccessfulbuild".
+  [        ] Project "C:\Users\Admin\StudioProjects\digital_accounts\build\windows\x64\ALL_BUILD.vcxproj" (3) is building "C:\Users\Admin\StudioProjects\digital_accounts\build\windows\x64\plugins\app_links\app_links_plugin.vcxproj" (4) on node 1 (default targets).
+  [        ] Project "C:\Users\Admin\StudioProjects\digital_accounts\build\windows\x64\plugins\app_links\app_links_plugin.vcxproj" (4) is building "C:\Users\Admin\StudioProjects\digital_accounts\build\windows\x64\flutter\flutter_assemble.vcxproj" (5) on node 1 (default targets).
+  [        ] PrepareForBuild:
+> [        ]   Structured output is enabled. The formatting of compiler diagnostics will reflect the error hierarchy. See https://aka.ms/cpp/structured-output for more details.
+  [        ] InitializeBuildStatus:
+  [        ]   Creating "x64\Debug\flutter_assemble\flutter_assemble.tlog\unsuccessfulbuild" because "AlwaysCreate" was specified.
+  [        ]   Touching "x64\Debug\flutter_assemble\flutter_assemble.tlog\unsuccessfulbuild".
+  [        ] Done Building Project "C:\Users\Admin\StudioProjects\digital_accounts\build\windows\x64\flutter\flutter_assemble.vcxproj" (default targets).
+  [  +21 ms] Project "C:\Users\Admin\StudioProjects\digital_accounts\build\windows\x64\plugins\app_links\app_links_plugin.vcxproj" (4) is building "C:\Users\Admin\StudioProjects\digital_accounts\build\windows\x64\flutter\flutter_wrapper_plugin.vcxproj" (6) on node 1 (default targets).
+  [        ] PrepareForBuild:
+> [        ]   Structured output is enabled. The formatting of compiler diagnostics will reflect the error hierarchy. See https://aka.ms/cpp/structured-output for more details.
+  [   +1 ms] InitializeBuildStatus:
+  [        ]   Creating "flutter_wrapper_plugin.dir\Debug\flutter_.221FA0B1.tlog\unsuccessfulbuild" because "AlwaysCreate" was specified.
+  [        ]   Touching "flutter_wrapper_plugin.dir\Debug\flutter_.221FA0B1.tlog\unsuccessfulbuild".
+  [        ]   Touching "flutter_wrapper_plugin.dir\Debug\flutter_.221FA0B1.tlog\flutter_wrapper_plugin.lastbuildstate".
+  [        ] Done Building Project "C:\Users\Admin\StudioProjects\digital_accounts\build\windows\x64\flutter\flutter_wrapper_plugin.vcxproj" (default targets).
+  [   +4 ms] PrepareForBuild:
+> [        ]   Structured output is enabled. The formatting of compiler diagnostics will reflect the error hierarchy. See https://aka.ms/cpp/structured-output for more details.
+  [   +1 ms] InitializeBuildStatus:
+  [        ]   Creating "app_links_plugin.dir\Debug\app_links_plugin.tlog\unsuccessfulbuild" because "AlwaysCreate" was specified.
+  [        ]   Touching "app_links_plugin.dir\Debug\app_links_plugin.tlog\unsuccessfulbuild".
+  [        ] Done Building Project "C:\Users\Admin\StudioProjects\digital_accounts\build\windows\x64\plugins\app_links\app_links_plugin.vcxproj" (default targets).
+  [  +20 ms] Project "C:\Users\Admin\StudioProjects\digital_accounts\build\windows\x64\ALL_BUILD.vcxproj" (3) is building "C:\Users\Admin\StudioProjects\digital_accounts\build\windows\x64\plugins\awesome_notifications\awesome_notifications_plugin.vcxproj" (7) on node 1 (default targets).
+  [        ] PrepareForBuild:
+> [        ]   Structured output is enabled. The formatting of compiler diagnostics will reflect the error hierarchy. See https://aka.ms/cpp/structured-output for more details.
+  [   +1 ms] InitializeBuildStatus:
+  [        ]   Creating "awesome_notifications_plugin.dir\Debug\awesome_.A8FF3857.tlog\unsuccessfulbuild" because "AlwaysCreate" was specified.
+  [        ]   Touching "awesome_notifications_plugin.dir\Debug\awesome_.A8FF3857.tlog\unsuccessfulbuild".
+  [  +40 ms] Project "C:\Users\Admin\StudioProjects\digital_accounts\build\windows\x64\ALL_BUILD.vcxproj" (3) is building "C:\Users\Admin\StudioProjects\digital_accounts\build\windows\x64\plugins\cloud_firestore\cloud_firestore_plugin.vcxproj" (8) on node 1 (default targets).
+  [        ] Project "C:\Users\Admin\StudioProjects\digital_accounts\build\windows\x64\plugins\cloud_firestore\cloud_firestore_plugin.vcxproj" (8) is building "C:\Users\Admin\StudioProjects\digital_accounts\build\windows\x64\plugins\firebase_core\firebase_core_plugin.vcxproj" (9) on node 1 (default targets).
+  [        ] PrepareForBuild:
+> [        ]   Structured output is enabled. The formatting of compiler diagnostics will reflect the error hierarchy. See https://aka.ms/cpp/structured-output for more details.
+  [        ] InitializeBuildStatus:
+  [        ]   Creating "firebase_core_plugin.dir\Debug\firebase.BC47339A.tlog\unsuccessfulbuild" because "AlwaysCreate" was specified.
+  [        ]   Touching "firebase_core_plugin.dir\Debug\firebase.BC47339A.tlog\unsuccessfulbuild".
+  [        ]   Touching "firebase_core_plugin.dir\Debug\firebase.BC47339A.tlog\firebase_core_plugin.lastbuildstate".
+  [        ] Done Building Project "C:\Users\Admin\StudioProjects\digital_accounts\build\windows\x64\plugins\firebase_core\firebase_core_plugin.vcxproj" (default targets).
+  [   +4 ms] PrepareForBuild:
+> [        ]   Structured output is enabled. The formatting of compiler diagnostics will reflect the error hierarchy. See https://aka.ms/cpp/structured-output for more details.
+  [   +1 ms] InitializeBuildStatus:
+  [        ]   Creating "cloud_firestore_plugin.dir\Debug\cloud_fi.164A0137.tlog\unsuccessfulbuild" because "AlwaysCreate" was specified.
+  [        ]   Touching "cloud_firestore_plugin.dir\Debug\cloud_fi.164A0137.tlog\unsuccessfulbuild".
+  [  +43 ms] Project "C:\Users\Admin\StudioProjects\digital_accounts\build\windows\x64\ALL_BUILD.vcxproj" (3) is building "C:\Users\Admin\StudioProjects\digital_accounts\build\windows\x64\runner\digital_accounts.vcxproj" (10) on node 1 (default targets).
+  [        ] Project "C:\Users\Admin\StudioProjects\digital_accounts\build\windows\x64\runner\digital_accounts.vcxproj" (10) is building "C:\Users\Admin\StudioProjects\digital_accounts\build\windows\x64\plugins\file_selector_windows\file_selector_windows_plugin.vcxproj" (11) on node 1 (default targets).
+  [        ] PrepareForBuild:
+> [        ]   Structured output is enabled. The formatting of compiler diagnostics will reflect the error hierarchy. See https://aka.ms/cpp/structured-output for more details.
+  [        ] InitializeBuildStatus:
+  [        ]   Creating "file_selector_windows_plugin.dir\Debug\file_sel.3C363774.tlog\unsuccessfulbuild" because "AlwaysCreate" was specified.
+  [        ]   Touching "file_selector_windows_plugin.dir\Debug\file_sel.3C363774.tlog\unsuccessfulbuild".
+  [        ] Done Building Project "C:\Users\Admin\StudioProjects\digital_accounts\build\windows\x64\plugins\file_selector_windows\file_selector_windows_plugin.vcxproj" (default targets).
+  [  +21 ms] Project "C:\Users\Admin\StudioProjects\digital_accounts\build\windows\x64\runner\digital_accounts.vcxproj" (10) is building "C:\Users\Admin\StudioProjects\digital_accounts\build\windows\x64\plugins\firebase_auth\firebase_auth_plugin.vcxproj" (12) on node 1 (default targets).
+  [        ] PrepareForBuild:
+> [        ]   Structured output is enabled. The formatting of compiler diagnostics will reflect the error hierarchy. See https://aka.ms/cpp/structured-output for more details.
+  [   +1 ms] InitializeBuildStatus:
+  [        ]   Creating "firebase_auth_plugin.dir\Debug\firebase.1F41892A.tlog\unsuccessfulbuild" because "AlwaysCreate" was specified.
+  [        ]   Touching "firebase_auth_plugin.dir\Debug\firebase.1F41892A.tlog\unsuccessfulbuild".
+  [        ] Done Building Project "C:\Users\Admin\StudioProjects\digital_accounts\build\windows\x64\plugins\firebase_auth\firebase_auth_plugin.vcxproj" (default targets).
+  [  +20 ms] Project "C:\Users\Admin\StudioProjects\digital_accounts\build\windows\x64\runner\digital_accounts.vcxproj" (10) is building "C:\Users\Admin\StudioProjects\digital_accounts\build\windows\x64\plugins\firebase_storage\firebase_storage_plugin.vcxproj" (13) on node 1 (default targets).
+  [        ] PrepareForBuild:
+> [        ]   Structured output is enabled. The formatting of compiler diagnostics will reflect the error hierarchy. See https://aka.ms/cpp/structured-output for more details.
+  [   +1 ms] InitializeBuildStatus:
+  [        ]   Creating "firebase_storage_plugin.dir\Debug\firebase.942EF94A.tlog\unsuccessfulbuild" because "AlwaysCreate" was specified.
+  [        ]   Touching "firebase_storage_plugin.dir\Debug\firebase.942EF94A.tlog\unsuccessfulbuild".
+  [        ] Done Building Project "C:\Users\Admin\StudioProjects\digital_accounts\build\windows\x64\plugins\firebase_storage\firebase_storage_plugin.vcxproj" (default targets).
+  [  +22 ms] Project "C:\Users\Admin\StudioProjects\digital_accounts\build\windows\x64\runner\digital_accounts.vcxproj" (10) is building "C:\Users\Admin\StudioProjects\digital_accounts\build\windows\x64\plugins\flutter_webrtc\flutter_webrtc_plugin.vcxproj" (14) on node 1 (default targets).
+  [        ] PrepareForBuild:
+> [        ]   Structured output is enabled. The formatting of compiler diagnostics will reflect the error hierarchy. See https://aka.ms/cpp/structured-output for more details.
+  [        ] InitializeBuildStatus:
+  [        ]   Creating "flutter_webrtc_plugin.dir\Debug\flutter_.A7572C23.tlog\unsuccessfulbuild" because "AlwaysCreate" was specified.
+  [        ]   Touching "flutter_webrtc_plugin.dir\Debug\flutter_.A7572C23.tlog\unsuccessfulbuild".
+  [        ] Done Building Project "C:\Users\Admin\StudioProjects\digital_accounts\build\windows\x64\plugins\flutter_webrtc\flutter_webrtc_plugin.vcxproj" (default targets).
+  [  +19 ms] Project "C:\Users\Admin\StudioProjects\digital_accounts\build\windows\x64\runner\digital_accounts.vcxproj" (10) is building "C:\Users\Admin\StudioProjects\digital_accounts\build\windows\x64\flutter\flutter_wrapper_app.vcxproj" (15) on node 1 (default targets).
+  [        ] PrepareForBuild:
+> [        ]   Structured output is enabled. The formatting of compiler diagnostics will reflect the error hierarchy. See https://aka.ms/cpp/structured-output for more details.
+  [        ] InitializeBuildStatus:
+  [        ]   Creating "flutter_wrapper_app.dir\Debug\flutter_.9DEF712C.tlog\unsuccessfulbuild" because "AlwaysCreate" was specified.
+  [        ]   Touching "flutter_wrapper_app.dir\Debug\flutter_.9DEF712C.tlog\unsuccessfulbuild".
+  [        ] Done Building Project "C:\Users\Admin\StudioProjects\digital_accounts\build\windows\x64\flutter\flutter_wrapper_app.vcxproj" (default targets).
+  [  +20 ms] Project "C:\Users\Admin\StudioProjects\digital_accounts\build\windows\x64\runner\digital_accounts.vcxproj" (10) is building "C:\Users\Admin\StudioProjects\digital_accounts\build\windows\x64\plugins\permission_handler_windows\permission_handler_windows_plugin.vcxproj" (16) on node 1 (default targets).
+  [        ] PrepareForBuild:
+> [        ]   Structured output is enabled. The formatting of compiler diagnostics will reflect the error hierarchy. See https://aka.ms/cpp/structured-output for more details.
+  [   +1 ms] InitializeBuildStatus:
+  [        ]   Creating "permission_handler_windows_plugin.dir\Debug\permissi.3E01A956.tlog\unsuccessfulbuild" because "AlwaysCreate" was specified.
+  [        ]   Touching "permission_handler_windows_plugin.dir\Debug\permissi.3E01A956.tlog\unsuccessfulbuild".
+  [        ] Done Building Project "C:\Users\Admin\StudioProjects\digital_accounts\build\windows\x64\plugins\permission_handler_windows\permission_handler_windows_plugin.vcxproj" (default targets).
+  [  +23 ms] Project "C:\Users\Admin\StudioProjects\digital_accounts\build\windows\x64\runner\digital_accounts.vcxproj" (10) is building "C:\Users\Admin\StudioProjects\digital_accounts\build\windows\x64\plugins\printing\printing_plugin.vcxproj" (17) on node 1 (default targets).
+  [        ] PrepareForBuild:
+> [        ]   Structured output is enabled. The formatting of compiler diagnostics will reflect the error hierarchy. See https://aka.ms/cpp/structured-output for more details.
+  [   +1 ms] InitializeBuildStatus:
+  [        ]   Creating "printing_plugin.dir\Debug\printing_plugin.tlog\unsuccessfulbuild" because "AlwaysCreate" was specified.
+  [        ]   Touching "printing_plugin.dir\Debug\printing_plugin.tlog\unsuccessfulbuild".
+  [        ] Done Building Project "C:\Users\Admin\StudioProjects\digital_accounts\build\windows\x64\plugins\printing\printing_plugin.vcxproj" (default targets).
+  [  +22 ms] Project "C:\Users\Admin\StudioProjects\digital_accounts\build\windows\x64\runner\digital_accounts.vcxproj" (10) is building "C:\Users\Admin\StudioProjects\digital_accounts\build\windows\x64\plugins\share_plus\share_plus_plugin.vcxproj" (18) on node 1 (default targets).
+  [        ] PrepareForBuild:
+> [        ]   Structured output is enabled. The formatting of compiler diagnostics will reflect the error hierarchy. See https://aka.ms/cpp/structured-output for more details.
+  [   +1 ms] InitializeBuildStatus:
+  [        ]   Creating "share_plus_plugin.dir\Debug\share_pl.C6E97A04.tlog\unsuccessfulbuild" because "AlwaysCreate" was specified.
+  [        ]   Touching "share_plus_plugin.dir\Debug\share_pl.C6E97A04.tlog\unsuccessfulbuild".
+  [  +43 ms] Project "C:\Users\Admin\StudioProjects\digital_accounts\build\windows\x64\runner\digital_accounts.vcxproj" (10) is building "C:\Users\Admin\StudioProjects\digital_accounts\build\windows\x64\plugins\sqlite3_flutter_libs\sqlite3_flutter_libs_plugin.vcxproj" (19) on node 1 (default targets).
+  [        ] Project "C:\Users\Admin\StudioProjects\digital_accounts\build\windows\x64\plugins\sqlite3_flutter_libs\sqlite3_flutter_libs_plugin.vcxproj" (19) is building "C:\Users\Admin\StudioProjects\digital_accounts\build\windows\x64\plugins\sqlite3_flutter_libs\sqlite3.vcxproj" (20) on node 1 (default targets).
+  [        ] PrepareForBuild:
+> [        ]   Structured output is enabled. The formatting of compiler diagnostics will reflect the error hierarchy. See https://aka.ms/cpp/structured-output for more details.
+  [        ] InitializeBuildStatus:
+  [        ]   Creating "sqlite3.dir\Debug\sqlite3.tlog\unsuccessfulbuild" because "AlwaysCreate" was specified.
+  [        ]   Touching "sqlite3.dir\Debug\sqlite3.tlog\unsuccessfulbuild".
+  [        ]   Touching "sqlite3.dir\Debug\sqlite3.tlog\sqlite3.lastbuildstate".
+  [        ] Done Building Project "C:\Users\Admin\StudioProjects\digital_accounts\build\windows\x64\plugins\sqlite3_flutter_libs\sqlite3.vcxproj" (default targets).
+  [   +4 ms] PrepareForBuild:
+> [        ]   Structured output is enabled. The formatting of compiler diagnostics will reflect the error hierarchy. See https://aka.ms/cpp/structured-output for more details.
+  [   +1 ms] InitializeBuildStatus:
+  [        ]   Creating "sqlite3_flutter_libs_plugin.dir\Debug\sqlite3_.C5C9A894.tlog\unsuccessfulbuild" because "AlwaysCreate" was specified.
+  [        ]   Touching "sqlite3_flutter_libs_plugin.dir\Debug\sqlite3_.C5C9A894.tlog\unsuccessfulbuild".
+  [        ] Done Building Project "C:\Users\Admin\StudioProjects\digital_accounts\build\windows\x64\plugins\sqlite3_flutter_libs\sqlite3_flutter_libs_plugin.vcxproj" (default targets).
+  [  +20 ms] Project "C:\Users\Admin\StudioProjects\digital_accounts\build\windows\x64\runner\digital_accounts.vcxproj" (10) is building "C:\Users\Admin\StudioProjects\digital_accounts\build\windows\x64\plugins\url_launcher_windows\url_launcher_windows_plugin.vcxproj" (21) on node 1 (default targets).
+  [        ] PrepareForBuild:
+> [        ]   Structured output is enabled. The formatting of compiler diagnostics will reflect the error hierarchy. See https://aka.ms/cpp/structured-output for more details.
+  [   +1 ms] InitializeBuildStatus:
+  [        ]   Creating "url_launcher_windows_plugin.dir\Debug\url_laun.F7468B2C.tlog\unsuccessfulbuild" because "AlwaysCreate" was specified.
+  [        ]   Touching "url_launcher_windows_plugin.dir\Debug\url_laun.F7468B2C.tlog\unsuccessfulbuild".
+  [        ]   Touching "url_launcher_windows_plugin.dir\Debug\url_laun.F7468B2C.tlog\url_launcher_windows_plugin.lastbuildstate".
+  [        ] Done Building Project "C:\Users\Admin\StudioProjects\digital_accounts\build\windows\x64\plugins\url_launcher_windows\url_launcher_windows_plugin.vcxproj" (default targets).
+  [   +9 ms] PrepareForBuild:
+> [        ]   Structured output is enabled. The formatting of compiler diagnostics will reflect the error hierarchy. See https://aka.ms/cpp/structured-output for more details.
+  [   +1 ms] InitializeBuildStatus:
+  [        ]   Touching "digital_accounts.dir\Debug\digital_accounts.tlog\unsuccessfulbuild".
+  [   +1 ms] CustomBuild:
+  [ +322 ms] Done Building Project "C:\Users\Admin\StudioProjects\digital_accounts\build\windows\x64\runner\digital_accounts.vcxproj" (default targets) -- FAILED.
+  [  +22 ms] Project "C:\Users\Admin\StudioProjects\digital_accounts\build\windows\x64\ALL_BUILD.vcxproj" (3) is building "C:\Users\Admin\StudioProjects\digital_accounts\build\windows\x64\plugins\flutter_local_notifications_windows\shared\flutter_local_notifications_windows.vcxproj" (22) on node 1 (default targets).
+  [        ] PrepareForBuild:
+> [        ]   Structured output is enabled. The formatting of compiler diagnostics will reflect the error hierarchy. See https://aka.ms/cpp/structured-output for more details.
+  [        ] InitializeBuildStatus:
+  [        ]   Creating "flutter_local_notifications_windows.dir\Debug\flutter_.2BA9EC5E.tlog\unsuccessfulbuild" because "AlwaysCreate" was specified.
+  [        ]   Touching "flutter_local_notifications_windows.dir\Debug\flutter_.2BA9EC5E.tlog\unsuccessfulbuild".
+  [        ] "C:\Users\Admin\StudioProjects\digital_accounts\build\windows\x64\runner\digital_accounts.vcxproj" (default target) (10) ->
+  [        ] (Link target) -> 
+  [        ]     0 Warning(s)
+> [        ]     1 Error(s)
+  [        ] Time Elapsed 00:00:13.68
+  [  +12 ms] Building Windows application... (completed in 16.9s)
+  [        ] "flutter run" took 17,803ms.
+

@@ -1,5 +1,5 @@
 import 'dart:io';
-import '../lib/utils/advanced_excel_parser.dart';
+import 'package:digital_accounts/utils/advanced_excel_parser.dart';
 
 void main() async {
   final file = File('test_colors_full.xlsx');
@@ -7,14 +7,14 @@ void main() async {
     print('File not found. Run generate_test_excel.dart first.');
     return;
   }
-  
+
   print('Reading ${file.path}...');
   final bytes = await file.readAsBytes();
-  
+
   print('Running AdvancedColorParser...');
   try {
     final result = AdvancedColorParser.parse(bytes);
-    
+
     if (result.isEmpty) {
       print('FAILED: No colors detected.');
     } else {

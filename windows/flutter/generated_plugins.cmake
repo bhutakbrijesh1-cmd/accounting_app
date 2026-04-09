@@ -3,6 +3,11 @@
 #
 
 list(APPEND FLUTTER_PLUGIN_LIST
+  app_links
+  file_selector_windows
+  flutter_secure_storage_windows
+  flutter_webrtc
+  permission_handler_windows
   printing
   share_plus
   sqlite3_flutter_libs

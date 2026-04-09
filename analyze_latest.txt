@@ -1,0 +1,198 @@
+Resolving dependencies...
+Downloading packages...
+  app_links 6.4.1 (7.0.0 available)
+  archive 3.6.1 (4.0.9 available)
+  dart_webrtc 1.7.0 (1.8.0 available)
+  file_picker 8.3.7 (10.3.10 available)
+  fl_chart 0.68.0 (1.2.0 available)
+  flutter_lints 3.0.2 (6.0.0 available)
+  flutter_local_notifications 20.1.0 (21.0.0 available)
+  flutter_local_notifications_linux 7.0.0 (8.0.0 available)
+  flutter_local_notifications_platform_interface 10.0.0 (11.0.0 available)
+  flutter_local_notifications_windows 2.0.1 (3.0.0 available)
+  flutter_webrtc 1.3.1 (1.4.0 available)
+  googleapis_auth 1.6.0 (2.2.0 available)
+  hooks 1.0.1 (1.0.2 available)
+  image 4.3.0 (4.8.0 available)
+  lints 3.0.0 (6.1.0 available)
+  local_auth_android 2.0.5 (2.0.7 available)
+  logger 2.6.2 (2.7.0 available)
+  meta 1.17.0 (1.18.2 available)
+  native_toolchain_c 0.17.4 (0.17.6 available)
+  pdf 3.11.3 (3.12.0 available)
+  printing 5.14.2 (5.14.3 available)
+  share_plus 10.1.4 (12.0.1 available)
+  share_plus_platform_interface 5.0.2 (6.1.0 available)
+  sqflite_android 2.4.2+2 (2.4.2+3 available)
+  sqlite3 3.1.6 (3.2.0 available)
+  sqlite3_flutter_libs 0.5.41 (0.6.0+eol available)
+  syncfusion_flutter_core 29.2.11 (33.1.44 available)
+  syncfusion_flutter_xlsio 29.2.11 (33.1.44 available)
+  syncfusion_officecore 29.2.11 (33.1.44 available)
+  test_api 0.7.10 (0.7.11 available)
+  timezone 0.10.1 (0.11.0 available)
+  vector_math 2.2.0 (2.3.0 available)
+  webrtc_interface 1.4.0 (1.5.1 available)
+  win32 5.15.0 (6.0.0 available)
+  win32_registry 2.1.0 (3.0.2 available)
+Got dependencies!
+35 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+Analyzing lib...                                                
+
+  error - The method 'uploadUnsynced' isn't defined for the type 'CloudSyncService' - lib\add_transaction_page.dart:435:29 - undefined_method
+  error - The method 'markMessagesAsRead' isn't defined for the type 'CloudSyncService' - lib\chat_page.dart:56:26 - undefined_method
+  error - The method 'markMessagesAsRead' isn't defined for the type 'CloudSyncService' - lib\chat_page.dart:96:26 - undefined_method
+   info - Unnecessary instance of 'Container' - lib\chat_page.dart:160:11 - avoid_unnecessary_containers
+   info - Don't use 'BuildContext's across async gaps, guarded by an unrelated 'mounted' check - lib\chat_page.dart:301:62 - use_build_context_synchronously
+   info - Statements in an if should be enclosed in a block - lib\chat_page.dart:345:61 - curly_braces_in_flow_control_structures
+  error - The method 'deleteMessageForEveryone' isn't defined for the type 'CloudSyncService' - lib\chat_page.dart:459:44 - undefined_method
+  error - The method 'editMessageInCloud' isn't defined for the type 'CloudSyncService' - lib\chat_page.dart:499:44 - undefined_method
+   info - Don't use 'BuildContext's across async gaps, guarded by an unrelated 'mounted' check - lib\chat_page.dart:502:44 - use_build_context_synchronously
+  error - The method 'uploadUnsynced' isn't defined for the type 'CloudSyncService' - lib\chat_page.dart:790:24 - undefined_method
+  error - The method 'uploadUnsynced' isn't defined for the type 'CloudSyncService' - lib\chat_page.dart:843:28 - undefined_method
+  error - The method 'uploadUnsynced' isn't defined for the type 'CloudSyncService' - lib\database_helper.dart:751:25 - undefined_method
+  error - The method 'uploadUnsynced' isn't defined for the type 'CloudSyncService' - lib\database_helper.dart:808:22 - undefined_method
+  error - The method 'uploadUnsynced' isn't defined for the type 'CloudSyncService' - lib\database_helper.dart:833:22 - undefined_method
+  error - The method 'uploadUnsynced' isn't defined for the type 'CloudSyncService' - lib\database_helper.dart:860:24 - undefined_method
+  error - The method 'deleteTransactionFromCloud' isn't defined for the type 'CloudSyncService' - lib\database_helper.dart:875:25 - undefined_method
+  error - The method 'updatePartyInCloud' isn't defined for the type 'CloudSyncService' - lib\database_helper.dart:955:24 - undefined_method
+  error - The method 'updatePartyInCloud' isn't defined for the type 'CloudSyncService' - lib\database_helper.dart:976:24 - undefined_method
+  error - The method 'updatePartyInCloud' isn't defined for the type 'CloudSyncService' - lib\database_helper.dart:1050:24 - undefined_method
+  error - The method 'deletePartyFromCloud' isn't defined for the type 'CloudSyncService' - lib\database_helper.dart:1073:26 - undefined_method
+   info - Local variables should be final - lib\database_helper.dart:1102:5 - prefer_final_locals
+   info - Local variables should be final - lib\database_helper.dart:1103:5 - prefer_final_locals
+   info - Local variables should be final - lib\database_helper.dart:1116:5 - prefer_final_locals
+   info - Local variables should be final - lib\database_helper.dart:1146:5 - prefer_final_locals
+  error - The method 'uploadUnsynced' isn't defined for the type 'CloudSyncService' - lib\database_helper.dart:1329:22 - undefined_method
+  error - The method 'updateUserInCloud' isn't defined for the type 'CloudSyncService' - lib\database_helper.dart:1601:24 - undefined_method
+  error - The method 'deleteUserFromCloud' isn't defined for the type 'CloudSyncService' - lib\database_helper.dart:1615:25 - undefined_method
+   info - Statements in an if should be enclosed in a block - lib\day_book_page.dart:447:34 - curly_braces_in_flow_control_structures
+   info - Statements in an if should be enclosed in a block - lib\day_book_page.dart:448:32 - curly_braces_in_flow_control_structures
+warning - The declaration '_getUniqueValuesForColumn' isn't referenced - lib\day_book_page.dart:462:15 - unused_element
+warning - The declaration '_showNumericOperatorDialog' isn't referenced - lib\day_book_page.dart:468:8 - unused_element
+warning - The declaration '_showDateFilterDialog' isn't referenced - lib\day_book_page.dart:542:8 - unused_element
+warning - The value of the local variable 'availableDateStrings' isn't used - lib\day_book_page.dart:559:11 - unused_local_variable
+   info - 'value' is deprecated and shouldn't be used. Use component accessors like .r or .g, or toARGB32 for an explicit conversion - lib\day_book_page.dart:1508:60 - deprecated_member_use
+   info - 'value' is deprecated and shouldn't be used. Use component accessors like .r or .g, or toARGB32 for an explicit conversion - lib\day_book_page.dart:1514:60 - deprecated_member_use
+   info - Don't use 'BuildContext's across async gaps - lib\day_book_page.dart:1634:32 - use_build_context_synchronously
+   info - Don't use 'BuildContext's across async gaps - lib\day_book_page.dart:1990:26 - use_build_context_synchronously
+warning - The value of the local variable 'accentColor' isn't used - lib\day_book_pdf_page.dart:39:20 - unused_local_variable
+   info - Don't invoke 'print' in production code - lib\excel_import_page.dart:49:3 - avoid_print
+   info - 'value' is deprecated and shouldn't be used. Use component accessors like .r or .g, or toARGB32 for an explicit conversion - lib\excel_import_page.dart:100:45 - deprecated_member_use
+warning - The value of the field '_lastDraftSave' isn't used - lib\excel_import_page.dart:191:13 - unused_field
+   info - Don't use 'BuildContext's across async gaps - lib\excel_import_page.dart:394:32 - use_build_context_synchronously
+   info - Don't use 'BuildContext's across async gaps - lib\excel_import_page.dart:394:56 - use_build_context_synchronously
+   info - Don't invoke 'print' in production code - lib\excel_import_page.dart:744:17 - avoid_print
+   info - Don't invoke 'print' in production code - lib\excel_import_page.dart:793:32 - avoid_print
+   info - Don't use 'BuildContext's across async gaps, guarded by an unrelated 'mounted' check - lib\excel_import_page.dart:1501:44 - use_build_context_synchronously
+   info - 'value' is deprecated and shouldn't be used. Use component accessors like .r or .g, or toARGB32 for an explicit conversion - lib\excel_import_page.dart:2201:27 - deprecated_member_use
+   info - 'value' is deprecated and shouldn't be used. Use component accessors like .r or .g, or toARGB32 for an explicit conversion - lib\excel_import_page.dart:2201:56 - deprecated_member_use
+   info - 'value' is deprecated and shouldn't be used. Use component accessors like .r or .g, or toARGB32 for an explicit conversion - lib\excel_import_page.dart:2202:27 - deprecated_member_use
+   info - 'value' is deprecated and shouldn't be used. Use component accessors like .r or .g, or toARGB32 for an explicit conversion - lib\excel_import_page.dart:2202:56 - deprecated_member_use
+   info - 'value' is deprecated and shouldn't be used. Use component accessors like .r or .g, or toARGB32 for an explicit conversion - lib\excel_import_page.dart:2203:27 - deprecated_member_use
+   info - 'value' is deprecated and shouldn't be used. Use component accessors like .r or .g, or toARGB32 for an explicit conversion - lib\excel_import_page.dart:2203:56 - deprecated_member_use
+   info - 'value' is deprecated and shouldn't be used. Use component accessors like .r or .g, or toARGB32 for an explicit conversion - lib\excel_import_page.dart:2211:53 - deprecated_member_use
+warning - Unused import: 'package:shared_preferences/shared_preferences.dart' - lib\filtered_parties_page.dart:11:8 - unused_import
+warning - The value of the field '_transactionsFuture' isn't used - lib\ledger_page.dart:16:43 - unused_field
+   info - Unnecessary use of double quotes - lib\main.dart:377:30 - prefer_single_quotes
+   info - The parameter name 'sum' matches a visible type name - lib\main.dart:1406:89 - avoid_types_as_parameter_names
+   info - The parameter name 'sum' matches a visible type name - lib\main.dart:1407:85 - avoid_types_as_parameter_names
+   info - Statements in an if should be enclosed in a block - lib\master_aging_report_screen.dart:157:46 - curly_braces_in_flow_control_structures
+warning - The value of the local variable 'currentMonday' isn't used - lib\master_aging_report_screen.dart:333:22 - unused_local_variable
+   info - Statements in an if should be enclosed in a block - lib\master_aging_report_screen.dart:347:28 - curly_braces_in_flow_control_structures
+   info - Statements in an if should be enclosed in a block - lib\master_aging_report_screen.dart:348:26 - curly_braces_in_flow_control_structures
+   info - Statements in an if should be enclosed in a block - lib\master_aging_report_screen.dart:349:26 - curly_braces_in_flow_control_structures
+   info - Statements in an if should be enclosed in a block - lib\master_aging_report_screen.dart:350:26 - curly_braces_in_flow_control_structures
+   info - Statements in an if should be enclosed in a block - lib\master_aging_report_screen.dart:351:14 - curly_braces_in_flow_control_structures
+   info - Statements in an if should be enclosed in a block - lib\master_aging_report_screen.dart:364:31 - curly_braces_in_flow_control_structures
+warning - The value of the local variable 'index' isn't used - lib\master_aging_report_screen.dart:381:17 - unused_local_variable
+warning - The value of the field '_expansionJumpDone' isn't used - lib\party_details_page.dart:179:8 - unused_field
+warning - The value of the field '_isOrientationChanging' isn't used - lib\party_details_page.dart:181:8 - unused_field
+warning - The value of the field '_isUserAccount' isn't used - lib\party_details_page.dart:307:8 - unused_field
+   info - Statements in an if should be enclosed in a block - lib\party_details_page.dart:535:34 - curly_braces_in_flow_control_structures
+   info - Statements in an if should be enclosed in a block - lib\party_details_page.dart:536:32 - curly_braces_in_flow_control_structures
+   info - 'dialogBackgroundColor' is deprecated and shouldn't be used. Use DialogThemeData.backgroundColor instead. This feature was deprecated after v3.27.0-0.1.pre - lib\party_details_page.dart:600:48 - deprecated_member_use
+   info - 'dialogBackgroundColor' is deprecated and shouldn't be used. Use DialogThemeData.backgroundColor instead. This feature was deprecated after v3.27.0-0.1.pre - lib\party_details_page.dart:846:50 - deprecated_member_use
+   info - Unclosed instance of 'Sink' - lib\party_details_page.dart:1280:11 - close_sinks
+   info - Don't use 'BuildContext's across async gaps - lib\party_details_page.dart:1777:26 - use_build_context_synchronously
+   info - Use 'isNotEmpty' rather than negating the result of 'isEmpty' - lib\party_details_page.dart:3402:44 - prefer_is_not_empty
+   info - Don't use 'BuildContext's across async gaps - lib\pending_transactions_page.dart:424:47 - use_build_context_synchronously
+warning - The value of the field '_partiesFuture' isn't used - lib\reports_page.dart:17:43 - unused_field
+   info - The private field _isUploadingUnsynced could be 'final' - lib\services\cloud_sync_service.dart:58:15 - prefer_final_fields
+   info - Uncancelled instance of 'StreamSubscription' - lib\services\cloud_sync_service.dart:297:11 - cancel_subscriptions
+   info - Uncancelled instance of 'StreamSubscription' - lib\services\cloud_sync_service.dart:355:12 - cancel_subscriptions
+  error - Can't have modifier 'static' here - lib\services\cloud_sync_service.dart:456:3 - extraneous_modifier
+  error - Undefined name '_syncingParties' - lib\services\cloud_sync_service.dart:457:5 - undefined_identifier
+  error - Undefined name '_partySubscriptions' - lib\services\cloud_sync_service.dart:458:18 - undefined_identifier
+  error - Can't have modifier 'static' here - lib\services\cloud_sync_service.dart:468:3 - extraneous_modifier
+  error - Undefined name '_isUploadingUnsynced' - lib\services\cloud_sync_service.dart:469:9 - undefined_identifier
+  error - Undefined name '_isUploadingUnsynced' - lib\services\cloud_sync_service.dart:470:5 - undefined_identifier
+  error - Undefined name '_partySyncInProgress' - lib\services\cloud_sync_service.dart:489:15 - undefined_identifier
+  error - Undefined name '_partySyncInProgress' - lib\services\cloud_sync_service.dart:490:31 - undefined_identifier
+  error - Undefined name '_partySyncInProgress' - lib\services\cloud_sync_service.dart:499:14 - undefined_identifier
+  error - Undefined name '_partySyncInProgress' - lib\services\cloud_sync_service.dart:501:14 - undefined_identifier
+  error - Undefined name '_supabase' - lib\services\cloud_sync_service.dart:520:25 - undefined_identifier
+  error - Undefined name '_supabase' - lib\services\cloud_sync_service.dart:527:34 - undefined_identifier
+  error - Undefined name '_db' - lib\services\cloud_sync_service.dart:542:19 - undefined_identifier
+  error - Undefined name '_partySyncInProgress' - lib\services\cloud_sync_service.dart:593:15 - undefined_identifier
+  error - Undefined name '_partySyncInProgress' - lib\services\cloud_sync_service.dart:594:31 - undefined_identifier
+  error - Undefined name '_partySyncInProgress' - lib\services\cloud_sync_service.dart:603:14 - undefined_identifier
+  error - Undefined name '_partySyncInProgress' - lib\services\cloud_sync_service.dart:605:14 - undefined_identifier
+  error - Undefined name '_db' - lib\services\cloud_sync_service.dart:626:19 - undefined_identifier
+  error - Undefined name '_isUploadingUnsynced' - lib\services\cloud_sync_service.dart:634:7 - undefined_identifier
+  error - Can't have modifier 'static' here - lib\services\cloud_sync_service.dart:639:3 - extraneous_modifier
+  error - Undefined name '_db' - lib\services\cloud_sync_service.dart:645:30 - undefined_identifier
+  error - Undefined name '_db' - lib\services\cloud_sync_service.dart:651:21 - undefined_identifier
+  error - Can't have modifier 'static' here - lib\services\cloud_sync_service.dart:681:3 - extraneous_modifier
+  error - Undefined name '_db' - lib\services\cloud_sync_service.dart:687:20 - undefined_identifier
+  error - Can't have modifier 'static' here - lib\services\cloud_sync_service.dart:725:3 - extraneous_modifier
+  error - Undefined name '_db' - lib\services\cloud_sync_service.dart:727:30 - undefined_identifier
+  error - Can't have modifier 'static' here - lib\services\cloud_sync_service.dart:765:3 - extraneous_modifier
+  error - Undefined name '_db' - lib\services\cloud_sync_service.dart:769:13 - undefined_identifier
+  error - Can't have modifier 'static' here - lib\services\cloud_sync_service.dart:773:3 - extraneous_modifier
+  error - Undefined name '_db' - lib\services\cloud_sync_service.dart:816:13 - undefined_identifier
+  error - Can't have modifier 'static' here - lib\services\cloud_sync_service.dart:820:3 - extraneous_modifier
+  error - Undefined name '_db' - lib\services\cloud_sync_service.dart:823:22 - undefined_identifier
+  error - Undefined name '_db' - lib\services\cloud_sync_service.dart:824:22 - undefined_identifier
+  error - Undefined name '_db' - lib\services\cloud_sync_service.dart:862:29 - undefined_identifier
+  error - Undefined name '_db' - lib\services\cloud_sync_service.dart:877:27 - undefined_identifier
+  error - Undefined name '_db' - lib\services\cloud_sync_service.dart:878:27 - undefined_identifier
+  error - Undefined name '_db' - lib\services\cloud_sync_service.dart:887:28 - undefined_identifier
+  error - Undefined name '_db' - lib\services\cloud_sync_service.dart:888:28 - undefined_identifier
+  error - The function 'startSyncingParty' isn't defined - lib\services\cloud_sync_service.dart:906:7 - undefined_function
+  error - Can't have modifier 'static' here - lib\services\cloud_sync_service.dart:915:3 - extraneous_modifier
+  error - Undefined name '_db' - lib\services\cloud_sync_service.dart:919:27 - undefined_identifier
+  error - Undefined name '_db' - lib\services\cloud_sync_service.dart:926:29 - undefined_identifier
+  error - Undefined name '_syncingParties' - lib\services\cloud_sync_service.dart:938:7 - undefined_identifier
+  error - Can't have modifier 'static' here - lib\services\cloud_sync_service.dart:946:3 - extraneous_modifier
+  error - Undefined name '_db' - lib\services\cloud_sync_service.dart:948:13 - undefined_identifier
+  error - Can't have modifier 'static' here - lib\services\cloud_sync_service.dart:956:3 - extraneous_modifier
+  error - Undefined name '_db' - lib\services\cloud_sync_service.dart:958:13 - undefined_identifier
+  error - Can't have modifier 'static' here - lib\services\cloud_sync_service.dart:968:3 - extraneous_modifier
+  error - Undefined name '_db' - lib\services\cloud_sync_service.dart:978:30 - undefined_identifier
+  error - Can't have modifier 'static' here - lib\services\cloud_sync_service.dart:1032:3 - extraneous_modifier
+  error - Undefined name '_db' - lib\services\cloud_sync_service.dart:1057:13 - undefined_identifier
+  error - Can't have modifier 'static' here - lib\services\cloud_sync_service.dart:1067:3 - extraneous_modifier
+  error - Undefined name '_db' - lib\services\cloud_sync_service.dart:1074:17 - undefined_identifier
+  error - Can't have modifier 'static' here - lib\services\cloud_sync_service.dart:1084:3 - extraneous_modifier
+  error - Undefined name '_db' - lib\services\cloud_sync_service.dart:1088:30 - undefined_identifier
+  error - Can't have modifier 'static' here - lib\services\cloud_sync_service.dart:1122:3 - extraneous_modifier
+  error - Undefined name '_db' - lib\services\cloud_sync_service.dart:1130:13 - undefined_identifier
+  error - Can't have modifier 'static' here - lib\services\cloud_sync_service.dart:1144:3 - extraneous_modifier
+  error - Undefined name '_db' - lib\services\cloud_sync_service.dart:1146:13 - undefined_identifier
+  error - Can't have modifier 'static' here - lib\services\cloud_sync_service.dart:1152:3 - extraneous_modifier
+  error - Undefined name '_db' - lib\services\cloud_sync_service.dart:1157:34 - undefined_identifier
+  error - Undefined name '_db' - lib\services\cloud_sync_service.dart:1161:36 - undefined_identifier
+  error - Can't have modifier 'static' here - lib\services\cloud_sync_service.dart:1171:3 - extraneous_modifier
+  error - Can't have modifier 'static' here - lib\services\cloud_sync_service.dart:1194:3 - extraneous_modifier
+  error - Undefined name '_db' - lib\services\cloud_sync_service.dart:1203:25 - undefined_identifier
+  error - Expected a method, getter, setter or operator declaration - lib\services\cloud_sync_service.dart:1217:1 - expected_executable
+   info - Don't invoke 'print' in production code - lib\utils\advanced_excel_parser.dart:28:9 - avoid_print
+   info - Don't invoke 'print' in production code - lib\utils\advanced_excel_parser.dart:39:12 - avoid_print
+   info - Don't invoke 'print' in production code - lib\utils\advanced_excel_parser.dart:64:7 - avoid_print
+   info - Don't invoke 'print' in production code - lib\utils\advanced_excel_parser.dart:94:7 - avoid_print
+   info - Don't invoke 'print' in production code - lib\utils\advanced_excel_parser.dart:98:7 - avoid_print
+   info - An uninitialized variable should have an explicit type annotation - lib\utils\excel_color_parser.dart:70:16 - prefer_typing_uninitialized_variables
+
+154 issues found. (ran in 5.3s)

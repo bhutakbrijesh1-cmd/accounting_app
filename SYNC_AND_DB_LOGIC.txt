@@ -1,0 +1,508 @@
+╔══════════════════════════════════════════════════════════════════════════════════╗
+║          DIGITAL ACCOUNTS — SYNC & DATABASE LOGIC DOCUMENTATION                ║
+║                   (cloud_sync_service.dart + database_helper.dart)              ║
+╚══════════════════════════════════════════════════════════════════════════════════╝
+
+Last Updated: 2026-03-30
+Version: Enterprise Sync Engine v3 (Reliable)
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+SECTION 1: ARCHITECTURE OVERVIEW (Badi Tasveer)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Local DB (SQLite)  ←──────────────────────────────→  Cloud DB (Supabase)
+   (Device A)                                              (Postgres)
+      │                                                       │
+      │  1. Data add/edit/delete karo                         │
+      │     → sync_status = PENDING_INSERT / UPDATE / DELETE  │
+      │                                                       │
+      │  2. Internet aaya? uploadUnsynced() fire!             │
+      │──── PUSH pending data ──────────────────────────────→ │
+      │                                                       │
+      │  3. Realtime stream / Timer                           │
+      │←─── PULL cloud changes ──────────────────────────────│
+      │                                                       │
+
+KEY PRINCIPLE:
+- Offline-first: Sab pehle local SQLite mein save hota hai
+- sync_status field batata hai kya cloud pe bheja jana hai
+- Realtime streams doosre devices ke changes sunti hain
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+SECTION 2: DATABASE TABLES (SQLite — Local)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+TABLE: parties
+  id            INTEGER PRIMARY KEY (local auto-increment)
+  name          TEXT UNIQUE NOT NULL (uppercase)
+  password      TEXT
+  mobile        TEXT
+  email         TEXT
+  server_id     TEXT (UUID from Supabase, NULL jab tak cloud pe nahi gaya)
+  sync_status   TEXT: 'PENDING_INSERT' | 'PENDING_UPDATE' | 'PENDING_DELETE' | 'SYNCED'
+  is_active     INTEGER: 0 | 1
+  is_deleted    INTEGER: 0 | 1 (Soft delete)
+  updated_at    TEXT (ISO8601 timestamp)
+
+TABLE: transactions
+  id            INTEGER PRIMARY KEY (local auto-increment)
+  party_id      INTEGER FK → parties.id (local ID)
+  app_sync_id   TEXT (UUID — local generate hota hai, Cloud ID bhi yahi hota hai)
+  server_id     TEXT (same as app_sync_id after sync)
+  date          TEXT
+  details       TEXT
+  amount        REAL
+  ctns          REAL
+  rate          REAL
+  cbm_kg        REAL
+  cbm_rate      REAL
+  t_rate        REAL
+  invoice_no    TEXT
+  gst           REAL
+  other_expenses REAL
+  total_debit   REAL
+  credit        REAL
+  sort_order    INTEGER
+  is_pending    INTEGER: 0 | 1
+  is_deleted    INTEGER: 0 | 1 (Soft delete)
+  sync_status   TEXT: 'PENDING_INSERT' | 'PENDING_UPDATE' | 'PENDING_DELETE' | 'SYNCED'
+  updated_at    TEXT
+
+TABLE: sync_tombstones (Local cache of permanent deletes)
+  id                INTEGER PRIMARY KEY
+  deleted_record_id TEXT (UUID of deleted record)
+  table_name        TEXT
+  deleted_at        TEXT
+
+TABLE: deleted_transactions (Recycle Bin)
+  id          TEXT (UUID — Cloud ka ID)
+  party_id    INTEGER FK
+  data        TEXT (JSON backup of original tx)
+  deleted_at  TEXT
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+SECTION 3: CLOUD TABLES (Supabase — PostgreSQL)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+TABLE: parties
+  id          UUID PRIMARY KEY (auto-generate)
+  name        TEXT UNIQUE NOT NULL
+  password    TEXT
+  mobile      TEXT
+  email       TEXT
+  is_active   BOOLEAN DEFAULT true
+  is_deleted  BOOLEAN DEFAULT false
+  force_logout BOOLEAN DEFAULT false
+  updated_at  TIMESTAMPTZ
+
+TABLE: transactions
+  id           UUID PRIMARY KEY (app se bheja UUID — app_sync_id)
+  party_id     UUID FK → parties.id (CLOUD party UUID)
+  date         TEXT
+  details      TEXT
+  amount       NUMERIC
+  ctns         NUMERIC
+  rate         NUMERIC
+  cbm_kg       NUMERIC
+  cbm_rate     NUMERIC
+  t_rate       NUMERIC
+  invoice_no   TEXT
+  gst          NUMERIC
+  other_expenses NUMERIC
+  total_debit  NUMERIC
+  credit       NUMERIC
+  sort_order   INTEGER
+  is_pending   BOOLEAN
+  is_deleted   BOOLEAN DEFAULT false
+  updated_at   TIMESTAMPTZ
+
+TABLE: sync_tombstones (Permanent Delete ka Nishan)
+  id                UUID PRIMARY KEY
+  deleted_record_id UUID (Jo record delete hua)
+  table_name        TEXT ('parties' ya 'transactions')
+  deleted_by        UUID (admin ka ID)
+  deleted_at        TIMESTAMPTZ
+
+TABLE: deleted_transactions (Cloud Recycle Bin)
+  id              UUID PRIMARY KEY
+  party_id        UUID FK
+  synced_devices  TEXT[] (Array of device IDs jinhe ye delete mil chuka hai)
+  deleted_at      TIMESTAMPTZ
+  data            JSONB (Original transaction ka backup)
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+SECTION 4: ID MAPPING (Sabse Important Rule!)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+PARTIES:
+  Local: id (INTEGER auto-increment) → "1, 2, 3..."
+  Cloud: id (UUID)                  → "abc-123-..."
+  Link:  parties.server_id = cloud UUID
+
+TRANSACTIONS:
+  Local:  id (INTEGER auto-increment) → "1, 2, 3..."
+          app_sync_id (UUID)          → PEHLE SE generate hota hai, Cloud ID banta hai
+  Cloud:  id (UUID) = app_sync_id     → SAME UUID dono jagah
+
+WHY UUID FOR TRANSACTIONS?
+  → Offline mein transaction add kiya → UUID assign kiya
+  → Internet aaya → Cloud pe same UUID se insert
+  → No conflict, no re-assignment needed
+  → Doosra device same UUID se identify kar sakta hai
+
+_serverIdToLocalId CACHE:
+  Map<String, int> — Cloud UUID → Local Integer ID
+  Ye cache startGlobalSync() mein build hoti hai
+  Realtime stream mein use hoti hai party map karne ke liye
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+SECTION 5: SYNC ENGINE — startGlobalSync() [App Start pe chalti hai]
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+GUARD: isDownloading.value == true → skip (ek baar hi chalti hai)
+
+STEP 1 — Auth
+  → Supabase anonymous signIn (agar logged in nahi)
+
+STEP 2 — Connectivity Listener
+  → _supabase.realtime.onOpen() pe uploadUnsynced() call
+
+STEP 3 — Backup Timer
+  → Timer.periodic(15 seconds) → hasInternet() → uploadUnsynced()
+
+STEP 4 — Party Catch-Up
+  → last_party_catchup timestamp ke baad ke cloud parties fetch karo
+  → Har party ke liye:
+      a. local mein server_id ya name se dhundho
+      b. Nahi mila? findOrCreateParty(name) karo
+      c. server_id link karo
+      d. Profile details update karo (mobile, email, password, etc.)
+  → last_party_catchup = NOW save karo
+
+STEP 5 — Push Pending Local Data
+  → uploadUnsynced() call karo
+
+STEP 6 — Server ID Cache Build
+  → _serverIdToLocalId map refill karo (Cloud UUID → Local INT)
+
+STEP 7 — Transaction Catch-Up
+  → last_tx_catchup timestamp ke baad ke cloud transactions fetch karo
+  → Har transaction ke liye:
+      IF is_deleted == true → local se delete karo (Ghost Fix!)
+      ELSE → insertTransaction() locally save karo (SYNCED status)
+  → last_tx_catchup = NOW save karo
+
+STEP 8 — Realtime Streams Setup
+  → _setupGlobalStreams() → GLOBAL channels subscribe karo (ONCE)
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+SECTION 6: UPLOAD ENGINE — uploadUnsynced() [6 Steps]
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+GUARD: isUploading == true → skip (concurrent uploads nahi)
+GUARD: hasInternet() == false → skip
+
+RELIABILITY RULE: Har Step aur Har Record ka apna try/catch hai
+  → Ek record fail hone se doosra block nahi hota
+  → isUploading finally block mein hamesha false hota hai
+
+STEP A — Pull Tombstones (Permanent Cloud Deletes Download)
+  → last_tombstone_sync ke baad ke tombstones fetch karo
+  → processTombstones() → local se hard delete karo
+  → last_tombstone_sync update karo
+  [LABEL: —]
+
+STEP B — Push Party Inserts (sync_status = 'PENDING_INSERT')
+  → Cloud pe upsert({...}, onConflict: 'name')
+  → Cloud se returned UUID → server_id locally save karo
+  → markSyncedByLocalId('parties', localId)
+  [LABEL: "INITIALIZING..."]
+
+STEP C — Push Transaction Inserts (sync_status = 'PENDING_INSERT')
+  → Party ka server_id nikalo (null hai toh skip)
+  → Cloud pe upsert({id: app_sync_id, ...}, onConflict: 'id')
+  → markSyncedByLocalId('transactions', localTxId)
+  [LABEL: "UPLOADING..."]
+
+STEP D — Push Party Updates (sync_status = 'PENDING_UPDATE')
+  → Cloud pe .update({...}).eq('id', server_id)
+  → markSyncedByLocalId('parties', localId)
+  [LABEL: "UPDATING..."]
+
+STEP E — Push Transaction Updates (sync_status = 'PENDING_UPDATE')
+  → is_deleted = 1 bhi is step se sync hota hai (Soft Delete!)
+  → Cloud pe .update({..., is_deleted: bool}).eq('id', app_sync_id)
+  → markSyncedByLocalId('transactions', localTxId)
+  [LABEL: "UPDATING TX..."]
+
+STEP F — Push Pending Deletes (sync_status = 'PENDING_DELETE')
+  → Parties: cloud pe is_deleted: true → markSynced
+  → Transactions: cloud pe is_deleted: true → markSynced
+  [LABEL: —]
+
+DONE: debugPrint('[SYNC] ✅ Synced: N | ❌ Errors: N')
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+SECTION 7: DELETE LOGIC — Tin Tarah ke Delete
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+TYPE 1: SOFT DELETE (Normal Transaction Delete)
+  Local:  is_deleted = 1, sync_status = 'PENDING_UPDATE'
+          → App UI se hide ho jata hai
+  Cloud:  uploadUnsynced() Step E → cloud pe is_deleted = true
+  Other devices:  Realtime stream fires → is_deleted check → local delete
+
+TYPE 2: RECYCLE BIN DELETE (Bin se Restore ya Move)
+  Local:  Transaction deleted_transactions table mein move hota hai
+          Main transaction table se hard delete
+  Cloud:  deleted_transactions table mein entry
+          synced_devices[] array mein device ID add hota hai
+  Other devices:  global-bin stream → synced_devices check →
+                  local bin mein save + main table se delete
+
+TYPE 3: PERMANENT DELETE (Recycle Bin se Hamesha ke liye)
+  hardDeleteFromRecycleBin() function:
+  Step 1: Cloud table se hard delete (DELETE query)
+  Step 2: sync_tombstones table mein entry daalo (Nishan)
+  Step 3: Local se hard delete
+  Other devices: uploadUnsynced() Step A → tombstone mila →
+                 processTombstones() → local hard delete
+
+GHOST TRANSACTION FIX (Critical Bug Fixed):
+  Problem: Realtime stream is_deleted:true records bhi insert karta tha
+  Fix: Stream mein is_deleted check → agar true → delete locally, skip insert
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+SECTION 8: REALTIME STREAMS (Doosre Devices ke Changes Sunna)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+GLOBAL CHANNELS (Saare Parties ke liye, ONCE setup):
+  'global-transactions'  → transactions table changes
+  'global-messages'      → messages table changes
+  'global-bin'           → deleted_transactions table changes
+  'global-parties'       → parties table changes (profile updates)
+
+PARTY-SPECIFIC STREAMS (startSyncingParty() pe):
+  messages stream        → party ke messages sync
+  transactions stream    → party ki transactions sync
+  deleted_transactions   → party ki recycle bin sync
+  parties stream         → party profile changes
+
+RECONCILIATION LOGIC (Transactions Stream):
+  1. Cloud se aai list mein se ID compare karo local se
+     → Local mein hai, Cloud mein nahi → Cloud ne delete kiya → Local delete
+  2. Cloud ki list mein is_deleted == true → Local se delete
+  3. Baaki sab insertTransaction() se save karo (SYNCED)
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+SECTION 9: DATABASE HELPER — Key Methods
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+PARTY METHODS:
+  createParty(name, {password, serverId})
+    → INSERT OR IGNORE (name UNIQUE)
+    → id == 0 → findPartyByName() → wahi ID return karo
+    → Crash nahi hoga duplicate pe
+
+  findOrCreateParty(name)
+    → Pehle findPartyByName() → mila → wahi return
+    → Nahi mila → createParty()
+
+  findPartyByName(name)
+    → SELECT id WHERE name = ? LIMIT 1
+
+  updatePartyServerId(localId, serverId)
+    → UPDATE parties SET server_id=? WHERE id=?
+
+  updatePartyLocally(partyId, data, {notify})
+    → UPDATE parties SET ... WHERE id=? (koi cloud call nahi)
+
+TRANSACTION METHODS:
+  insertTransaction(row, {notify})
+    IDEMPOTENCY LOGIC:
+    → app_sync_id ya server_id se existing record dhundho
+    → Mila? → UPDATE karo (overwrite)
+    → Nahi mila? → INSERT karo (ConflictAlgorithm.replace)
+    → notify=true → UI refresh trigger
+
+  deleteTransactionByServerId(serverId, {notify})
+    → DELETE WHERE app_sync_id = ? OR server_id = ?
+
+SYNC STATUS METHODS:
+  getItemsBySyncStatus(table, status)
+    → SELECT * FROM table WHERE sync_status = ?
+
+  markSyncedByLocalId(table, localId)   ← NEW RELIABLE METHOD
+    → UPDATE table SET sync_status='SYNCED' WHERE id = ?
+    → Local integer ID se guaranteed update
+
+  markAsSynced(table, serverIds)        ← Old method (UUID se)
+    → UPDATE table SET sync_status='SYNCED'
+       WHERE server_id/app_sync_id IN (...)
+
+TOMBSTONE METHODS:
+  processTombstones(tombstones)
+    → Har tombstone ke liye:
+        parties → DELETE WHERE server_id = ?
+        transactions → DELETE WHERE app_sync_id = ?
+    → Local sync_tombstones table mein cache
+
+  hardDeleteLocally(table, uuid)
+    → Direct hard delete by UUID column
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+SECTION 10: LIVE UI STATUS SYSTEM
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+ValueNotifiers (Reactive State):
+  isUploading          ValueNotifier<bool>                → Global upload indicator
+  isDownloading        ValueNotifier<bool>                → Global download indicator
+  activeSyncParties    ValueNotifier<Set<int>>            → Konsi parties sync ho rahi hain
+  partySyncLabels      ValueNotifier<Map<int, String>>    → Har party ka label
+
+updatePartyLabel(partyId, label):
+  → label="" → Map se remove, activeSyncParties se bhi
+  → label="UPLOADING..." → Map mein add, activeSyncParties mein bhi
+
+LABELS USED:
+  "INITIALIZING..."  → New party cloud pe ja rahi hai
+  "UPLOADING..."     → Transaction cloud pe ja raha hai
+  "UPDATING..."      → Party update ho rahi hai
+  "UPDATING TX..."   → Transaction update ho raha hai
+  "SYNCING TX..."    → Realtime stream se transactions aa rahe hain
+  "SYNCING BIN..."   → Realtime stream se bin sync ho raha hai
+  ""                 → Sync done, icon green ho jata hai
+
+UI COMPONENTS:
+  Dashboard (main.dart)               → ValueListenableBuilder<Map<int,String>>
+  Filtered Parties (filtered_parties) → ValueListenableBuilder<Map<int,String>>
+  Party Details (party_details_page)  → ValueListenableBuilder in AppBar
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+SECTION 11: SYNC STATUS VALUES (sync_status field)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  'PENDING_INSERT'  → Naya record, cloud pe abhi nahi gaya
+  'PENDING_UPDATE'  → Edit kiya, cloud pe update nahi hua
+  'PENDING_DELETE'  → Delete kiya (soft), cloud pe is_deleted nahi hua
+  'SYNCED'          → Cloud ke saath sync ho gaya
+
+STATE TRANSITIONS:
+  Add new → PENDING_INSERT
+  Edit → PENDING_UPDATE (agar SYNCED tha) ya PENDING_INSERT (agar naya tha)
+  Delete → PENDING_DELETE ya PENDING_UPDATE with is_deleted=1
+  After successful cloud push → SYNCED
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+SECTION 12: BUGS FIXED (History)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+BUG 1: Ghost Transaction (Wapas aa jaana)
+  Cause: Realtime stream is_deleted:true records bhi insert karta tha
+  Fix: is_deleted==true check → local delete, insert skip
+
+BUG 2: Duplicate Key 23505 (PostgreSQL)
+  Cause: Same UUID se dobara INSERT hoti thi cloud pe
+  Fix: insert() → upsert(onConflict: 'id')
+
+BUG 3: UNIQUE constraint parties.name (SQLite)
+  Cause: Cloud se aai party already local mein thi, dobara insert crash
+  Fix: createParty mein ConflictAlgorithm.ignore + findOrCreateParty
+
+BUG 4: Sync chain break (Ek fail → sab fail)
+  Cause: Single try/catch block poora loop wrap karta tha
+  Fix: Har record ka apna isolated try/catch
+
+BUG 5: markAsSynced wrong ID (party)
+  Cause: server_id (UUID) pass karte the, local id se match miss
+  Fix: markSyncedByLocalId(localId) → guaranteed integer id match
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+SECTION 13: FLOW DIAGRAM — Transaction Add karo (Offline + Online)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+User taps "Add Transaction"
+        │
+        ↓
+app_sync_id = UUID.v4()  ← Unique ID generate
+        │
+        ↓
+SQLite mein INSERT
+  sync_status = 'PENDING_INSERT'
+  is_deleted = 0
+        │
+        ↓
+UI refresh (ValueNotifier)
+        │
+        ↓
+Internet hai? ──── NO ──→ Ruk jao, data safe hai local mein
+        │                   15 sec baad phir check
+        YES
+        │
+        ↓
+uploadUnsynced() fire
+        │
+        ↓
+STEP C: party ka server_id nikalo
+        │
+        ↓
+Supabase.upsert({
+  id: app_sync_id,    ← Same UUID
+  party_id: serverUUID,
+  ...fields...
+}, onConflict: 'id')
+        │
+        ↓
+markSyncedByLocalId(localTxId)
+  → sync_status = 'SYNCED'
+        │
+        ↓
+Doosra Device (Realtime)
+  global-transactions stream fires
+  OR
+  next startGlobalSync() catch-up
+        │
+        ↓
+is_deleted == true? → Local delete
+Else → insertTransaction() locally
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+SECTION 14: FLOW DIAGRAM — Transaction Delete karo
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+User deletes transaction
+        │
+        ↓
+Local: is_deleted = 1
+       sync_status = 'PENDING_UPDATE'
+        │
+        ↓
+UI se disappear (filter: is_deleted = 0)
+        │
+        ↓
+uploadUnsynced() STEP E
+        │
+        ↓
+Supabase.update({
+  is_deleted: true,
+  ...fields
+}).eq('id', app_sync_id)
+        │
+        ↓
+markSyncedByLocalId → 'SYNCED'
+        │
+        ↓
+Doosra Device ka Realtime stream fires
+        │
+        ↓
+is_deleted == true check ← GHOST FIX
+        │
+        ↓
+deleteTransactionByServerId() locally
+        │
+        ↓
+UI refresh — Transaction gone for everyone ✓
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+END OF DOCUMENTATION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━

@@ -1,0 +1,500 @@
+Resolving dependencies...
+Downloading packages...
+  app_links 6.4.1 (7.0.0 available)
+  archive 3.6.1 (4.0.9 available)
+  dart_webrtc 1.7.0 (1.8.0 available)
+  file_picker 8.3.7 (10.3.10 available)
+  fl_chart 0.68.0 (1.2.0 available)
+  flutter_lints 3.0.2 (6.0.0 available)
+  flutter_local_notifications 20.1.0 (21.0.0 available)
+  flutter_local_notifications_linux 7.0.0 (8.0.0 available)
+  flutter_local_notifications_platform_interface 10.0.0 (11.0.0 available)
+  flutter_local_notifications_windows 2.0.1 (3.0.0 available)
+  flutter_webrtc 1.3.1 (1.4.0 available)
+  googleapis_auth 1.6.0 (2.2.0 available)
+  hooks 1.0.1 (1.0.2 available)
+  image 4.3.0 (4.8.0 available)
+  lints 3.0.0 (6.1.0 available)
+  local_auth_android 2.0.5 (2.0.7 available)
+  logger 2.6.2 (2.7.0 available)
+  meta 1.17.0 (1.18.2 available)
+  native_toolchain_c 0.17.4 (0.17.6 available)
+  pdf 3.11.3 (3.12.0 available)
+  printing 5.14.2 (5.14.3 available)
+  share_plus 10.1.4 (12.0.1 available)
+  share_plus_platform_interface 5.0.2 (6.1.0 available)
+  sqflite_android 2.4.2+2 (2.4.2+3 available)
+  sqlite3 3.1.6 (3.2.0 available)
+  sqlite3_flutter_libs 0.5.41 (0.6.0+eol available)
+  syncfusion_flutter_core 29.2.11 (33.1.44 available)
+  syncfusion_flutter_xlsio 29.2.11 (33.1.44 available)
+  syncfusion_officecore 29.2.11 (33.1.44 available)
+  test_api 0.7.10 (0.7.11 available)
+  timezone 0.10.1 (0.11.0 available)
+  vector_math 2.2.0 (2.3.0 available)
+  webrtc_interface 1.4.0 (1.5.1 available)
+  win32 5.15.0 (6.0.0 available)
+  win32_registry 2.1.0 (3.0.2 available)
+Got dependencies!
+35 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+Launching lib\main.dart on NE2211 in debug mode...
+Running Gradle task 'assembleDebug'...                             17.8s
+ΓêÜ Built build\app\outputs\flutter-apk\app-debug.apk
+Installing build\app\outputs\flutter-apk\app-debug.apk...           7.5s
+D/FlutterJNI(26426): Beginning load of flutter...
+D/FlutterJNI(26426): flutter (null) was loaded normally!
+I/flutter (26426): [IMPORTANT:flutter/shell/platform/android/android_context_vk_impeller.cc(62)] Using the Impeller rendering backend (Vulkan).
+D/FlutterRenderer(26426): Width is zero. 0,0
+D/FlutterRenderer(26426): Width is zero. 0,0
+D/FlutterJNI(26426): Sending viewport metrics to the engine.
+W/FlutterWebRTCPlugin(26426): audioFocusChangeListener [Speakerphone(name=Speakerphone)] Speakerphone(name=Speakerphone)
+W/FlutterWebRTCPlugin(26426): audioFocusChangeListener [Speakerphone(name=Speakerphone), Earpiece(name=Earpiece)] Speakerphone(name=Speakerphone)
+D/FlutterJNI(26426): Sending viewport metrics to the engine.
+I/flutter (26426): supabase.supabase_flutter: INFO: ***** Supabase init completed ***** 
+I/igital_accounts(26426): Compiler allocated 7207KB to compile void android.view.ViewRootImpl.performTraversals()
+Syncing files to device NE2211...                               
+W/VRI[MainActivity](26426): performTraversals: cancelAndRedraw, mLastPerformTraversalsSkipDrawReasonpredraw_io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2
+W/VRI[MainActivity](26426): performTraversals: cancelAndRedraw, mLastPerformTraversalsSkipDrawReasonpredraw_io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2
+W/VRI[MainActivity](26426): performTraversals: cancelAndRedraw, mLastPerformTraversalsSkipDrawReasonpredraw_io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2
+I/flutter (26426): User granted permission
+Syncing files to device NE2211...                                  100ms
+
+Flutter run key commands.
+r Hot reload. 
+R Hot restart.
+h List all available interactive commands.
+d Detach (terminate "flutter run" but leave application running).
+c Clear the screen
+q Quit (terminate the application on the device).
+
+A Dart VM Service on NE2211 is available at: http://127.0.0.1:50004/CpzWzbw0m-g=/
+The Flutter DevTools debugger and profiler on NE2211 is available at: http://127.0.0.1:50004/CpzWzbw0m-g=/devtools/?uri=ws://127.0.0.1:50004/CpzWzbw0m-g=/ws
+D/BLASTBufferQueue(26426): [8bbb4ba SurfaceView[com.example.digital_accounts/com.example.digital_accounts.MainActivity]#1](f:0,a:1) acquireNextBufferLocked size=1440x3216 mFrameNumber=1 applyTransaction=true mTimestamp=342917643926631(auto) mPendingTransactions.size=0 graphicBufferId=113498805764110 transform=0
+I/Choreographer(26426): Skipped 58 frames!  The application may be doing too much work on its main thread.
+W/VRI[MainActivity](26426): performTraversals: cancelAndRedraw, mLastPerformTraversalsSkipDrawReasonpredraw_io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2
+D/SurfaceView(26426): 146519226 finishedDrawing
+D/SurfaceView(26426): 146519226 performDrawFinished mAttachedToWindow true
+I/flutter (26426): Γ£à Permanent admin seeded on load.
+I/flutter (26426): Γ£à UNLINKED: Number 8369170082 found in users and removed.
+I/igital_accounts(26426): AssetManager2(0xb40000779fec1428) locale list changing from [] to [en-GB]
+I/igital_accounts(26426): AssetManager2(0xb40000779fec1d28) locale list changing from [] to [en-GB]
+I/igital_accounts(26426): AssetManager2(0xb40000779fed4528) locale list changing from [] to [en-GB]
+I/igital_accounts(26426): AssetManager2(0xb40000779fed4e28) locale list changing from [] to [en-GB]
+W/DynamiteModule(26426): Local module descriptor class for com.google.android.gms.providerinstaller.dynamite not found.
+I/igital_accounts(26426): AssetManager2(0xb4000077a043a328) locale list changing from [] to [en-GB]
+I/DynamiteModule(26426): Considering local module com.google.android.gms.providerinstaller.dynamite:0 and remote module com.google.android.gms.providerinstaller.dynamite:0
+W/ProviderInstaller(26426): Failed to load providerinstaller module: No acceptable module com.google.android.gms.providerinstaller.dynamite found. Local version is 0 and remote version is 0.
+I/igital_accounts(26426): AssetManager2(0xb4000077a043be28) locale list changing from [] to [en-GB]
+D/ApplicationLoaders(26426): Returning zygote-cached class loader: /system/framework/org.apache.http.legacy.jar
+D/ApplicationLoaders(26426): Returning zygote-cached class loader: /system/framework/com.android.location.provider.jar
+D/ApplicationLoaders(26426): Returning zygote-cached class loader: /system/framework/com.android.media.remotedisplay.jar
+D/nativeloader(26426): Configuring clns-10 for other apk /system_ext/framework/com.android.extensions.appfunctions.jar. target_sdk_version=36, uses_libraries=ALL, library_path=/data/app/~~_ZOa_yrdPPQ4aWtkEIYmpg==/com.google.android.gms-tY4JGUUVTfd4wBujGZMNLQ==/lib/arm64:/data/app/~~_ZOa_yrdPPQ4aWtkEIYmpg==/com.google.android.gms-tY4JGUUVTfd4wBujGZMNLQ==/base.apk!/lib/arm64-v8a, permitted_path=/data:/mnt/expand:/data/user/0/com.google.android.gms
+D/nativeloader(26426): Extending system_exposed_libraries: libbinauralrenderer_wrapper.qti.so:libhoaeffects.qti.so:libsuperNight.oplus.so:libAPSClient-cmd-jni-extension.oplus.so:libsatellite_audio_jni.oplus.so:libortc_so.oplus.so:libsoundtouch.oplus.so:libsoundtouch_jni.oplus.so:libOplusStringJNI-extension.oplus.so:libsatellite_ostx_jni.oplus.so:libapssuspend-jni.oplus.so:libupdateprof.qti.so:libthermalclient.qti.so:libqape.qti.so:libqesdk_ndk_platform.qti.so:liblistenjni.qti.so
+D/ApplicationLoaders(26426): Returning zygote-cached class loader: /system_ext/framework/androidx.window.extensions.jar
+D/ApplicationLoaders(26426): Returning zygote-cached class loader: /system_ext/framework/androidx.window.sidecar.jar
+I/igital_accounts(26426): AssetManager2(0xb4000076c3f4c028) locale list changing from [] to [en-GB]
+W/igital_accounts(26426): Loading /data/app/~~_ZOa_yrdPPQ4aWtkEIYmpg==/com.google.android.gms-tY4JGUUVTfd4wBujGZMNLQ==/oat/arm64/base.odex non-executable as it requires an image which we failed to load
+I/igital_accounts(26426): AssetManager2(0xb4000076c3f4d528) locale list changing from [] to [en-GB]
+D/nativeloader(26426): Configuring clns-11 for other apk /data/app/~~_ZOa_yrdPPQ4aWtkEIYmpg==/com.google.android.gms-tY4JGUUVTfd4wBujGZMNLQ==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~_ZOa_yrdPPQ4aWtkEIYmpg==/com.google.android.gms-tY4JGUUVTfd4wBujGZMNLQ==/lib/arm64:/data/app/~~_ZOa_yrdPPQ4aWtkEIYmpg==/com.google.android.gms-tY4JGUUVTfd4wBujGZMNLQ==/base.apk!/lib/arm64-v8a, permitted_path=/data:/mnt/expand:/data/user/0/com.google.android.gms
+I/igital_accounts(26426): AssetManager2(0xb4000076c3f4db28) locale list changing from [] to [en-GB]
+I/igital_accounts(26426): AssetManager2(0xb4000076c3f4c628) locale list changing from [] to [en-GB]
+I/igital_accounts(26426): AssetManager2(0xb4000076c3f4d828) locale list changing from [] to [en-GB]
+I/igital_accounts(26426): AssetManager2(0xb4000076c3f4e428) locale list changing from [] to [en-GB]
+I/igital_accounts(26426): AssetManager2(0xb4000076c3f4ed28) locale list changing from [] to [en-GB]
+D/nativeloader(26426): Load /data/app/~~_ZOa_yrdPPQ4aWtkEIYmpg==/com.google.android.gms-tY4JGUUVTfd4wBujGZMNLQ==/base.apk!/lib/arm64-v8a/libconscrypt_gmscore_jni.so using class loader ns clns-11 (caller=/data/app/~~_ZOa_yrdPPQ4aWtkEIYmpg==/com.google.android.gms-tY4JGUUVTfd4wBujGZMNLQ==/base.apk): ok
+V/NativeCrypto(26426): Registering com/google/android/gms/org/conscrypt/NativeCrypto's 334 native methods...
+I/igital_accounts(26426): hiddenapi: Accessing hidden method Ljava/security/spec/ECParameterSpec;->getCurveName()Ljava/lang/String; (runtime_flags=0, domain=core-platform, api=unsupported) from Lcom/google/android/gms/org/conscrypt/Platform; (domain=app, TargetSdkVersion=36) using reflection: allowed
+I/igital_accounts(26426): hiddenapi: Accessing hidden method Ldalvik/system/VMStack;->getStackClass2()Ljava/lang/Class; (runtime_flags=0, domain=core-platform, api=unsupported) from Lgxsh; (domain=app, TargetSdkVersion=36) using reflection: allowed
+I/ProviderInstaller(26426): Installed default security provider GmsCore_OpenSSL
+E/GoogleApiManager(26426): Failed to get service from broker. 
+E/GoogleApiManager(26426): java.lang.SecurityException: Unknown calling package name 'com.google.android.gms'.
+E/GoogleApiManager(26426): 	at android.os.Parcel.createExceptionOrNull(Parcel.java:3369)
+E/GoogleApiManager(26426): 	at android.os.Parcel.createException(Parcel.java:3353)
+E/GoogleApiManager(26426): 	at android.os.Parcel.readException(Parcel.java:3336)
+E/GoogleApiManager(26426): 	at android.os.Parcel.readException(Parcel.java:3278)
+E/GoogleApiManager(26426): 	at bhay.a(:com.google.android.gms@260931035@26.09.31 (260400-877989800):36)
+E/GoogleApiManager(26426): 	at bgyz.z(:com.google.android.gms@260931035@26.09.31 (260400-877989800):143)
+E/GoogleApiManager(26426): 	at bgfe.run(:com.google.android.gms@260931035@26.09.31 (260400-877989800):42)
+E/GoogleApiManager(26426): 	at android.os.Handler.handleCallback(Handler.java:1027)
+E/GoogleApiManager(26426): 	at android.os.Handler.dispatchMessage(Handler.java:108)
+E/GoogleApiManager(26426): 	at cvvk.mz(:com.google.android.gms@260931035@26.09.31 (260400-877989800):1)
+E/GoogleApiManager(26426): 	at cvvk.dispatchMessage(:com.google.android.gms@260931035@26.09.31 (260400-877989800):5)
+E/GoogleApiManager(26426): 	at android.os.Looper.loopOnce(Looper.java:298)
+E/GoogleApiManager(26426): 	at android.os.Looper.loop(Looper.java:408)
+E/GoogleApiManager(26426): 	at android.os.HandlerThread.run(HandlerThread.java:85)
+W/GoogleApiManager(26426): Not showing notification since connectionResult is not user-facing: ConnectionResult{statusCode=DEVELOPER_ERROR, resolution=null, message=null, clientMethodKey=null}
+W/FlagRegistrar(26426): Failed to register com.google.android.gms.providerinstaller#com.example.digital_accounts
+W/FlagRegistrar(26426): geem: 17: 17: API: Phenotype.API is not available on this device. Connection failed with: ConnectionResult{statusCode=DEVELOPER_ERROR, resolution=null, message=null, clientMethodKey=null}
+W/FlagRegistrar(26426): 	at geeo.a(:com.google.android.gms@260931035@26.09.31 (260400-877989800):13)
+W/FlagRegistrar(26426): 	at hddr.d(:com.google.android.gms@260931035@26.09.31 (260400-877989800):3)
+W/FlagRegistrar(26426): 	at hddt.run(:com.google.android.gms@260931035@26.09.31 (260400-877989800):130)
+W/FlagRegistrar(26426): 	at hdga.execute(:com.google.android.gms@260931035@26.09.31 (260400-877989800):1)
+W/FlagRegistrar(26426): 	at hdeb.f(:com.google.android.gms@260931035@26.09.31 (260400-877989800):1)
+W/FlagRegistrar(26426): 	at hdeb.m(:com.google.android.gms@260931035@26.09.31 (260400-877989800):99)
+W/FlagRegistrar(26426): 	at hdeb.r(:com.google.android.gms@260931035@26.09.31 (260400-877989800):17)
+W/FlagRegistrar(26426): 	at fwrw.hF(:com.google.android.gms@260931035@26.09.31 (260400-877989800):35)
+W/FlagRegistrar(26426): 	at fjhp.run(:com.google.android.gms@260931035@26.09.31 (260400-877989800):12)
+W/FlagRegistrar(26426): 	at hdga.execute(:com.google.android.gms@260931035@26.09.31 (260400-877989800):1)
+W/FlagRegistrar(26426): 	at fjhq.b(:com.google.android.gms@260931035@26.09.31 (260400-877989800):18)
+W/FlagRegistrar(26426): 	at fjif.b(:com.google.android.gms@260931035@26.09.31 (260400-877989800):34)
+W/FlagRegistrar(26426): 	at fjih.d(:com.google.android.gms@260931035@26.09.31 (260400-877989800):25)
+W/FlagRegistrar(26426): 	at bgcn.c(:com.google.android.gms@260931035@26.09.31 (260400-877989800):9)
+W/FlagRegistrar(26426): 	at bgfc.q(:com.google.android.gms@260931035@26.09.31 (260400-877989800):48)
+W/FlagRegistrar(26426): 	at bgfc.d(:com.google.android.gms@260931035@26.09.31 (260400-877989800):10)
+W/FlagRegistrar(26426): 	at bgfc.g(:com.google.android.gms@260931035@26.09.31 (260400-877989800):191)
+W/FlagRegistrar(26426): 	at bgfc.onConnectionFailed(:com.google.android.gms@260931035@26.09.31 (260400-877989800):2)
+W/FlagRegistrar(26426): 	at bgfe.run(:com.google.android.gms@260931035@26.09.31 (260400-877989800):70)
+W/FlagRegistrar(26426): 	at android.os.Handler.handleCallback(Handler.java:1027)
+W/FlagRegistrar(26426): 	at android.os.Handler.dispatchMessage(Handler.java:108)
+W/FlagRegistrar(26426): 	at cvvk.mz(:com.google.android.gms@260931035@26.09.31 (260400-877989800):1)
+W/FlagRegistrar(26426): 	at cvvk.dispatchMessage(:com.google.android.gms@260931035@26.09.31 (260400-877989800):5)
+W/FlagRegistrar(26426): 	at android.os.Looper.loopOnce(Looper.java:298)
+W/FlagRegistrar(26426): 	at android.os.Looper.loop(Looper.java:408)
+W/FlagRegistrar(26426): 	at android.os.HandlerThread.run(HandlerThread.java:85)
+W/FlagRegistrar(26426): Caused by: bgau: 17: API: Phenotype.API is not available on this device. Connection failed with: ConnectionResult{statusCode=DEVELOPER_ERROR, resolution=null, message=null, clientMethodKey=null}
+W/FlagRegistrar(26426): 	at bgyl.a(:com.google.android.gms@260931035@26.09.31 (260400-877989800):15)
+W/FlagRegistrar(26426): 	at bgcq.a(:com.google.android.gms@260931035@26.09.31 (260400-877989800):1)
+W/FlagRegistrar(26426): 	at bgcn.c(:com.google.android.gms@260931035@26.09.31 (260400-877989800):5)
+W/FlagRegistrar(26426): 	... 12 more
+D/ViewRootImplExtImpl(26426): wrapConfigInfoIntoFlags rotation=0, smallestScreenWidthDp=360, residentWS=false, scenario=0, bounds=Rect(0, 0 - 1440, 3216), relayoutAsync=false, flags=0, newFlags=1686121728, title=com.example.digital_accounts/com.example.digital_accounts.MainActivity
+D/VRI[MainActivity](26426): relayoutWindow result, sizeChanged:false, surfaceControlChanged:false, transformHintChanged:false, mSurfaceSize:Point(1440, 3216), mLastSurfaceSize:Point(1440, 3216), mWidth:1440, mHeight:3216, requestedWidth:1440, requestedHeight:3216, transformHint:0, installOrientation:0, displayRotation:0, isSurfaceValid:true, attr.flag:-2122252032, tmpFrames:ClientWindowFrames{frame=[0,0][1440,3216] display=[0,0][1440,3216] parentFrame=[0,0][0,0]}, relayoutAsync:false, mSyncSeqId:0
+W/VRI[MainActivity](26426): updateBlastSurfaceIfNeeded, surfaceSize:Point(1440, 3216), lastSurfaceSize:Point(1440, 3216), format:-3, blastBufferQueue:android.graphics.BLASTBufferQueue@f530539
+D/FlutterJNI(26426): Sending viewport metrics to the engine.
+I/SurfaceControl(26426):  setExtendedRangeBrightness sc=Surface(name=com.example.digital_accounts/com.example.digital_accounts.MainActivity)/@0x7d5bbf5,currentBufferRatio=1.0,desiredRatio=1.0
+D/SurfaceView(26426): 146519226 dispatchDraw mDrawFinished true isAboveParent false (mPrivateFlags & PFLAG_SKIP_DRAW) 128
+D/SurfaceView(26426): 146519226 clearSurfaceViewPort mCornerRadius 0.0
+D/BLASTBufferQueue(26426): [VRI[MainActivity]#0](f:0,a:1) acquireNextBufferLocked size=1440x3216 mFrameNumber=1 applyTransaction=true mTimestamp=342917977732620(auto) mPendingTransactions.size=0 graphicBufferId=113498805764115 transform=0
+D/VRI[MainActivity](26426): Received frameCommittedCallback lastAttemptedDrawFrameNum=1 didProduceBuffer=true syncBuffer=false
+D/ExtensionsLoader(26426): createInstance(64bit) : createExtendedFactory
+D/ExtensionsLoader(26426): Opened libSchedAssistExtImpl.so
+D/VRI[MainActivity](26426): draw finished. seqId=0
+I/FLTFireBGExecutor(26426): Creating background FlutterEngine instance, with args: [--enable-dart-profiling]
+D/colorx  (26426): I can't find colorx layer , let's enumerate colorx layers first.
+W/MediaSessionCompat(26426): Couldn't find a unique registered media button receiver in the given context.
+D/Android: [32m[Awesome Notifications][0m(26426): Awesome Notifications plugin attached to Android 36 (AwesomeNotificationsPlugin:139)
+D/Android: [32m[Awesome Notifications][0m(26426): Awesome Notifications attached to engine for Android 36 (AwesomeNotificationsPlugin:121)
+D/FLTFireContextHolder(26426): received application context.
+I/AdrenoVK-0(26426): QUALCOMM build          : b82916be04, I507ba793b7
+I/AdrenoVK-0(26426): Build Date              : 08/06/25
+I/AdrenoVK-0(26426): Shader Compiler Version : EV031.36.08.34
+I/AdrenoVK-0(26426): Local Branch            : 
+I/AdrenoVK-0(26426): Remote Branch           : refs/tags/AU_LINUX_ANDROID_LA.VENDOR.1.0.R1.11.00.00.816.269
+I/AdrenoVK-0(26426): Remote Branch           : NONE
+I/AdrenoVK-0(26426): Reconstruct Branch      : NOTHING
+I/AdrenoVK-0(26426): Build Config            : S P 12.1.1 AArch64
+I/AdrenoVK-0(26426): Driver Path             : /vendor/lib64/hw/vulkan.adreno.so
+I/AdrenoVK-0(26426): Driver Version          : 0615.100
+I/AdrenoVK-0(26426): PFP                     : 0x01730181
+I/AdrenoVK-0(26426): ME                      : 0x00000000
+I/AdrenoVK-0(26426): Application Name    : Impeller
+I/AdrenoVK-0(26426): Application Version : 0x00800000
+I/AdrenoVK-0(26426): Engine Name         : Impeller
+I/AdrenoVK-0(26426): Engine Version      : 0x00400000
+I/AdrenoVK-0(26426): Api Version         : 0x00401000
+I/flutter (26426): [IMPORTANT:flutter/shell/platform/android/android_context_vk_impeller.cc(62)] Using the Impeller rendering backend (Vulkan).
+D/InAppCallManager(26426): PhoneAccount registered.
+I/igital_accounts(26426): hiddenapi: Accessing hidden field Ljava/net/Socket;->impl:Ljava/net/SocketImpl; (runtime_flags=0, domain=core-platform, api=unsupported) from Lcom/google/android/gms/org/conscrypt/Platform; (domain=app, TargetSdkVersion=36) using reflection: allowed
+D/VRI[MainActivity](26426): onFocusEvent true
+I/FLTFireMsgService(26426): FlutterFirebaseMessagingBackgroundService started!
+W/FlutterWebRTCPlugin(26426): audioFocusChangeListener [Speakerphone(name=Speakerphone)] Speakerphone(name=Speakerphone)
+W/FlutterWebRTCPlugin(26426): audioFocusChangeListener [Speakerphone(name=Speakerphone), Earpiece(name=Earpiece)] Speakerphone(name=Speakerphone)
+D/InsetsController(26426): hide(ime(), fromIme=false)
+I/ImeTracker(26426): com.example.digital_accounts:f1c3180b: onCancelled at PHASE_CLIENT_ALREADY_HIDDEN
+I/igital_accounts(26426): hiddenapi: Accessing hidden method Ljava/security/spec/ECParameterSpec;->setCurveName(Ljava/lang/String;)V (runtime_flags=0, domain=core-platform, api=unsupported) from Lcom/google/android/gms/org/conscrypt/Platform; (domain=app, TargetSdkVersion=36) using reflection: allowed
+D/OplusScrollToTopManager(26426): com.example.digital_accounts/com.example.digital_accounts.MainActivity,This com.android.internal.policy.DecorView{abebc80 V.E...... R....... 0,0-1440,3216 aid=0 alpha=1.0 viewInfo = }[MainActivity] change focus to true
+D/ProfileInstaller(26426): Installing profile for com.example.digital_accounts
+W/igital_accounts(26426): userfaultfd: MOVE ioctl seems unsupported: Try again
+E/GoogleApiManager(26426): Failed to get service from broker. 
+E/GoogleApiManager(26426): java.lang.SecurityException: Unknown calling package name 'com.google.android.gms'.
+E/GoogleApiManager(26426): 	at android.os.Parcel.createExceptionOrNull(Parcel.java:3369)
+E/GoogleApiManager(26426): 	at android.os.Parcel.createException(Parcel.java:3353)
+E/GoogleApiManager(26426): 	at android.os.Parcel.readException(Parcel.java:3336)
+E/GoogleApiManager(26426): 	at android.os.Parcel.readException(Parcel.java:3278)
+E/GoogleApiManager(26426): 	at bhay.a(:com.google.android.gms@260931035@26.09.31 (260400-877989800):36)
+E/GoogleApiManager(26426): 	at bgyz.z(:com.google.android.gms@260931035@26.09.31 (260400-877989800):143)
+E/GoogleApiManager(26426): 	at bgfe.run(:com.google.android.gms@260931035@26.09.31 (260400-877989800):42)
+E/GoogleApiManager(26426): 	at android.os.Handler.handleCallback(Handler.java:1027)
+E/GoogleApiManager(26426): 	at android.os.Handler.dispatchMessage(Handler.java:108)
+E/GoogleApiManager(26426): 	at cvvk.mz(:com.google.android.gms@260931035@26.09.31 (260400-877989800):1)
+E/GoogleApiManager(26426): 	at cvvk.dispatchMessage(:com.google.android.gms@260931035@26.09.31 (260400-877989800):5)
+E/GoogleApiManager(26426): 	at android.os.Looper.loopOnce(Looper.java:298)
+E/GoogleApiManager(26426): 	at android.os.Looper.loop(Looper.java:408)
+E/GoogleApiManager(26426): 	at android.os.HandlerThread.run(HandlerThread.java:85)
+W/GoogleApiManager(26426): Not showing notification since connectionResult is not user-facing: ConnectionResult{statusCode=DEVELOPER_ERROR, resolution=null, message=null, clientMethodKey=null}
+I/flutter (26426): ≡ƒöä Force Syncing 9 Party Profiles to Cloud...
+W/Firestore(26426): (26.1.0) [WriteStream]: (24e8e84) Stream closed with status: Status{code=NOT_FOUND, description=No document to update: projects/digital-accounts-f1504/databases/(default)/documents/parties/p_KK, cause=null}.
+I/flutter (26426): Error in forceSyncAllParties: [cloud_firestore/not-found] Some requested document was not found.
+I/flutter (26426): Γ£à Users and permissions synced from cloud.
+E/IJankManager(26426): slideSceneEnd unknown scene 1000 mScene:-1
+V/AutofillManager(26426): requestHideFillUi(null): anchor = null
+D/ViewExtract(26426): [OplusViewExtractManager] OplusViewExtractManager init com.example.digital_accounts
+D/OplusInputMethodManagerInternal(26426): get inputMethodManager extension: com.android.internal.view.IInputMethodManager$Stub$Proxy@59c979e
+D/OplusViewDragTouchViewHelper(26426): dispatchTouchView action = 1
+D/ViewRootImplExtImpl(26426): the up motion event handled by client, just return
+I/ImeTracker(26426): com.example.digital_accounts:137aa28b: onRequestShow at ORIGIN_CLIENT reason SHOW_SOFT_INPUT fromUser false
+D/InsetsController(26426): show(ime(), fromIme=false)
+D/InsetsController(26426): Setting requestedVisibleTypes to -1 (was -9)
+W/VRI[MainActivity](26426): handleResized abandoned!
+D/InputConnectionAdaptor(26426): The input method toggled cursor monitoring on
+W/VRI[MainActivity](26426): handleResized abandoned!
+W/VRI[MainActivity](26426): handleResized abandoned!
+D/OplusWindowManager(26426): get WMS extension: android.os.BinderProxy@f6f696f
+W/InteractionJankMonitor(26426): Initializing without READ_DEVICE_CONFIG permission. enabled=false, interval=1, missedFrameThreshold=3, frameTimeThreshold=64, package=com.example.digital_accounts
+D/FlutterJNI(26426): Sending viewport metrics to the engine.
+D/FlutterJNI(26426): Sending viewport metrics to the engine.
+D/FlutterJNI(26426): Sending viewport metrics to the engine.
+D/FlutterJNI(26426): Sending viewport metrics to the engine.
+D/FlutterJNI(26426): Sending viewport metrics to the engine.
+D/FlutterJNI(26426): Sending viewport metrics to the engine.
+D/FlutterJNI(26426): Sending viewport metrics to the engine.
+D/FlutterJNI(26426): Sending viewport metrics to the engine.
+D/FlutterJNI(26426): Sending viewport metrics to the engine.
+D/FlutterJNI(26426): Sending viewport metrics to the engine.
+D/FlutterJNI(26426): Sending viewport metrics to the engine.
+D/FlutterJNI(26426): Sending viewport metrics to the engine.
+D/FlutterJNI(26426): Sending viewport metrics to the engine.
+D/FlutterJNI(26426): Sending viewport metrics to the engine.
+D/FlutterJNI(26426): Sending viewport metrics to the engine.
+D/FlutterJNI(26426): Sending viewport metrics to the engine.
+D/FlutterJNI(26426): Sending viewport metrics to the engine.
+D/FlutterJNI(26426): Sending viewport metrics to the engine.
+D/FlutterJNI(26426): Sending viewport metrics to the engine.
+I/ImeTracker(26426): com.example.digital_accounts:137aa28b: onShown
+D/FlutterJNI(26426): Sending viewport metrics to the engine.
+D/FlutterJNI(26426): Sending viewport metrics to the engine.
+E/IJankManager(26426): slideSceneEnd unknown scene 1003 mScene:-1
+V/AutofillManager(26426): requestHideFillUi(null): anchor = null
+D/OplusViewDragTouchViewHelper(26426): dispatchTouchView action = 1
+D/ViewRootImplExtImpl(26426): the up motion event handled by client, just return
+I/ImeTracker(26426): com.example.digital_accounts:7bc18a68: onRequestShow at ORIGIN_CLIENT reason SHOW_SOFT_INPUT fromUser false
+D/InsetsController(26426): show(ime(), fromIme=false)
+I/ImeTracker(26426): com.example.digital_accounts:7bc18a68: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+E/IJankManager(26426): slideSceneEnd unknown scene 1003 mScene:-1
+V/AutofillManager(26426): requestHideFillUi(null): anchor = null
+D/OplusViewDragTouchViewHelper(26426): dispatchTouchView action = 1
+D/ViewRootImplExtImpl(26426): the up motion event handled by client, just return
+I/flutter (26426): ≡ƒöì Login Attempt for Identifier: [8657137787]
+I/flutter (26426): ≡ƒôè Admins: [brijeshgaming69@gmail.com:8657137787]
+I/flutter (26426): ≡ƒôè Parties Mobiles: [null, 8369170082, 9870950586, null, null, null, 8369170082, null, ]
+I/flutter (26426): ≡ƒôè Parties Count: 9 total, 5 with NULL mobile.
+I/flutter (26426): ≡ƒöì Admin Search Result for '8657137787': 1 found
+I/flutter (26426): Γ£à Admin found: {id: 1, name: brijeshgaming69@gmail.com, company: , email: brijeshgaming69@gmail.com, mobile: 8657137787, created_at: 2026-03-17T17:40:23.328017, is_approved: 1}
+I/flutter (26426): Γ£à Found matching Admin: brijeshgaming69@gmail.com
+I/igital_accounts(26426): AssetManager2(0xb40000767e06b228) locale list changing from [] to [en-GB]
+I/igital_accounts(26426): AssetManager2(0xb40000767e06b828) locale list changing from [] to [en-GB]
+I/igital_accounts(26426): AssetManager2(0xb40000767e06c128) locale list changing from [] to [en-GB]
+I/igital_accounts(26426): AssetManager2(0xb40000767e06c428) locale list changing from [] to [en-GB]
+I/igital_accounts(26426): AssetManager2(0xb40000767e06cd28) locale list changing from [] to [en-GB]
+I/igital_accounts(26426): AssetManager2(0xb40000767e038628) locale list changing from [] to [en-GB]
+I/igital_accounts(26426): AssetManager2(0xb40000767e038c28) locale list changing from [] to [en-GB]
+I/igital_accounts(26426): AssetManager2(0xb40000767e039528) locale list changing from [] to [en-GB]
+I/igital_accounts(26426): AssetManager2(0xb40000767e039e28) locale list changing from [] to [en-GB]
+I/igital_accounts(26426): AssetManager2(0xb40000767e03a428) locale list changing from [] to [en-GB]
+I/igital_accounts(26426): AssetManager2(0xb40000767e03a728) locale list changing from [] to [en-GB]
+I/igital_accounts(26426): AssetManager2(0xb40000767e03ad28) locale list changing from [] to [en-GB]
+I/ImeTracker(26426): com.example.digital_accounts:16fd474d: onRequestHide at ORIGIN_CLIENT reason HIDE_SOFT_INPUT fromUser false
+D/InsetsController(26426): hide(ime(), fromIme=false)
+W/WindowOnBackDispatcher(26426): sendCancelIfRunning: isInProgress=false callback=ImeCallback=ImeOnBackInvokedCallback@257801655 hash=185528083 Callback=android.window.IOnBackInvokedCallback$Stub$Proxy@e2ea63f
+D/InsetsController(26426): Setting requestedVisibleTypes to -9 (was -1)
+D/CompatChangeReporter(26426): Compat change id reported: 395521150; UID 10482; state: ENABLED
+D/FlutterJNI(26426): Sending viewport metrics to the engine.
+W/VRI[MainActivity](26426): handleResized abandoned!
+D/FlutterJNI(26426): Sending viewport metrics to the engine.
+D/FlutterJNI(26426): Sending viewport metrics to the engine.
+I/ImeTracker(26426): system_server:8e42b277: onCancelled at PHASE_CLIENT_ON_CONTROLS_CHANGED
+D/FlutterJNI(26426): Sending viewport metrics to the engine.
+D/FlutterJNI(26426): Sending viewport metrics to the engine.
+D/FlutterJNI(26426): Sending viewport metrics to the engine.
+D/FlutterJNI(26426): Sending viewport metrics to the engine.
+D/FlutterJNI(26426): Sending viewport metrics to the engine.
+D/FlutterJNI(26426): Sending viewport metrics to the engine.
+D/FlutterJNI(26426): Sending viewport metrics to the engine.
+D/FlutterJNI(26426): Sending viewport metrics to the engine.
+D/FlutterJNI(26426): Sending viewport metrics to the engine.
+D/FlutterJNI(26426): Sending viewport metrics to the engine.
+D/FlutterJNI(26426): Sending viewport metrics to the engine.
+D/FlutterJNI(26426): Sending viewport metrics to the engine.
+D/FlutterJNI(26426): Sending viewport metrics to the engine.
+D/FlutterJNI(26426): Sending viewport metrics to the engine.
+D/FlutterJNI(26426): Sending viewport metrics to the engine.
+D/FlutterJNI(26426): Sending viewport metrics to the engine.
+D/FlutterJNI(26426): Sending viewport metrics to the engine.
+D/FlutterJNI(26426): Sending viewport metrics to the engine.
+W/RemoteInputConnectionImpl(26426): requestCursorUpdates on inactive InputConnection
+W/VRI[MainActivity](26426): handleResized abandoned!
+W/VRI[MainActivity](26426): handleResized abandoned!
+E/IJankManager(26426): slideSceneEnd unknown scene 1003 mScene:-1
+V/AutofillManager(26426): requestHideFillUi(null): anchor = null
+D/OplusViewDragTouchViewHelper(26426): dispatchTouchView action = 1
+D/ViewRootImplExtImpl(26426): the up motion event handled by client, just return
+I/ImeTracker(26426): com.example.digital_accounts:4cbede4d: onRequestShow at ORIGIN_CLIENT reason SHOW_SOFT_INPUT fromUser false
+D/InsetsController(26426): show(ime(), fromIme=false)
+D/InsetsController(26426): Setting requestedVisibleTypes to -1 (was -9)
+W/VRI[MainActivity](26426): handleResized abandoned!
+D/InputConnectionAdaptor(26426): The input method toggled cursor monitoring on
+W/VRI[MainActivity](26426): handleResized abandoned!
+W/VRI[MainActivity](26426): handleResized abandoned!
+D/FlutterJNI(26426): Sending viewport metrics to the engine.
+D/FlutterJNI(26426): Sending viewport metrics to the engine.
+D/FlutterJNI(26426): Sending viewport metrics to the engine.
+D/FlutterJNI(26426): Sending viewport metrics to the engine.
+D/FlutterJNI(26426): Sending viewport metrics to the engine.
+D/FlutterJNI(26426): Sending viewport metrics to the engine.
+D/FlutterJNI(26426): Sending viewport metrics to the engine.
+D/FlutterJNI(26426): Sending viewport metrics to the engine.
+D/FlutterJNI(26426): Sending viewport metrics to the engine.
+D/FlutterJNI(26426): Sending viewport metrics to the engine.
+D/FlutterJNI(26426): Sending viewport metrics to the engine.
+D/FlutterJNI(26426): Sending viewport metrics to the engine.
+D/FlutterJNI(26426): Sending viewport metrics to the engine.
+D/FlutterJNI(26426): Sending viewport metrics to the engine.
+D/FlutterJNI(26426): Sending viewport metrics to the engine.
+D/FlutterJNI(26426): Sending viewport metrics to the engine.
+D/FlutterJNI(26426): Sending viewport metrics to the engine.
+D/FlutterJNI(26426): Sending viewport metrics to the engine.
+D/FlutterJNI(26426): Sending viewport metrics to the engine.
+I/ImeTracker(26426): com.example.digital_accounts:4cbede4d: onShown
+D/FlutterJNI(26426): Sending viewport metrics to the engine.
+D/FlutterJNI(26426): Sending viewport metrics to the engine.
+E/IJankManager(26426): slideSceneEnd unknown scene 1003 mScene:-1
+V/AutofillManager(26426): requestHideFillUi(null): anchor = null
+D/OplusViewDragTouchViewHelper(26426): dispatchTouchView action = 1
+D/ViewRootImplExtImpl(26426): the up motion event handled by client, just return
+I/flutter (26426): ≡ƒöÉ PIN Validation: Entered [7787], Saved [7787], Admin: true (brijeshgaming69@gmail.com)
+E/IJankManager(26426): slideSceneEnd unknown scene 1003 mScene:-1
+V/AutofillManager(26426): requestHideFillUi(null): anchor = null
+I/flutter (26426): ≡ƒöö [FCM] Updating token for: admin
+D/OplusViewDragTouchViewHelper(26426): dispatchTouchView action = 1
+D/ViewRootImplExtImpl(26426): the up motion event handled by client, just return
+I/flutter (26426): ≡ƒöö [FCM] Updating token for: admin
+D/OplusPredictiveBackController(26426): should not HookOnBackInvokedCallbackEnabled for application com.example.digital_accounts.MainActivity@bfff22 hasOnBackInvokedCallBackEnabled
+D/WindowOnBackDispatcher(26426):  predictive settings is disabled for com.example.digital_accounts
+W/WindowOnBackDispatcher(26426): OnBackInvokedCallback is not enabled for the application.
+W/WindowOnBackDispatcher(26426): Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+I/ImeTracker(26426): com.example.digital_accounts:731c7b4b: onRequestHide at ORIGIN_CLIENT reason HIDE_SOFT_INPUT fromUser false
+D/InsetsController(26426): hide(ime(), fromIme=false)
+W/WindowOnBackDispatcher(26426): sendCancelIfRunning: isInProgress=false callback=ImeCallback=ImeOnBackInvokedCallback@257801655 hash=92802870 Callback=android.window.IOnBackInvokedCallback$Stub$Proxy@f51f841
+D/InsetsController(26426): Setting requestedVisibleTypes to -9 (was -1)
+D/FlutterJNI(26426): Sending viewport metrics to the engine.
+I/flutter (26426): ≡ƒöö [FCM] Token obtained for admin: elC_fvbrQ4...
+W/VRI[MainActivity](26426): handleResized abandoned!
+D/FlutterJNI(26426): Sending viewport metrics to the engine.
+I/ImeTracker(26426): system_server:2a0bb909: onCancelled at PHASE_CLIENT_ON_CONTROLS_CHANGED
+I/Quality (26426): local:ime_anim_jank,pkgName:com.google.android.inputmethod.latin/com.android.inputmethod.latin.LatinIME,flag:2,jankCount:1,jankCountLocal:1,preCount:4
+D/FlutterJNI(26426): Sending viewport metrics to the engine.
+D/FlutterJNI(26426): Sending viewport metrics to the engine.
+D/ViewRootImplExtImpl(26426): wrapConfigInfoIntoFlags rotation=0, smallestScreenWidthDp=360, residentWS=false, scenario=0, bounds=Rect(0, 0 - 1440, 3216), relayoutAsync=true, flags=0, newFlags=1686121728, title=com.example.digital_accounts/com.example.digital_accounts.MainActivity
+D/VRI[MainActivity](26426): relayoutWindow result, sizeChanged:false, surfaceControlChanged:false, transformHintChanged:false, mSurfaceSize:Point(1440, 3216), mLastSurfaceSize:Point(1440, 3216), mWidth:1440, mHeight:3216, requestedWidth:1440, requestedHeight:3216, transformHint:0, installOrientation:0, displayRotation:0, isSurfaceValid:true, attr.flag:-2122252032, tmpFrames:ClientWindowFrames{frame=[0,0][1440,3216] display=[0,0][1440,3216] parentFrame=[0,0][1440,3216]}, relayoutAsync:true, mSyncSeqId:0
+W/VRI[MainActivity](26426): updateBlastSurfaceIfNeeded, surfaceSize:Point(1440, 3216), lastSurfaceSize:Point(1440, 3216), format:-3, blastBufferQueue:android.graphics.BLASTBufferQueue@f530539
+D/FlutterJNI(26426): Sending viewport metrics to the engine.
+I/SurfaceControl(26426):  setExtendedRangeBrightness sc=Surface(name=com.example.digital_accounts/com.example.digital_accounts.MainActivity)/@0x7d5bbf5,currentBufferRatio=1.0,desiredRatio=1.0
+I/flutter (26426): ≡ƒöö [FCM] Token obtained for admin: elC_fvbrQ4...
+W/VRI[MainActivity](26426): handleResized abandoned!
+W/VRI[MainActivity](26426): handleResized abandoned!
+W/VRI[MainActivity](26426): handleResized abandoned!
+I/flutter (26426): Γ£à [FCM] Token UPDATED in Firestore for: admin
+I/flutter (26426): Γ£à [FCM] Token UPDATED in Firestore for: admin
+E/IJankManager(26426): slideSceneEnd unknown scene 1003 mScene:-1
+V/AutofillManager(26426): requestHideFillUi(null): anchor = null
+D/OplusViewDragTouchViewHelper(26426): dispatchTouchView action = 1
+D/ViewRootImplExtImpl(26426): the up motion event handled by client, just return
+V/AutofillManager(26426): requestHideFillUi(null): anchor = null
+D/OplusViewDragTouchViewHelper(26426): dispatchTouchView action = 1
+D/ViewRootImplExtImpl(26426): the up motion event handled by client, just return
+V/AutofillManager(26426): requestHideFillUi(null): anchor = null
+I/ImeTracker(26426): com.example.digital_accounts:207355b6: onRequestShow at ORIGIN_CLIENT reason SHOW_SOFT_INPUT fromUser false
+D/InsetsController(26426): show(ime(), fromIme=false)
+D/InsetsController(26426): Setting requestedVisibleTypes to -1 (was -9)
+V/AutofillManager(26426): receiver results: flags=7 enabled=true, enabledForAugmentedOnly: false
+V/AutofillManager(26426): startSessionLocked(): id=1073741824:i1860221109, bounds=Rect(278, 561 - 1290, 646), value=null, flags=0, state=UNKNOWN, compatMode=false, augmentedOnly=false, enabledAugmentedOnly=false, enteredIds=null
+D/OplusViewDragTouchViewHelper(26426): dispatchTouchView action = 1
+D/ViewRootImplExtImpl(26426): the up motion event handled by client, just return
+I/ImeTracker(26426): com.example.digital_accounts:e64ff201: onRequestShow at ORIGIN_CLIENT reason SHOW_SOFT_INPUT fromUser false
+D/InsetsController(26426): show(ime(), fromIme=false)
+I/ImeTracker(26426): com.example.digital_accounts:e64ff201: onCancelled at PHASE_CLIENT_REPORT_REQUESTED_VISIBLE_TYPES
+W/VRI[MainActivity](26426): handleResized abandoned!
+I/AssistStructure(26426): Flattened final assist data: 516 bytes, containing 1 windows, 3 views
+D/InputConnectionAdaptor(26426): The input method toggled cursor monitoring on
+W/VRI[MainActivity](26426): handleResized abandoned!
+W/VRI[MainActivity](26426): handleResized abandoned!
+D/FlutterJNI(26426): Sending viewport metrics to the engine.
+D/FlutterJNI(26426): Sending viewport metrics to the engine.
+I/flutter (26426): ≡ƒöä Force Syncing 9 Party Profiles to Cloud...
+D/FlutterJNI(26426): Sending viewport metrics to the engine.
+D/FlutterJNI(26426): Sending viewport metrics to the engine.
+D/FlutterJNI(26426): Sending viewport metrics to the engine.
+I/QualityInfo(26426): anim_jank|cost:4001496|action:8|scene:1003
+I/igital_accounts(26426): Background concurrent mark compact GC freed 17MB AllocSpace bytes, 4(208KB) LOS objects, 75% free, 7646KB/29MB, paused 5.427ms,2.045ms total 86.904ms
+D/FlutterJNI(26426): Sending viewport metrics to the engine.
+D/FlutterJNI(26426): Sending viewport metrics to the engine.
+D/FlutterJNI(26426): Sending viewport metrics to the engine.
+D/FlutterJNI(26426): Sending viewport metrics to the engine.
+D/FlutterJNI(26426): Sending viewport metrics to the engine.
+D/FlutterJNI(26426): Sending viewport metrics to the engine.
+D/FlutterJNI(26426): Sending viewport metrics to the engine.
+D/FlutterJNI(26426): Sending viewport metrics to the engine.
+D/FlutterJNI(26426): Sending viewport metrics to the engine.
+V/AutofillManager(26426): setSessionFinished(): from ACTIVE to FINISHED; autofillableIds=[1073741824:i1860221109]
+D/FlutterJNI(26426): Sending viewport metrics to the engine.
+D/FlutterJNI(26426): Sending viewport metrics to the engine.
+D/FlutterJNI(26426): Sending viewport metrics to the engine.
+D/FlutterJNI(26426): Sending viewport metrics to the engine.
+D/FlutterJNI(26426): Sending viewport metrics to the engine.
+I/ImeTracker(26426): com.example.digital_accounts:207355b6: onShown
+D/FlutterJNI(26426): Sending viewport metrics to the engine.
+D/FlutterJNI(26426): Sending viewport metrics to the engine.
+E/IJankManager(26426): slideSceneEnd unknown scene 1003 mScene:-1
+V/AutofillManager(26426): requestHideFillUi(null): anchor = null
+D/OplusViewDragTouchViewHelper(26426): dispatchTouchView action = 1
+D/ViewRootImplExtImpl(26426): the up motion event handled by client, just return
+W/Firestore(26426): (26.1.0) [WriteStream]: (24e8e84) Stream closed with status: Status{code=NOT_FOUND, description=No document to update: projects/digital-accounts-f1504/databases/(default)/documents/parties/p_KK, cause=null}.
+I/flutter (26426): Error in forceSyncAllParties: [cloud_firestore/not-found] Some requested document was not found.
+I/flutter (26426): Γ£à Users and permissions synced from cloud.
+E/IJankManager(26426): slideSceneEnd unknown scene 1003 mScene:-1
+D/OplusPredictiveBackController(26426): should not HookOnBackInvokedCallbackEnabled for application com.example.digital_accounts.MainActivity@bfff22 hasOnBackInvokedCallBackEnabled
+D/WindowOnBackDispatcher(26426):  predictive settings is disabled for com.example.digital_accounts
+D/OplusPredictiveBackController(26426): should not HookOnBackInvokedCallbackEnabled for application com.example.digital_accounts.MainActivity@bfff22 hasOnBackInvokedCallBackEnabled
+D/WindowOnBackDispatcher(26426):  predictive settings is disabled for com.example.digital_accounts
+D/InsetsController(26426): hide(ime(), fromIme=false)
+W/WindowOnBackDispatcher(26426): sendCancelIfRunning: isInProgress=false callback=ImeCallback=ImeOnBackInvokedCallback@257801655 hash=164218456 Callback=android.window.IOnBackInvokedCallback$Stub$Proxy@568f022
+D/InsetsController(26426): Setting requestedVisibleTypes to -9 (was -1)
+D/InsetsController(26426): hide(ime(), fromIme=false)
+I/ImeTracker(26426): com.google.android.inputmethod.latin:756bdf5b: onCancelled at PHASE_CLIENT_ALREADY_HIDDEN
+D/FlutterJNI(26426): Sending viewport metrics to the engine.
+W/VRI[MainActivity](26426): handleResized abandoned!
+D/FlutterJNI(26426): Sending viewport metrics to the engine.
+D/FlutterJNI(26426): Sending viewport metrics to the engine.
+I/ImeTracker(26426): system_server:eb960a07: onCancelled at PHASE_CLIENT_ON_CONTROLS_CHANGED
+D/FlutterJNI(26426): Sending viewport metrics to the engine.
+D/FlutterJNI(26426): Sending viewport metrics to the engine.
+D/FlutterJNI(26426): Sending viewport metrics to the engine.
+D/FlutterJNI(26426): Sending viewport metrics to the engine.
+D/FlutterJNI(26426): Sending viewport metrics to the engine.
+D/FlutterJNI(26426): Sending viewport metrics to the engine.
+D/FlutterJNI(26426): Sending viewport metrics to the engine.
+D/FlutterJNI(26426): Sending viewport metrics to the engine.
+D/FlutterJNI(26426): Sending viewport metrics to the engine.
+D/FlutterJNI(26426): Sending viewport metrics to the engine.
+D/FlutterJNI(26426): Sending viewport metrics to the engine.
+D/FlutterJNI(26426): Sending viewport metrics to the engine.
+D/FlutterJNI(26426): Sending viewport metrics to the engine.
+D/FlutterJNI(26426): Sending viewport metrics to the engine.
+D/FlutterJNI(26426): Sending viewport metrics to the engine.
+D/FlutterJNI(26426): Sending viewport metrics to the engine.
+D/FlutterJNI(26426): Sending viewport metrics to the engine.
+D/FlutterJNI(26426): Sending viewport metrics to the engine.
+W/RemoteInputConnectionImpl(26426): requestCursorUpdates on inactive InputConnection
+W/VRI[MainActivity](26426): handleResized abandoned!
+W/VRI[MainActivity](26426): handleResized abandoned!
+E/IJankManager(26426): slideSceneEnd unknown scene 1003 mScene:-1
+D/OplusPredictiveBackController(26426): should not HookOnBackInvokedCallbackEnabled for application com.example.digital_accounts.MainActivity@bfff22 hasOnBackInvokedCallBackEnabled
+D/WindowOnBackDispatcher(26426):  predictive settings is disabled for com.example.digital_accounts
+D/OplusPredictiveBackController(26426): should not HookOnBackInvokedCallbackEnabled for application com.example.digital_accounts.MainActivity@bfff22 hasOnBackInvokedCallBackEnabled
+D/WindowOnBackDispatcher(26426):  predictive settings is disabled for com.example.digital_accounts
+D/Activity(26426): dispatchKeyEvent to com.example.digital_accounts.MainActivity@bfff22 will call onBackPressed
+V/AutofillManager(26426): notifyViewExited(1073741824, 1860221109
+I/ImeTracker(26426): com.example.digital_accounts:599e4ac3: onRequestHide at ORIGIN_CLIENT reason HIDE_SOFT_INPUT fromUser false
+D/InsetsController(26426): hide(ime(), fromIme=false)
+I/ImeTracker(26426): com.example.digital_accounts:599e4ac3: onCancelled at PHASE_CLIENT_ALREADY_HIDDEN
+Lost connection to device.

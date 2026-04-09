@@ -14,7 +14,10 @@ class _SettingsPageState extends State<SettingsPage> {
   @override
   void initState() {
     super.initState();
-    SystemChrome.setEnabledSystemUIMode(SystemUiMode.manual, overlays: SystemUiOverlay.values);
+    SystemChrome.setEnabledSystemUIMode(
+      SystemUiMode.manual,
+      overlays: SystemUiOverlay.values,
+    );
   }
 
   @override
@@ -31,24 +34,25 @@ class _SettingsPageState extends State<SettingsPage> {
         right: false,
         child: ListView(
           padding: const EdgeInsets.only(bottom: AdaptiveLayout.kBottomPadding),
-        children: [
-          ListTile(
-            leading: const Icon(Icons.pending_actions, color: Colors.amber),
-            title: const Text('Pending Transactions'),
-            subtitle: const Text('Review flagged or incomplete entries'),
-            trailing: const Icon(Icons.arrow_forward_ios, size: 16),
-            onTap: () {
-              Navigator.push(
-                context, 
-                MaterialPageRoute(builder: (context) => const PendingTransactionsPage())
-              );
-            },
-          ),
-          const Divider(),
-
-        ],
+          children: [
+            ListTile(
+              leading: const Icon(Icons.pending_actions, color: Colors.amber),
+              title: const Text('Pending Transactions'),
+              subtitle: const Text('Review flagged or incomplete entries'),
+              trailing: const Icon(Icons.arrow_forward_ios, size: 16),
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => const PendingTransactionsPage(),
+                  ),
+                );
+              },
+            ),
+            const Divider(),
+          ],
+        ),
       ),
-    ),
     );
   }
 }

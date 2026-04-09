@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:open_filex/open_filex.dart';
 import 'package:path_provider/path_provider.dart';
@@ -26,7 +25,8 @@ class PartyNotesPage extends StatefulWidget {
   State<PartyNotesPage> createState() => _PartyNotesPageState();
 }
 
-class _PartyNotesPageState extends State<PartyNotesPage> with TickerProviderStateMixin {
+class _PartyNotesPageState extends State<PartyNotesPage>
+    with TickerProviderStateMixin {
   bool _isExcelMode = true;
   bool _isFocusMode = false;
   bool _isLoading = true;
@@ -39,10 +39,10 @@ class _PartyNotesPageState extends State<PartyNotesPage> with TickerProviderStat
 
   // Word Mode State
   final TextEditingController _wordController = TextEditingController();
-  
+
   Timer? _autoSaveTimer;
   final dbHelper = DatabaseHelper.instance;
-  
+
   // Track focused cell for "Double-Tap to Edit"
   String? _editingCellKey; // e.g., "rowIdx_header"
   final Map<String, FocusNode> _focusNodes = {};
@@ -76,25 +76,27 @@ class _PartyNotesPageState extends State<PartyNotesPage> with TickerProviderStat
       setState(() {
         if (notes['excel_data'] != null) {
           final data = jsonDecode(notes['excel_data']);
-          _headers = List<String>.from(data['headers'] ?? ['Item', 'Rate', 'Qty', 'Amount']);
+          _headers = List<String>.from(
+            data['headers'] ?? ['Item', 'Rate', 'Qty', 'Amount'],
+          );
           _rows = (data['rows'] as List).map((r) {
-            Map<String, String> row = Map<String, String>.from(r);
+            final Map<String, String> row = Map<String, String>.from(r);
             // Ensure all headers have a value (Null-Safe Initialization)
             for (var h in _headers) {
-              row.putIfAbsent(h, () => "");
+              row.putIfAbsent(h, () => '');
             }
             return row;
           }).toList();
         }
         if (notes['word_data'] != null) {
-          _wordController.text = notes['word_data'] ?? "";
+          _wordController.text = notes['word_data'] ?? '';
         }
         _isLoading = false;
       });
     } else {
       setState(() {
         _rows = [
-          {'Item': '', 'Rate': '', 'Qty': '', 'Amount': ''}
+          {'Item': '', 'Rate': '', 'Qty': '', 'Amount': ''},
         ];
         _isLoading = false;
       });
@@ -109,10 +111,7 @@ class _PartyNotesPageState extends State<PartyNotesPage> with TickerProviderStat
   }
 
   Future<void> _saveNotes() async {
-    final excelData = jsonEncode({
-      'headers': _headers,
-      'rows': _rows,
-    });
+    final excelData = jsonEncode({'headers': _headers, 'rows': _rows});
     await dbHelper.savePartyNotes(
       widget.partyId,
       excelData: excelData,
@@ -133,14 +132,19 @@ class _PartyNotesPageState extends State<PartyNotesPage> with TickerProviderStat
             decoration: const InputDecoration(labelText: 'Column Name'),
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text('Cancel'),
+            ),
             ElevatedButton(
               onPressed: () {
                 final String name = controller.text.trim();
                 if (name.isNotEmpty) {
                   if (_headers.contains(name)) {
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Column name already exists')),
+                      const SnackBar(
+                        content: Text('Column name already exists'),
+                      ),
                     );
                     return;
                   }
@@ -151,7 +155,7 @@ class _PartyNotesPageState extends State<PartyNotesPage> with TickerProviderStat
                       _headers.add(name);
                     }
                     for (var row in _rows) {
-                      row[name] = ""; // Null-Safe Initialization
+                      row[name] = ''; // Null-Safe Initialization
                     }
                     _clearMetadata();
                   });
@@ -171,7 +175,7 @@ class _PartyNotesPageState extends State<PartyNotesPage> with TickerProviderStat
     setState(() {
       final newRow = <String, String>{};
       for (var h in _headers) {
-        newRow[h] = ""; // Null-Safe Initialization
+        newRow[h] = ''; // Null-Safe Initialization
       }
       if (at != null && at <= _rows.length) {
         _rows.insert(at, newRow);
@@ -188,14 +192,21 @@ class _PartyNotesPageState extends State<PartyNotesPage> with TickerProviderStat
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Clear All Notes?'),
-        content: const Text('This will delete all content in both Excel and Word modes for this party.'),
+        content: const Text(
+          'This will delete all content in both Excel and Word modes for this party.',
+        ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Keep')),
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Keep'),
+          ),
           TextButton(
             onPressed: () {
               setState(() {
                 _headers = ['Item', 'Rate', 'Qty', 'Amount'];
-                _rows = [{'Item': '', 'Rate': '', 'Qty': '', 'Amount': ''}];
+                _rows = [
+                  {'Item': '', 'Rate': '', 'Qty': '', 'Amount': ''},
+                ];
                 _wordController.clear();
               });
               _saveNotes();
@@ -222,7 +233,9 @@ class _PartyNotesPageState extends State<PartyNotesPage> with TickerProviderStat
     // Data
     for (int i = 0; i < _rows.length; i++) {
       for (int j = 0; j < _headers.length; j++) {
-        sheet.getRangeByIndex(i + 2, j + 1).setText(_rows[i][_headers[j]] ?? '');
+        sheet
+            .getRangeByIndex(i + 2, j + 1)
+            .setText(_rows[i][_headers[j]] ?? '');
       }
     }
 
@@ -230,7 +243,8 @@ class _PartyNotesPageState extends State<PartyNotesPage> with TickerProviderStat
     workbook.dispose();
 
     final String path = (await getTemporaryDirectory()).path;
-    final String fileName = '${widget.partyName}_Notes_${DateFormat('ddMMyy_HHmm').format(DateTime.now())}.xlsx';
+    final String fileName =
+        '${widget.partyName}_Notes_${DateFormat('ddMMyy_HHmm').format(DateTime.now())}.xlsx';
     final File file = File('$path/$fileName');
     await file.writeAsBytes(bytes, flush: true);
     await OpenFilex.open(file.path);
@@ -239,28 +253,48 @@ class _PartyNotesPageState extends State<PartyNotesPage> with TickerProviderStat
   @override
   Widget build(BuildContext context) {
     if (_isLoading) return const Center(child: CircularProgressIndicator());
-    final bool isLandscape = MediaQuery.of(context).orientation == Orientation.landscape;
+    final bool isLandscape =
+        MediaQuery.of(context).orientation == Orientation.landscape;
 
     return Scaffold(
       backgroundColor: Colors.white,
       resizeToAvoidBottomInset: true,
-      appBar: (_isFocusMode || isLandscape) ? null : AppBar(
-        title: Text('${widget.partyName} - Notes', style: const TextStyle(fontWeight: FontWeight.w600, color: Color(0xFF333333))),
-        backgroundColor: Colors.white,
-        foregroundColor: const Color(0xFF333333),
-        elevation: 0,
-        actions: [
-          if (_isExcelMode)
-            IconButton(onPressed: _exportToSheet, icon: const Icon(Icons.file_download_outlined, color: Colors.blueAccent)),
-          IconButton(onPressed: _clearAll, icon: const Icon(Icons.delete_sweep, color: Colors.redAccent)),
-        ],
-      ),
+      appBar: (_isFocusMode || isLandscape)
+          ? null
+          : AppBar(
+              title: Text(
+                '${widget.partyName} - Notes',
+                style: const TextStyle(
+                  fontWeight: FontWeight.w600,
+                  color: Color(0xFF333333),
+                ),
+              ),
+              backgroundColor: Colors.white,
+              foregroundColor: const Color(0xFF333333),
+              elevation: 0,
+              actions: [
+                if (_isExcelMode)
+                  IconButton(
+                    onPressed: _exportToSheet,
+                    icon: const Icon(
+                      Icons.file_download_outlined,
+                      color: Colors.blueAccent,
+                    ),
+                  ),
+                IconButton(
+                  onPressed: _clearAll,
+                  icon: const Icon(Icons.delete_sweep, color: Colors.redAccent),
+                ),
+              ],
+            ),
       body: OrientationBuilder(
         builder: (context, orientation) {
           return GestureDetector(
             onDoubleTap: () => setState(() => _isFocusMode = !_isFocusMode),
             onTap: () {
-              if (_editingCellKey != null) setState(() => _editingCellKey = null);
+              if (_editingCellKey != null) {
+                setState(() => _editingCellKey = null);
+              }
             },
             child: SafeArea(
               left: false,
@@ -285,7 +319,10 @@ class _PartyNotesPageState extends State<PartyNotesPage> with TickerProviderStat
                   onPressed: _addColumn,
                   style: OutlinedButton.styleFrom(
                     foregroundColor: Colors.blueAccent,
-                    side: const BorderSide(color: Colors.blueAccent, width: 1.5),
+                    side: const BorderSide(
+                      color: Colors.blueAccent,
+                      width: 1.5,
+                    ),
                     shape: const CircleBorder(),
                     padding: const EdgeInsets.all(12),
                     backgroundColor: Colors.white,
@@ -298,7 +335,10 @@ class _PartyNotesPageState extends State<PartyNotesPage> with TickerProviderStat
                   style: OutlinedButton.styleFrom(
                     foregroundColor: Colors.blueAccent,
                     backgroundColor: Colors.white,
-                    side: const BorderSide(color: Colors.blueAccent, width: 1.5),
+                    side: const BorderSide(
+                      color: Colors.blueAccent,
+                      width: 1.5,
+                    ),
                     shape: const CircleBorder(),
                     padding: const EdgeInsets.all(16),
                   ),
@@ -323,7 +363,9 @@ class _PartyNotesPageState extends State<PartyNotesPage> with TickerProviderStat
           AnimatedAlign(
             duration: const Duration(milliseconds: 250),
             curve: Curves.easeInOut,
-            alignment: _isExcelMode ? Alignment.centerLeft : Alignment.centerRight,
+            alignment: _isExcelMode
+                ? Alignment.centerLeft
+                : Alignment.centerRight,
             child: Container(
               margin: const EdgeInsets.all(2),
               width: MediaQuery.of(context).size.width / 2 - 18,
@@ -331,7 +373,11 @@ class _PartyNotesPageState extends State<PartyNotesPage> with TickerProviderStat
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(25),
                 boxShadow: const [
-                  BoxShadow(color: Colors.black12, blurRadius: 4, offset: Offset(0, 2))
+                  BoxShadow(
+                    color: Colors.black12,
+                    blurRadius: 4,
+                    offset: Offset(0, 2),
+                  ),
                 ],
               ),
             ),
@@ -346,7 +392,9 @@ class _PartyNotesPageState extends State<PartyNotesPage> with TickerProviderStat
                     child: Text(
                       'SPREADSHEET',
                       style: TextStyle(
-                        color: _isExcelMode ? const Color(0xFF202124) : Colors.black38,
+                        color: _isExcelMode
+                            ? const Color(0xFF202124)
+                            : Colors.black38,
                         fontWeight: FontWeight.w700,
                         fontSize: 11,
                         letterSpacing: 0.8,
@@ -363,7 +411,9 @@ class _PartyNotesPageState extends State<PartyNotesPage> with TickerProviderStat
                     child: Text(
                       'DOCUMENT',
                       style: TextStyle(
-                        color: !_isExcelMode ? const Color(0xFF202124) : Colors.black38,
+                        color: !_isExcelMode
+                            ? const Color(0xFF202124)
+                            : Colors.black38,
                         fontWeight: FontWeight.w700,
                         fontSize: 11,
                         letterSpacing: 0.8,
@@ -380,25 +430,32 @@ class _PartyNotesPageState extends State<PartyNotesPage> with TickerProviderStat
   }
 
   Widget _buildExcelView() {
-    final bool isLandscape = MediaQuery.of(context).orientation == Orientation.landscape;
-    
+    final bool isLandscape =
+        MediaQuery.of(context).orientation == Orientation.landscape;
+
     return LayoutBuilder(
       builder: (context, constraints) {
         final double screenWidth = constraints.maxWidth;
         const double indexWidth = 52.0;
         final int colCount = _headers.isNotEmpty ? _headers.length : 4;
-        
+
         // Calculate width to fit all headers if count <= 4, otherwise use a comfortable scrollable width
-        final double columnWidth = colCount <= 4 
-            ? (screenWidth - indexWidth - 2) / colCount 
+        final double columnWidth = colCount <= 4
+            ? (screenWidth - indexWidth - 2) / colCount
             : 110.0;
-        final double totalContentWidth = indexWidth + (colCount * columnWidth) + 40;
+        final double totalContentWidth =
+            indexWidth + (colCount * columnWidth) + 40;
 
         return Container(
-          margin: EdgeInsets.symmetric(horizontal: isLandscape ? 0 : 12, vertical: isLandscape ? 0 : 8),
+          margin: EdgeInsets.symmetric(
+            horizontal: isLandscape ? 0 : 12,
+            vertical: isLandscape ? 0 : 8,
+          ),
           decoration: BoxDecoration(
             color: Colors.white,
-            borderRadius: isLandscape ? BorderRadius.zero : BorderRadius.circular(12),
+            borderRadius: isLandscape
+                ? BorderRadius.zero
+                : BorderRadius.circular(12),
             border: Border.all(color: const Color(0xFFE0E0E0), width: 0.5),
           ),
           child: Column(
@@ -417,15 +474,19 @@ class _PartyNotesPageState extends State<PartyNotesPage> with TickerProviderStat
                         Container(
                           decoration: const BoxDecoration(
                             color: Color(0xFFF5F5F5),
-                            border: Border(bottom: BorderSide(color: Color(0xFFE0E0E0), width: 0.5)),
+                            border: Border(
+                              bottom: BorderSide(
+                                color: Color(0xFFE0E0E0),
+                                width: 0.5,
+                              ),
+                            ),
                           ),
                           child: Row(
                             children: [
                               const SizedBox(width: 52), // Index Column Space
                               ..._headers.asMap().entries.map((entry) {
-                                int idx = entry.key;
-                                String h = entry.value;
-                                bool isCustom = (h != 'Item' && h != 'Rate');
+                                final int idx = entry.key;
+                                final String h = entry.value;
                                 return GestureDetector(
                                   behavior: HitTestBehavior.opaque,
                                   onLongPress: () => _showColumnOptions(idx, h),
@@ -434,8 +495,15 @@ class _PartyNotesPageState extends State<PartyNotesPage> with TickerProviderStat
                                     width: columnWidth,
                                     height: 40,
                                     decoration: const BoxDecoration(
-                                      color: Color(0xFFF5F5F5), // Explicit Solid Background
-                                      border: Border(right: BorderSide(color: Color(0xFFE0E0E0), width: 0.5)),
+                                      color: Color(
+                                        0xFFF5F5F5,
+                                      ), // Explicit Solid Background
+                                      border: Border(
+                                        right: BorderSide(
+                                          color: Color(0xFFE0E0E0),
+                                          width: 0.5,
+                                        ),
+                                      ),
                                     ),
                                     child: Center(
                                       child: Text(
@@ -461,93 +529,183 @@ class _PartyNotesPageState extends State<PartyNotesPage> with TickerProviderStat
                           child: Scrollbar(
                             controller: _verticalController,
                             child: ListView.builder(
-                              padding: const EdgeInsets.only(bottom: AdaptiveLayout.kBottomPadding),
+                              padding: const EdgeInsets.only(
+                                bottom: AdaptiveLayout.kBottomPadding,
+                              ),
                               controller: _verticalController,
                               physics: const BouncingScrollPhysics(),
                               itemCount: _rows.length,
                               itemBuilder: (context, rowIdx) {
                                 return IntrinsicHeight(
                                   child: Row(
-                                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.stretch,
                                     children: [
                                       // Row Index
-                                        GestureDetector(
-                                          behavior: HitTestBehavior.opaque,
-                                          onLongPress: () => _showRowOptions(rowIdx),
-                                          child: Container(
-                                            width: 52,
-                                            constraints: const BoxConstraints(minHeight: 45),
-                                            alignment: Alignment.center,
-                                            decoration: const BoxDecoration(
-                                              color: Color(0xFFF5F5F5),
-                                              border: Border(
-                                                right: BorderSide(color: Color(0xFFE0E0E0), width: 0.5),
-                                                bottom: BorderSide(color: Color(0xFFE0E0E0), width: 0.5),
+                                      GestureDetector(
+                                        behavior: HitTestBehavior.opaque,
+                                        onLongPress: () =>
+                                            _showRowOptions(rowIdx),
+                                        child: Container(
+                                          width: 52,
+                                          constraints: const BoxConstraints(
+                                            minHeight: 45,
+                                          ),
+                                          alignment: Alignment.center,
+                                          decoration: const BoxDecoration(
+                                            color: Color(0xFFF5F5F5),
+                                            border: Border(
+                                              right: BorderSide(
+                                                color: Color(0xFFE0E0E0),
+                                                width: 0.5,
+                                              ),
+                                              bottom: BorderSide(
+                                                color: Color(0xFFE0E0E0),
+                                                width: 0.5,
                                               ),
                                             ),
-                                            child: Text('${rowIdx + 1}', style: const TextStyle(color: Color(0xFF666666), fontSize: 10, fontWeight: FontWeight.bold)),
+                                          ),
+                                          child: Text(
+                                            '${rowIdx + 1}',
+                                            style: const TextStyle(
+                                              color: Color(0xFF666666),
+                                              fontSize: 10,
+                                              fontWeight: FontWeight.bold,
+                                            ),
                                           ),
                                         ),
-                                        ..._headers.map((h) {
-                                          final cellKey = "${rowIdx}_$h";
-                                          _focusNodes.putIfAbsent(cellKey, () => FocusNode());
-                                          _cellKeys.putIfAbsent(cellKey, () => GlobalKey());
-                                          _cellControllers.putIfAbsent(cellKey, () => TextEditingController(text: _rows[rowIdx][h] ?? ""));
-                                          
-                                          final bool isEditing = _editingCellKey == cellKey;
-                                          final String cellValue = _rows[rowIdx][h] ?? ""; // Null-Safe Fallback
+                                      ),
+                                      ..._headers.map((h) {
+                                        final cellKey = '${rowIdx}_$h';
+                                        _focusNodes.putIfAbsent(
+                                          cellKey,
+                                          () => FocusNode(),
+                                        );
+                                        _cellKeys.putIfAbsent(
+                                          cellKey,
+                                          () => GlobalKey(),
+                                        );
+                                        _cellControllers.putIfAbsent(
+                                          cellKey,
+                                          () => TextEditingController(
+                                            text: _rows[rowIdx][h] ?? '',
+                                          ),
+                                        );
 
-                                          return GestureDetector(
-                                            key: ValueKey('cell_${rowIdx}_$h'),
-                                            behavior: HitTestBehavior.opaque,
-                                            onLongPress: () {
-                                            setState(() => _editingCellKey = cellKey);
-                                            FocusScope.of(context).requestFocus(_focusNodes[cellKey]);
-                                            _cellControllers[cellKey]?.text = _rows[rowIdx][h] ?? "";
-                                            final cellContext = _cellKeys[cellKey]?.currentContext;
+                                        final bool isEditing =
+                                            _editingCellKey == cellKey;
+                                        final String cellValue =
+                                            _rows[rowIdx][h] ??
+                                            ''; // Null-Safe Fallback
+
+                                        return GestureDetector(
+                                          key: ValueKey('cell_${rowIdx}_$h'),
+                                          behavior: HitTestBehavior.opaque,
+                                          onLongPress: () {
+                                            setState(
+                                              () => _editingCellKey = cellKey,
+                                            );
+                                            FocusScope.of(context).requestFocus(
+                                              _focusNodes[cellKey],
+                                            );
+                                            _cellControllers[cellKey]?.text =
+                                                _rows[rowIdx][h] ?? '';
+                                            final cellContext =
+                                                _cellKeys[cellKey]
+                                                    ?.currentContext;
                                             if (cellContext != null) {
                                               Scrollable.ensureVisible(
                                                 cellContext,
-                                                duration: const Duration(milliseconds: 300),
+                                                duration: const Duration(
+                                                  milliseconds: 300,
+                                                ),
                                                 alignment: 0.5,
                                               );
                                             }
                                           },
                                           child: Container(
                                             width: columnWidth,
-                                            constraints: const BoxConstraints(minHeight: 45),
-                                            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+                                            constraints: const BoxConstraints(
+                                              minHeight: 45,
+                                            ),
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 4,
+                                              vertical: 8,
+                                            ),
                                             decoration: BoxDecoration(
-                                              color: isEditing ? const Color(0xFFE8F0FE) : Colors.white,
+                                              color: isEditing
+                                                  ? const Color(0xFFE8F0FE)
+                                                  : Colors.white,
                                               border: const Border(
-                                                right: BorderSide(color: Color(0xFFE0E0E0), width: 0.5),
-                                                bottom: BorderSide(color: Color(0xFFE0E0E0), width: 0.5),
+                                                right: BorderSide(
+                                                  color: Color(0xFFE0E0E0),
+                                                  width: 0.5,
+                                                ),
+                                                bottom: BorderSide(
+                                                  color: Color(0xFFE0E0E0),
+                                                  width: 0.5,
+                                                ),
                                               ),
                                             ),
-                                            child: isEditing || cellValue.isEmpty
+                                            child:
+                                                isEditing || cellValue.isEmpty
                                                 ? TextFormField(
-                                                    key: ValueKey('input_${rowIdx}_$h'),
-                                                    controller: _cellControllers[cellKey],
-                                                    focusNode: _focusNodes[cellKey],
-                                                    cursorColor: Colors.blueAccent,
+                                                    key: ValueKey(
+                                                      'input_${rowIdx}_$h',
+                                                    ),
+                                                    controller:
+                                                        _cellControllers[cellKey],
+                                                    focusNode:
+                                                        _focusNodes[cellKey],
+                                                    cursorColor:
+                                                        Colors.blueAccent,
                                                     maxLines: null, // Auto-Wrap
-                                                    keyboardType: TextInputType.multiline,
-                                                    style: const TextStyle(color: Color(0xFF333333), fontSize: 13, fontWeight: FontWeight.normal),
-                                                    decoration: const InputDecoration(border: InputBorder.none, contentPadding: EdgeInsets.symmetric(horizontal: 8)),
+                                                    keyboardType:
+                                                        TextInputType.multiline,
+                                                    style: const TextStyle(
+                                                      color: Color(0xFF333333),
+                                                      fontSize: 13,
+                                                      fontWeight:
+                                                          FontWeight.normal,
+                                                    ),
+                                                    decoration:
+                                                        const InputDecoration(
+                                                          border:
+                                                              InputBorder.none,
+                                                          contentPadding:
+                                                              EdgeInsets.symmetric(
+                                                                horizontal: 8,
+                                                              ),
+                                                        ),
                                                     onChanged: (val) {
                                                       _rows[rowIdx][h] = val;
                                                       _triggerAutoSave();
                                                     },
-                                                    onFieldSubmitted: (_) => setState(() => _editingCellKey = null),
+                                                    onFieldSubmitted: (_) =>
+                                                        setState(
+                                                          () =>
+                                                              _editingCellKey =
+                                                                  null,
+                                                        ),
                                                   )
                                                 : Container(
-                                                    padding: const EdgeInsets.symmetric(horizontal: 8),
-                                                    alignment: Alignment.centerLeft,
+                                                    padding:
+                                                        const EdgeInsets.symmetric(
+                                                          horizontal: 8,
+                                                        ),
+                                                    alignment:
+                                                        Alignment.centerLeft,
                                                     child: Text(
                                                       cellValue,
-                                                      style: const TextStyle(color: Color(0xFF333333), fontSize: 13),
+                                                      style: const TextStyle(
+                                                        color: Color(
+                                                          0xFF333333,
+                                                        ),
+                                                        fontSize: 13,
+                                                      ),
                                                       softWrap: true,
-                                                      overflow: TextOverflow.visible,
+                                                      overflow:
+                                                          TextOverflow.visible,
                                                     ),
                                                   ),
                                           ),
@@ -573,8 +731,12 @@ class _PartyNotesPageState extends State<PartyNotesPage> with TickerProviderStat
   }
 
   void _clearMetadata() {
-    for (var node in _focusNodes.values) node.dispose();
-    for (var controller in _cellControllers.values) controller.dispose();
+    for (var node in _focusNodes.values) {
+      node.dispose();
+    }
+    for (var controller in _cellControllers.values) {
+      controller.dispose();
+    }
     _focusNodes.clear();
     _cellControllers.clear();
     _cellKeys.clear();
@@ -584,7 +746,9 @@ class _PartyNotesPageState extends State<PartyNotesPage> with TickerProviderStat
     showModalBottomSheet(
       context: context,
       backgroundColor: Colors.white,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(12))),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(12)),
+      ),
       builder: (context) {
         return SafeArea(
           child: Column(
@@ -592,10 +756,21 @@ class _PartyNotesPageState extends State<PartyNotesPage> with TickerProviderStat
             children: [
               const Padding(
                 padding: EdgeInsets.symmetric(vertical: 16),
-                child: Text('COLUMN OPTIONS', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: Colors.grey, letterSpacing: 1.2)),
+                child: Text(
+                  'COLUMN OPTIONS',
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 12,
+                    color: Colors.grey,
+                    letterSpacing: 1.2,
+                  ),
+                ),
               ),
               ListTile(
-                leading: const Icon(Icons.edit_outlined, color: Colors.blueAccent),
+                leading: const Icon(
+                  Icons.edit_outlined,
+                  color: Colors.blueAccent,
+                ),
                 title: const Text('Rename Column'),
                 onTap: () {
                   Navigator.pop(context);
@@ -603,7 +778,10 @@ class _PartyNotesPageState extends State<PartyNotesPage> with TickerProviderStat
                 },
               ),
               ListTile(
-                leading: const Icon(Icons.keyboard_arrow_left, color: Colors.blueAccent),
+                leading: const Icon(
+                  Icons.keyboard_arrow_left,
+                  color: Colors.blueAccent,
+                ),
                 title: const Text('Insert Column Left'),
                 onTap: () {
                   Navigator.pop(context);
@@ -611,7 +789,10 @@ class _PartyNotesPageState extends State<PartyNotesPage> with TickerProviderStat
                 },
               ),
               ListTile(
-                leading: const Icon(Icons.keyboard_arrow_right, color: Colors.blueAccent),
+                leading: const Icon(
+                  Icons.keyboard_arrow_right,
+                  color: Colors.blueAccent,
+                ),
                 title: const Text('Insert Column Right'),
                 onTap: () {
                   Navigator.pop(context);
@@ -619,7 +800,10 @@ class _PartyNotesPageState extends State<PartyNotesPage> with TickerProviderStat
                 },
               ),
               ListTile(
-                leading: const Icon(Icons.swap_horiz, color: Colors.orangeAccent),
+                leading: const Icon(
+                  Icons.swap_horiz,
+                  color: Colors.orangeAccent,
+                ),
                 title: const Text('Shift Column (Move Left)'),
                 enabled: idx > 0,
                 onTap: () {
@@ -628,7 +812,10 @@ class _PartyNotesPageState extends State<PartyNotesPage> with TickerProviderStat
                 },
               ),
               ListTile(
-                leading: const Icon(Icons.swap_horiz, color: Colors.orangeAccent),
+                leading: const Icon(
+                  Icons.swap_horiz,
+                  color: Colors.orangeAccent,
+                ),
                 title: const Text('Shift Column (Move Right)'),
                 enabled: idx < _headers.length - 1,
                 onTap: () {
@@ -638,18 +825,30 @@ class _PartyNotesPageState extends State<PartyNotesPage> with TickerProviderStat
               ),
 
               ListTile(
-                leading: const Icon(Icons.delete_outline, color: Colors.redAccent),
-                title: const Text('Delete Column', style: TextStyle(color: Colors.redAccent, fontWeight: FontWeight.bold)),
+                leading: const Icon(
+                  Icons.delete_outline,
+                  color: Colors.redAccent,
+                ),
+                title: const Text(
+                  'Delete Column',
+                  style: TextStyle(
+                    color: Colors.redAccent,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
                 enabled: (h != 'Item' && h != 'Rate'),
                 onTap: () {
                   Navigator.pop(context);
                   _confirmDeletion(
                     title: 'Delete Column: $h?',
-                    content: 'This will permanently remove this column and all its associated data.',
+                    content:
+                        'This will permanently remove this column and all its associated data.',
                     onConfirm: () {
                       setState(() {
                         _headers.removeAt(idx);
-                        for (var row in _rows) row.remove(h);
+                        for (var row in _rows) {
+                          row.remove(h);
+                        }
                         _clearMetadata();
                       });
                       _saveNotes();
@@ -677,13 +876,16 @@ class _PartyNotesPageState extends State<PartyNotesPage> with TickerProviderStat
           decoration: const InputDecoration(labelText: 'New Column Name'),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancel'),
+          ),
           ElevatedButton(
             onPressed: () {
               final newName = controller.text.trim();
               if (newName.isNotEmpty) {
                 setState(() {
-                  String oldName = _headers[idx];
+                  final String oldName = _headers[idx];
                   _headers[idx] = newName;
                   // Update row keys to match new header name
                   for (var row in _rows) {
@@ -709,7 +911,9 @@ class _PartyNotesPageState extends State<PartyNotesPage> with TickerProviderStat
     showModalBottomSheet(
       context: context,
       backgroundColor: Colors.white,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(12))),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(12)),
+      ),
       builder: (context) {
         return SafeArea(
           child: Column(
@@ -717,10 +921,21 @@ class _PartyNotesPageState extends State<PartyNotesPage> with TickerProviderStat
             children: [
               const Padding(
                 padding: EdgeInsets.symmetric(vertical: 16),
-                child: Text('ROW OPTIONS', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: Colors.grey, letterSpacing: 1.2)),
+                child: Text(
+                  'ROW OPTIONS',
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 12,
+                    color: Colors.grey,
+                    letterSpacing: 1.2,
+                  ),
+                ),
               ),
               ListTile(
-                leading: const Icon(Icons.add_to_home_screen_outlined, color: Colors.green),
+                leading: const Icon(
+                  Icons.add_to_home_screen_outlined,
+                  color: Colors.green,
+                ),
                 title: const Text('Insert Row Above'),
                 onTap: () {
                   Navigator.pop(context);
@@ -728,7 +943,10 @@ class _PartyNotesPageState extends State<PartyNotesPage> with TickerProviderStat
                 },
               ),
               ListTile(
-                leading: const Icon(Icons.add_to_home_screen_outlined, color: Colors.blueAccent),
+                leading: const Icon(
+                  Icons.add_to_home_screen_outlined,
+                  color: Colors.blueAccent,
+                ),
                 title: const Text('Insert Row Below'),
                 onTap: () {
                   Navigator.pop(context);
@@ -736,13 +954,23 @@ class _PartyNotesPageState extends State<PartyNotesPage> with TickerProviderStat
                 },
               ),
               ListTile(
-                leading: const Icon(Icons.delete_outline, color: Colors.redAccent),
-                title: const Text('Delete Row', style: TextStyle(color: Colors.redAccent, fontWeight: FontWeight.bold)),
+                leading: const Icon(
+                  Icons.delete_outline,
+                  color: Colors.redAccent,
+                ),
+                title: const Text(
+                  'Delete Row',
+                  style: TextStyle(
+                    color: Colors.redAccent,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
                 onTap: () {
                   Navigator.pop(context);
                   _confirmDeletion(
                     title: 'Delete Row?',
-                    content: 'Are you sure you want to delete Row ${rowIdx + 1}? This action cannot be undone.',
+                    content:
+                        'Are you sure you want to delete Row ${rowIdx + 1}? This action cannot be undone.',
                     onConfirm: () {
                       setState(() {
                         if (rowIdx < _rows.length) {
@@ -765,9 +993,9 @@ class _PartyNotesPageState extends State<PartyNotesPage> with TickerProviderStat
 
   void _shiftColumn(int fromIdx, bool left) {
     setState(() {
-      int toIdx = left ? fromIdx - 1 : fromIdx + 1;
+      final int toIdx = left ? fromIdx - 1 : fromIdx + 1;
       if (toIdx >= 0 && toIdx < _headers.length) {
-        String header = _headers.removeAt(fromIdx);
+        final String header = _headers.removeAt(fromIdx);
         _headers.insert(toIdx, header);
         _clearMetadata();
       }
@@ -775,84 +1003,73 @@ class _PartyNotesPageState extends State<PartyNotesPage> with TickerProviderStat
     _saveNotes();
   }
 
-  void _confirmDeletion({required String title, required String content, String cancelLabel = 'Cancel', required VoidCallback onConfirm}) {
+  void _confirmDeletion({
+    required String title,
+    required String content,
+    String cancelLabel = 'Cancel',
+    required VoidCallback onConfirm,
+  }) {
     showDialog(
       context: context,
       barrierColor: Colors.black54,
       builder: (context) => AlertDialog(
         backgroundColor: Colors.white,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-        title: Text(title, style: const TextStyle(color: Color(0xFF333333), fontWeight: FontWeight.bold)),
-        content: Text(content, style: const TextStyle(color: Color(0xFF666666))),
+        title: Text(
+          title,
+          style: const TextStyle(
+            color: Color(0xFF333333),
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        content: Text(
+          content,
+          style: const TextStyle(color: Color(0xFF666666)),
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: Text(cancelLabel, style: const TextStyle(color: Colors.grey)),
+            child: Text(
+              cancelLabel,
+              style: const TextStyle(color: Colors.grey),
+            ),
           ),
           TextButton(
             onPressed: () {
               Navigator.pop(context);
               onConfirm();
             },
-            child: const Text('Delete', style: TextStyle(color: Colors.redAccent, fontWeight: FontWeight.bold)),
+            child: const Text(
+              'Delete',
+              style: TextStyle(
+                color: Colors.redAccent,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
           ),
         ],
       ),
     );
   }
 
-  void _showRowDeleteOptions(int rowIdx) {
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: Colors.white,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(12))),
-      builder: (context) {
-        return SafeArea(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              ListTile(
-                leading: const Icon(Icons.delete_outline, color: Colors.redAccent),
-                title: const Text('Delete Row', style: TextStyle(color: Colors.redAccent, fontWeight: FontWeight.bold)),
-                onTap: () {
-                  Navigator.pop(context);
-                  _confirmDeletion(
-                    title: 'Delete Row?',
-                    content: 'Are you sure you want to delete Row ${rowIdx + 1}? This action cannot be undone.',
-                    onConfirm: () {
-                      setState(() {
-                        if (rowIdx < _rows.length) {
-                          _rows.removeAt(rowIdx);
-                          // Full Cache Reset for Stability (Disposes targeted controllers/nodes)
-                          for (var node in _focusNodes.values) node.dispose();
-                          for (var controller in _cellControllers.values) controller.dispose();
-                          _focusNodes.clear();
-                          _cellControllers.clear();
-                          _cellKeys.clear();
-                        }
-                      });
-                      _saveNotes();
-                    },
-                  );
-                },
-              ),
-              const SizedBox(height: 8),
-            ],
-          ),
-        );
-      },
-    );
-  }
-
   Widget _buildWordView() {
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-      padding: const EdgeInsets.fromLTRB(24, 24, 24, AdaptiveLayout.kBottomPadding),
+      padding: const EdgeInsets.fromLTRB(
+        24,
+        24,
+        24,
+        AdaptiveLayout.kBottomPadding,
+      ),
       decoration: BoxDecoration(
         color: const Color(0xFFF8F9FA),
         borderRadius: BorderRadius.circular(8),
         boxShadow: const [
-          BoxShadow(color: Colors.black12, blurRadius: 10, offset: Offset(0, 4))
+          BoxShadow(
+            color: Colors.black12,
+            blurRadius: 10,
+            offset: Offset(0, 4),
+          ),
         ],
       ),
       child: Column(
@@ -860,43 +1077,64 @@ class _PartyNotesPageState extends State<PartyNotesPage> with TickerProviderStat
         children: [
           // Basic Formatting Bar
           if (!_isFocusMode)
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8),
-            height: 40,
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: const Color(0xFFE0E0E0), width: 0.5),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              height: 40,
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: const Color(0xFFE0E0E0), width: 0.5),
+              ),
+              child: Row(
+                children: [
+                  _formatButton(Icons.format_bold, Colors.black87, () {}),
+                  _formatButton(Icons.format_list_bulleted, Colors.black87, () {
+                    final text = _wordController.text;
+                    final selection = _wordController.selection;
+                    final newText = text.replaceRange(
+                      selection.start,
+                      selection.end,
+                      '\n• ',
+                    );
+                    _wordController.text = newText;
+                    _triggerAutoSave();
+                  }),
+                  _formatButton(Icons.check_box_outlined, Colors.black87, () {
+                    final text = _wordController.text;
+                    final selection = _wordController.selection;
+                    final newText = text.replaceRange(
+                      selection.start,
+                      selection.end,
+                      '\n[ ] ',
+                    );
+                    _wordController.text = newText;
+                    _triggerAutoSave();
+                  }),
+                  const Spacer(),
+                  const Text(
+                    'DOCUMENT MODE',
+                    style: TextStyle(
+                      color: Color(0xFF5F6368),
+                      fontSize: 9,
+                      fontWeight: FontWeight.bold,
+                      letterSpacing: 1.0,
+                    ),
+                  ),
+                ],
+              ),
             ),
-            child: Row(
-              children: [
-                _formatButton(Icons.format_bold, Colors.black87, () {}),
-                _formatButton(Icons.format_list_bulleted, Colors.black87, () {
-                  final text = _wordController.text;
-                  final selection = _wordController.selection;
-                  final newText = text.replaceRange(selection.start, selection.end, '\n• ');
-                  _wordController.text = newText;
-                  _triggerAutoSave();
-                }),
-                _formatButton(Icons.check_box_outlined, Colors.black87, () {
-                  final text = _wordController.text;
-                  final selection = _wordController.selection;
-                  final newText = text.replaceRange(selection.start, selection.end, '\n[ ] ');
-                  _wordController.text = newText;
-                  _triggerAutoSave();
-                }),
-                const Spacer(),
-                const Text('DOCUMENT MODE', style: TextStyle(color: Color(0xFF5F6368), fontSize: 9, fontWeight: FontWeight.bold, letterSpacing: 1.0)),
-              ],
-            ),
-          ),
           const SizedBox(height: 16),
           TextFormField(
             controller: _wordController,
             maxLines: null,
             cursorColor: Colors.blueAccent,
             cursorWidth: 1.5,
-            style: const TextStyle(color: Color(0xFF202124), fontSize: 16, height: 1.6, fontFamily: 'Inter'),
+            style: const TextStyle(
+              color: Color(0xFF202124),
+              fontSize: 16,
+              height: 1.6,
+              fontFamily: 'Inter',
+            ),
             decoration: InputDecoration(
               hintText: 'Start typing...',
               hintStyle: TextStyle(color: Colors.grey.shade400, fontSize: 16),

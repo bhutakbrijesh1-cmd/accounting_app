@@ -1,0 +1,256 @@
+Launching lib\main.dart on NE2211 in debug mode...
+Running Gradle task 'assembleDebug'...                             13.3s
+ΓêÜ Built build\app\outputs\flutter-apk\app-debug.apk
+Installing build\app\outputs\flutter-apk\app-debug.apk...           9.2s
+D/FlutterJNI( 9689): Beginning load of flutter...
+D/FlutterJNI( 9689): flutter (null) was loaded normally!
+I/flutter ( 9689): [IMPORTANT:flutter/shell/platform/android/android_context_vk_impeller.cc(62)] Using the Impeller rendering backend (Vulkan).
+D/FlutterRenderer( 9689): Width is zero. 0,0
+D/FlutterRenderer( 9689): Width is zero. 0,0
+D/FlutterJNI( 9689): Sending viewport metrics to the engine.
+W/FlutterWebRTCPlugin( 9689): audioFocusChangeListener [Speakerphone(name=Speakerphone)] Speakerphone(name=Speakerphone)
+W/FlutterWebRTCPlugin( 9689): audioFocusChangeListener [Speakerphone(name=Speakerphone), Earpiece(name=Earpiece)] Speakerphone(name=Speakerphone)
+D/FlutterJNI( 9689): Sending viewport metrics to the engine.
+W/VRI[MainActivity]( 9689): performTraversals: cancelAndRedraw, mLastPerformTraversalsSkipDrawReasonpredraw_io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2
+W/VRI[MainActivity]( 9689): performTraversals: cancelAndRedraw, mLastPerformTraversalsSkipDrawReasonpredraw_io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2
+Syncing files to device NE2211...                               
+I/flutter ( 9689): supabase.supabase_flutter: INFO: ***** Supabase init completed ***** 
+W/VRI[MainActivity]( 9689): performTraversals: cancelAndRedraw, mLastPerformTraversalsSkipDrawReasonpredraw_io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2
+W/VRI[MainActivity]( 9689): performTraversals: cancelAndRedraw, mLastPerformTraversalsSkipDrawReasonpredraw_io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2
+I/flutter ( 9689): User granted permission
+Syncing files to device NE2211...                                  106ms
+
+Flutter run key commands.
+r Hot reload. 
+R Hot restart.
+h List all available interactive commands.
+d Detach (terminate "flutter run" but leave application running).
+c Clear the screen
+q Quit (terminate the application on the device).
+
+A Dart VM Service on NE2211 is available at: http://127.0.0.1:51862/AJZdJtKNXmY=/
+The Flutter DevTools debugger and profiler on NE2211 is available at: http://127.0.0.1:51862/AJZdJtKNXmY=/devtools/?uri=ws://127.0.0.1:51862/AJZdJtKNXmY=/ws
+I/flutter ( 9689): ≡ƒ¢í∩╕Å [Security] Monitoring status for admins/8657137787
+I/Choreographer( 9689): Skipped 51 frames!  The application may be doing too much work on its main thread.
+W/VRI[MainActivity]( 9689): performTraversals: cancelAndRedraw, mLastPerformTraversalsSkipDrawReasonpredraw_io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2
+D/BLASTBufferQueue( 9689): [8bbb4ba SurfaceView[com.example.digital_accounts/com.example.digital_accounts.MainActivity]#1](f:0,a:1) acquireNextBufferLocked size=1440x3216 mFrameNumber=1 applyTransaction=true mTimestamp=355304683818832(auto) mPendingTransactions.size=0 graphicBufferId=41613938130958 transform=0
+D/SurfaceView( 9689): 146519226 finishedDrawing
+D/SurfaceView( 9689): 146519226 performDrawFinished mAttachedToWindow true
+I/flutter ( 9689): Γ£à Permanent admin seeded on load.
+I/flutter ( 9689): Γ£à UNLINKED: Number 8369170082 found in users and removed.
+I/igital_accounts( 9689): AssetManager2(0xb4000076c62e5628) locale list changing from [] to [en-GB]
+I/igital_accounts( 9689): AssetManager2(0xb4000076c62e5f28) locale list changing from [] to [en-GB]
+I/igital_accounts( 9689): AssetManager2(0xb4000076c62e6228) locale list changing from [] to [en-GB]
+I/igital_accounts( 9689): AssetManager2(0xb4000076c62e6b28) locale list changing from [] to [en-GB]
+I/igital_accounts( 9689): AssetManager2(0xb4000076c62e6e28) locale list changing from [] to [en-GB]
+I/igital_accounts( 9689): AssetManager2(0xb4000076c62e7428) locale list changing from [] to [en-GB]
+I/igital_accounts( 9689): AssetManager2(0xb4000076c62e7a28) locale list changing from [] to [en-GB]
+I/igital_accounts( 9689): AssetManager2(0xb4000076da925328) locale list changing from [] to [en-GB]
+I/igital_accounts( 9689): AssetManager2(0xb4000076da925928) locale list changing from [] to [en-GB]
+I/igital_accounts( 9689): AssetManager2(0xb4000076da925628) locale list changing from [] to [en-GB]
+I/igital_accounts( 9689): AssetManager2(0xb4000076da926228) locale list changing from [] to [en-GB]
+I/igital_accounts( 9689): AssetManager2(0xb4000076da926b28) locale list changing from [] to [en-GB]
+D/ViewRootImplExtImpl( 9689): wrapConfigInfoIntoFlags rotation=0, smallestScreenWidthDp=360, residentWS=false, scenario=0, bounds=Rect(0, 0 - 1440, 3216), relayoutAsync=false, flags=0, newFlags=1686121728, title=com.example.digital_accounts/com.example.digital_accounts.MainActivity
+D/VRI[MainActivity]( 9689): relayoutWindow result, sizeChanged:false, surfaceControlChanged:false, transformHintChanged:false, mSurfaceSize:Point(1440, 3216), mLastSurfaceSize:Point(1440, 3216), mWidth:1440, mHeight:3216, requestedWidth:1440, requestedHeight:3216, transformHint:0, installOrientation:0, displayRotation:0, isSurfaceValid:true, attr.flag:-2122252032, tmpFrames:ClientWindowFrames{frame=[0,0][1440,3216] display=[0,0][1440,3216] parentFrame=[0,0][0,0]}, relayoutAsync:false, mSyncSeqId:0
+W/VRI[MainActivity]( 9689): updateBlastSurfaceIfNeeded, surfaceSize:Point(1440, 3216), lastSurfaceSize:Point(1440, 3216), format:-3, blastBufferQueue:android.graphics.BLASTBufferQueue@efdb1d5
+D/FlutterJNI( 9689): Sending viewport metrics to the engine.
+I/SurfaceControl( 9689):  setExtendedRangeBrightness sc=Surface(name=com.example.digital_accounts/com.example.digital_accounts.MainActivity)/@0x1749651,currentBufferRatio=1.0,desiredRatio=1.0
+D/SurfaceView( 9689): 146519226 dispatchDraw mDrawFinished true isAboveParent false (mPrivateFlags & PFLAG_SKIP_DRAW) 128
+D/SurfaceView( 9689): 146519226 clearSurfaceViewPort mCornerRadius 0.0
+D/BLASTBufferQueue( 9689): [VRI[MainActivity]#0](f:0,a:1) acquireNextBufferLocked size=1440x3216 mFrameNumber=1 applyTransaction=true mTimestamp=355304919321853(auto) mPendingTransactions.size=0 graphicBufferId=41613938130963 transform=0
+D/VRI[MainActivity]( 9689): Received frameCommittedCallback lastAttemptedDrawFrameNum=1 didProduceBuffer=true syncBuffer=false
+D/ExtensionsLoader( 9689): createInstance(64bit) : createExtendedFactory
+D/ExtensionsLoader( 9689): Opened libSchedAssistExtImpl.so
+D/VRI[MainActivity]( 9689): draw finished. seqId=0
+I/FLTFireBGExecutor( 9689): Creating background FlutterEngine instance, with args: [--enable-dart-profiling]
+D/colorx  ( 9689): I can't find colorx layer , let's enumerate colorx layers first.
+W/MediaSessionCompat( 9689): Couldn't find a unique registered media button receiver in the given context.
+D/Android: [32m[Awesome Notifications][0m( 9689): Awesome Notifications plugin attached to Android 36 (AwesomeNotificationsPlugin:139)
+D/Android: [32m[Awesome Notifications][0m( 9689): Awesome Notifications attached to engine for Android 36 (AwesomeNotificationsPlugin:121)
+D/FLTFireContextHolder( 9689): received application context.
+D/InAppCallManager( 9689): PhoneAccount registered.
+I/AdrenoVK-0( 9689): QUALCOMM build          : b82916be04, I507ba793b7
+I/AdrenoVK-0( 9689): Build Date              : 08/06/25
+I/AdrenoVK-0( 9689): Shader Compiler Version : EV031.36.08.34
+I/AdrenoVK-0( 9689): Local Branch            : 
+I/AdrenoVK-0( 9689): Remote Branch           : refs/tags/AU_LINUX_ANDROID_LA.VENDOR.1.0.R1.11.00.00.816.269
+I/AdrenoVK-0( 9689): Remote Branch           : NONE
+I/AdrenoVK-0( 9689): Reconstruct Branch      : NOTHING
+I/AdrenoVK-0( 9689): Build Config            : S P 12.1.1 AArch64
+I/AdrenoVK-0( 9689): Driver Path             : /vendor/lib64/hw/vulkan.adreno.so
+I/AdrenoVK-0( 9689): Driver Version          : 0615.100
+I/AdrenoVK-0( 9689): PFP                     : 0x01730181
+I/AdrenoVK-0( 9689): ME                      : 0x00000000
+I/AdrenoVK-0( 9689): Application Name    : Impeller
+I/AdrenoVK-0( 9689): Application Version : 0x00800000
+I/AdrenoVK-0( 9689): Engine Name         : Impeller
+I/AdrenoVK-0( 9689): Engine Version      : 0x00400000
+I/AdrenoVK-0( 9689): Api Version         : 0x00401000
+I/flutter ( 9689): [IMPORTANT:flutter/shell/platform/android/android_context_vk_impeller.cc(62)] Using the Impeller rendering backend (Vulkan).
+W/DynamiteModule( 9689): Local module descriptor class for com.google.android.gms.providerinstaller.dynamite not found.
+I/DynamiteModule( 9689): Considering local module com.google.android.gms.providerinstaller.dynamite:0 and remote module com.google.android.gms.providerinstaller.dynamite:0
+W/ProviderInstaller( 9689): Failed to load providerinstaller module: No acceptable module com.google.android.gms.providerinstaller.dynamite found. Local version is 0 and remote version is 0.
+D/ApplicationLoaders( 9689): Returning zygote-cached class loader: /system/framework/org.apache.http.legacy.jar
+D/ApplicationLoaders( 9689): Returning zygote-cached class loader: /system/framework/com.android.location.provider.jar
+D/ApplicationLoaders( 9689): Returning zygote-cached class loader: /system/framework/com.android.media.remotedisplay.jar
+D/nativeloader( 9689): Configuring clns-10 for other apk /system_ext/framework/com.android.extensions.appfunctions.jar. target_sdk_version=36, uses_libraries=ALL, library_path=/data/app/~~_ZOa_yrdPPQ4aWtkEIYmpg==/com.google.android.gms-tY4JGUUVTfd4wBujGZMNLQ==/lib/arm64:/data/app/~~_ZOa_yrdPPQ4aWtkEIYmpg==/com.google.android.gms-tY4JGUUVTfd4wBujGZMNLQ==/base.apk!/lib/arm64-v8a, permitted_path=/data:/mnt/expand:/data/user/0/com.google.android.gms
+D/nativeloader( 9689): Extending system_exposed_libraries: libbinauralrenderer_wrapper.qti.so:libhoaeffects.qti.so:libsuperNight.oplus.so:libAPSClient-cmd-jni-extension.oplus.so:libsatellite_audio_jni.oplus.so:libortc_so.oplus.so:libsoundtouch.oplus.so:libsoundtouch_jni.oplus.so:libOplusStringJNI-extension.oplus.so:libsatellite_ostx_jni.oplus.so:libapssuspend-jni.oplus.so:libupdateprof.qti.so:libthermalclient.qti.so:libqape.qti.so:libqesdk_ndk_platform.qti.so:liblistenjni.qti.so
+D/ApplicationLoaders( 9689): Returning zygote-cached class loader: /system_ext/framework/androidx.window.extensions.jar
+D/ApplicationLoaders( 9689): Returning zygote-cached class loader: /system_ext/framework/androidx.window.sidecar.jar
+W/igital_accounts( 9689): Loading /data/app/~~_ZOa_yrdPPQ4aWtkEIYmpg==/com.google.android.gms-tY4JGUUVTfd4wBujGZMNLQ==/oat/arm64/base.odex non-executable as it requires an image which we failed to load
+D/nativeloader( 9689): Configuring clns-11 for other apk /data/app/~~_ZOa_yrdPPQ4aWtkEIYmpg==/com.google.android.gms-tY4JGUUVTfd4wBujGZMNLQ==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~_ZOa_yrdPPQ4aWtkEIYmpg==/com.google.android.gms-tY4JGUUVTfd4wBujGZMNLQ==/lib/arm64:/data/app/~~_ZOa_yrdPPQ4aWtkEIYmpg==/com.google.android.gms-tY4JGUUVTfd4wBujGZMNLQ==/base.apk!/lib/arm64-v8a, permitted_path=/data:/mnt/expand:/data/user/0/com.google.android.gms
+I/igital_accounts( 9689): AssetManager2(0xb40000779e0dbd28) locale list changing from [] to [en-GB]
+D/nativeloader( 9689): Load /data/app/~~_ZOa_yrdPPQ4aWtkEIYmpg==/com.google.android.gms-tY4JGUUVTfd4wBujGZMNLQ==/base.apk!/lib/arm64-v8a/libconscrypt_gmscore_jni.so using class loader ns clns-11 (caller=/data/app/~~_ZOa_yrdPPQ4aWtkEIYmpg==/com.google.android.gms-tY4JGUUVTfd4wBujGZMNLQ==/base.apk): ok
+V/NativeCrypto( 9689): Registering com/google/android/gms/org/conscrypt/NativeCrypto's 334 native methods...
+E/GoogleApiManager( 9689): Failed to get service from broker. 
+E/GoogleApiManager( 9689): java.lang.SecurityException: Unknown calling package name 'com.google.android.gms'.
+E/GoogleApiManager( 9689): 	at android.os.Parcel.createExceptionOrNull(Parcel.java:3369)
+E/GoogleApiManager( 9689): 	at android.os.Parcel.createException(Parcel.java:3353)
+E/GoogleApiManager( 9689): 	at android.os.Parcel.readException(Parcel.java:3336)
+E/GoogleApiManager( 9689): 	at android.os.Parcel.readException(Parcel.java:3278)
+E/GoogleApiManager( 9689): 	at bhay.a(:com.google.android.gms@260931035@26.09.31 (260400-877989800):36)
+E/GoogleApiManager( 9689): 	at bgyz.z(:com.google.android.gms@260931035@26.09.31 (260400-877989800):143)
+E/GoogleApiManager( 9689): 	at bgfe.run(:com.google.android.gms@260931035@26.09.31 (260400-877989800):42)
+E/GoogleApiManager( 9689): 	at android.os.Handler.handleCallback(Handler.java:1027)
+E/GoogleApiManager( 9689): 	at android.os.Handler.dispatchMessage(Handler.java:108)
+E/GoogleApiManager( 9689): 	at cvvk.mz(:com.google.android.gms@260931035@26.09.31 (260400-877989800):1)
+E/GoogleApiManager( 9689): 	at cvvk.dispatchMessage(:com.google.android.gms@260931035@26.09.31 (260400-877989800):5)
+E/GoogleApiManager( 9689): 	at android.os.Looper.loopOnce(Looper.java:298)
+E/GoogleApiManager( 9689): 	at android.os.Looper.loop(Looper.java:408)
+E/GoogleApiManager( 9689): 	at android.os.HandlerThread.run(HandlerThread.java:85)
+W/GoogleApiManager( 9689): Not showing notification since connectionResult is not user-facing: ConnectionResult{statusCode=DEVELOPER_ERROR, resolution=null, message=null, clientMethodKey=null}
+I/igital_accounts( 9689): hiddenapi: Accessing hidden method Ljava/security/spec/ECParameterSpec;->getCurveName()Ljava/lang/String; (runtime_flags=0, domain=core-platform, api=unsupported) from Lcom/google/android/gms/org/conscrypt/Platform; (domain=app, TargetSdkVersion=36) using reflection: allowed
+W/FlagRegistrar( 9689): Failed to register com.google.android.gms.providerinstaller#com.example.digital_accounts
+W/FlagRegistrar( 9689): geem: 17: 17: API: Phenotype.API is not available on this device. Connection failed with: ConnectionResult{statusCode=DEVELOPER_ERROR, resolution=null, message=null, clientMethodKey=null}
+W/FlagRegistrar( 9689): 	at geeo.a(:com.google.android.gms@260931035@26.09.31 (260400-877989800):13)
+W/FlagRegistrar( 9689): 	at hddr.d(:com.google.android.gms@260931035@26.09.31 (260400-877989800):3)
+W/FlagRegistrar( 9689): 	at hddt.run(:com.google.android.gms@260931035@26.09.31 (260400-877989800):130)
+W/FlagRegistrar( 9689): 	at hdga.execute(:com.google.android.gms@260931035@26.09.31 (260400-877989800):1)
+W/FlagRegistrar( 9689): 	at hdeb.f(:com.google.android.gms@260931035@26.09.31 (260400-877989800):1)
+W/FlagRegistrar( 9689): 	at hdeb.m(:com.google.android.gms@260931035@26.09.31 (260400-877989800):99)
+W/FlagRegistrar( 9689): 	at hdeb.r(:com.google.android.gms@260931035@26.09.31 (260400-877989800):17)
+W/FlagRegistrar( 9689): 	at fwrw.hF(:com.google.android.gms@260931035@26.09.31 (260400-877989800):35)
+W/FlagRegistrar( 9689): 	at fjhp.run(:com.google.android.gms@260931035@26.09.31 (260400-877989800):12)
+W/FlagRegistrar( 9689): 	at hdga.execute(:com.google.android.gms@260931035@26.09.31 (260400-877989800):1)
+W/FlagRegistrar( 9689): 	at fjhq.b(:com.google.android.gms@260931035@26.09.31 (260400-877989800):18)
+W/FlagRegistrar( 9689): 	at fjif.b(:com.google.android.gms@260931035@26.09.31 (260400-877989800):34)
+W/FlagRegistrar( 9689): 	at fjih.d(:com.google.android.gms@260931035@26.09.31 (260400-877989800):25)
+W/FlagRegistrar( 9689): 	at bgcn.c(:com.google.android.gms@260931035@26.09.31 (260400-877989800):9)
+W/FlagRegistrar( 9689): 	at bgfc.q(:com.google.android.gms@260931035@26.09.31 (260400-877989800):48)
+W/FlagRegistrar( 9689): 	at bgfc.d(:com.google.android.gms@260931035@26.09.31 (260400-877989800):10)
+W/FlagRegistrar( 9689): 	at bgfc.g(:com.google.android.gms@260931035@26.09.31 (260400-877989800):191)
+W/FlagRegistrar( 9689): 	at bgfc.onConnectionFailed(:com.google.android.gms@260931035@26.09.31 (260400-877989800):2)
+W/FlagRegistrar( 9689): 	at bgfe.run(:com.google.android.gms@260931035@26.09.31 (260400-877989800):70)
+W/FlagRegistrar( 9689): 	at android.os.Handler.handleCallback(Handler.java:1027)
+W/FlagRegistrar( 9689): 	at android.os.Handler.dispatchMessage(Handler.java:108)
+W/FlagRegistrar( 9689): 	at cvvk.mz(:com.google.android.gms@260931035@26.09.31 (260400-877989800):1)
+W/FlagRegistrar( 9689): 	at cvvk.dispatchMessage(:com.google.android.gms@260931035@26.09.31 (260400-877989800):5)
+W/FlagRegistrar( 9689): 	at android.os.Looper.loopOnce(Looper.java:298)
+W/FlagRegistrar( 9689): 	at android.os.Looper.loop(Looper.java:408)
+W/FlagRegistrar( 9689): 	at android.os.HandlerThread.run(HandlerThread.java:85)
+W/FlagRegistrar( 9689): Caused by: bgau: 17: API: Phenotype.API is not available on this device. Connection failed with: ConnectionResult{statusCode=DEVELOPER_ERROR, resolution=null, message=null, clientMethodKey=null}
+W/FlagRegistrar( 9689): 	at bgyl.a(:com.google.android.gms@260931035@26.09.31 (260400-877989800):15)
+W/FlagRegistrar( 9689): 	at bgcq.a(:com.google.android.gms@260931035@26.09.31 (260400-877989800):1)
+W/FlagRegistrar( 9689): 	at bgcn.c(:com.google.android.gms@260931035@26.09.31 (260400-877989800):5)
+W/FlagRegistrar( 9689): 	... 12 more
+I/igital_accounts( 9689): hiddenapi: Accessing hidden method Ldalvik/system/VMStack;->getStackClass2()Ljava/lang/Class; (runtime_flags=0, domain=core-platform, api=unsupported) from Lgxsh; (domain=app, TargetSdkVersion=36) using reflection: allowed
+I/ProviderInstaller( 9689): Installed default security provider GmsCore_OpenSSL
+I/igital_accounts( 9689): hiddenapi: Accessing hidden field Ljava/net/Socket;->impl:Ljava/net/SocketImpl; (runtime_flags=0, domain=core-platform, api=unsupported) from Lcom/google/android/gms/org/conscrypt/Platform; (domain=app, TargetSdkVersion=36) using reflection: allowed
+I/igital_accounts( 9689): hiddenapi: Accessing hidden method Ljava/security/spec/ECParameterSpec;->setCurveName(Ljava/lang/String;)V (runtime_flags=0, domain=core-platform, api=unsupported) from Lcom/google/android/gms/org/conscrypt/Platform; (domain=app, TargetSdkVersion=36) using reflection: allowed
+D/VRI[MainActivity]( 9689): onFocusEvent true
+I/FLTFireMsgService( 9689): FlutterFirebaseMessagingBackgroundService started!
+W/FlutterWebRTCPlugin( 9689): audioFocusChangeListener [Speakerphone(name=Speakerphone)] Speakerphone(name=Speakerphone)
+W/FlutterWebRTCPlugin( 9689): audioFocusChangeListener [Speakerphone(name=Speakerphone), Earpiece(name=Earpiece)] Speakerphone(name=Speakerphone)
+D/InsetsController( 9689): hide(ime(), fromIme=false)
+I/ImeTracker( 9689): com.example.digital_accounts:edace4a1: onCancelled at PHASE_CLIENT_ALREADY_HIDDEN
+I/flutter ( 9689): Γ£à Users and permissions synced from cloud.
+D/OplusPredictiveBackController( 9689): should not HookOnBackInvokedCallbackEnabled for application com.example.digital_accounts.MainActivity@7537f96 hasOnBackInvokedCallBackEnabled
+D/WindowOnBackDispatcher( 9689):  predictive settings is disabled for com.example.digital_accounts
+W/WindowOnBackDispatcher( 9689): OnBackInvokedCallback is not enabled for the application.
+W/WindowOnBackDispatcher( 9689): Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+D/VRI[MainActivity]( 9689): onFocusEvent false
+W/Firestore( 9689): (26.1.0) [WriteStream]: (a789748) Stream closed with status: Status{code=RESOURCE_EXHAUSTED, description=Quota exceeded., cause=null}.
+W/VRI[MainActivity]( 9689): handleResized abandoned!
+W/VRI[MainActivity]( 9689): handleResized abandoned!
+D/FlutterJNI( 9689): Sending viewport metrics to the engine.
+D/OplusScrollToTopManager( 9689): com.example.digital_accounts/com.example.digital_accounts.MainActivity,This com.android.internal.policy.DecorView{abebc80 V.E...... R....... 0,0-1440,3216 aid=0 alpha=1.0 viewInfo = }[MainActivity] change focus to false
+D/ProfileInstaller( 9689): Installing profile for com.example.digital_accounts
+W/VRI[MainActivity]( 9689): handleResized abandoned!
+D/FlutterJNI( 9689): Sending viewport metrics to the engine.
+D/OplusPredictiveBackController( 9689): should not HookOnBackInvokedCallbackEnabled for application com.example.digital_accounts.MainActivity@7537f96 hasOnBackInvokedCallBackEnabled
+D/WindowOnBackDispatcher( 9689):  predictive settings is disabled for com.example.digital_accounts
+W/WindowOnBackDispatcher( 9689): OnBackInvokedCallback is not enabled for the application.
+W/WindowOnBackDispatcher( 9689): Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+I/flutter ( 9689): ≡ƒöö [FCM] Updating token for: admin
+W/VRI[MainActivity]( 9689): handleResized abandoned!
+I/flutter ( 9689): ≡ƒöö [FCM] Token obtained for admin: elC_fvbrQ4...
+I/flutter ( 9689): ≡ƒöö [FCM] Updating token for: admin
+E/SQLiteLog( 9689): (1) no such column: balance in "SELECT SUM(balance) as total FROM parties"
+D/VRI[MainActivity]( 9689): onFocusEvent true
+W/VRI[MainActivity]( 9689): handleResized abandoned!
+I/flutter ( 9689): Error fetching parties: DatabaseException(no such column: balance (code 1 SQLITE_ERROR): , while compiling: SELECT SUM(balance) as total FROM parties) sql 'SELECT SUM(balance) as total FROM parties' args []
+D/OplusPredictiveBackController( 9689): should not HookOnBackInvokedCallbackEnabled for application com.example.digital_accounts.MainActivity@7537f96 hasOnBackInvokedCallBackEnabled
+D/WindowOnBackDispatcher( 9689):  predictive settings is disabled for com.example.digital_accounts
+W/WindowOnBackDispatcher( 9689): OnBackInvokedCallback is not enabled for the application.
+W/WindowOnBackDispatcher( 9689): Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+D/InsetsController( 9689): hide(ime(), fromIme=false)
+I/ImeTracker( 9689): com.example.digital_accounts:f0746da4: onCancelled at PHASE_CLIENT_ALREADY_HIDDEN
+D/ViewRootImplExtImpl( 9689): wrapConfigInfoIntoFlags rotation=0, smallestScreenWidthDp=360, residentWS=false, scenario=0, bounds=Rect(0, 0 - 1440, 3216), relayoutAsync=true, flags=0, newFlags=1686121728, title=com.example.digital_accounts/com.example.digital_accounts.MainActivity
+D/VRI[MainActivity]( 9689): relayoutWindow result, sizeChanged:false, surfaceControlChanged:false, transformHintChanged:false, mSurfaceSize:Point(1440, 3216), mLastSurfaceSize:Point(1440, 3216), mWidth:1440, mHeight:3216, requestedWidth:1440, requestedHeight:3216, transformHint:0, installOrientation:0, displayRotation:0, isSurfaceValid:true, attr.flag:-2122252032, tmpFrames:ClientWindowFrames{frame=[0,0][1440,3216] display=[0,0][1440,3216] parentFrame=[0,0][1440,3216]}, relayoutAsync:true, mSyncSeqId:0
+W/VRI[MainActivity]( 9689): updateBlastSurfaceIfNeeded, surfaceSize:Point(1440, 3216), lastSurfaceSize:Point(1440, 3216), format:-3, blastBufferQueue:android.graphics.BLASTBufferQueue@efdb1d5
+D/FlutterJNI( 9689): Sending viewport metrics to the engine.
+I/flutter ( 9689): ≡ƒöö [FCM] Token obtained for admin: elC_fvbrQ4...
+D/OplusScrollToTopManager( 9689): com.example.digital_accounts/com.example.digital_accounts.MainActivity,This com.android.internal.policy.DecorView{abebc80 V.E...... R....... 0,0-1440,3216 aid=0 alpha=1.0 viewInfo = }[MainActivity] change focus to true
+E/IJankManager( 9689): slideSceneEnd unknown scene 1000 mScene:-1
+V/AutofillManager( 9689): requestHideFillUi(null): anchor = null
+D/ViewExtract( 9689): [OplusViewExtractManager] OplusViewExtractManager init com.example.digital_accounts
+D/OplusInputMethodManagerInternal( 9689): get inputMethodManager extension: com.android.internal.view.IInputMethodManager$Stub$Proxy@cb857b2
+D/OplusViewDragTouchViewHelper( 9689): dispatchTouchView action = 1
+D/ViewRootImplExtImpl( 9689): the up motion event handled by client, just return
+W/igital_accounts( 9689): userfaultfd: MOVE ioctl seems unsupported: Connection timed out
+E/IJankManager( 9689): slideSceneEnd unknown scene 1003 mScene:-1
+V/AutofillManager( 9689): requestHideFillUi(null): anchor = null
+D/OplusViewDragTouchViewHelper( 9689): dispatchTouchView action = 1
+D/ViewRootImplExtImpl( 9689): the up motion event handled by client, just return
+V/AutofillManager( 9689): requestHideFillUi(null): anchor = null
+D/OplusViewDragTouchViewHelper( 9689): dispatchTouchView action = 1
+D/ViewRootImplExtImpl( 9689): the up motion event handled by client, just return
+E/IJankManager( 9689): slideSceneEnd unknown scene 1003 mScene:-1
+V/AutofillManager( 9689): requestHideFillUi(null): anchor = null
+D/OplusViewDragTouchViewHelper( 9689): dispatchTouchView action = 1
+D/ViewRootImplExtImpl( 9689): the up motion event handled by client, just return
+I/flutter ( 9689): 
+I/flutter ( 9689): =========================================
+I/flutter ( 9689): ΓîÜ [PERFORMANCE] _fetchPartyData LOAD TIME
+I/flutter ( 9689):    - Full execution: 69 ms
+I/flutter ( 9689):    - Database Query: 61 ms
+I/flutter ( 9689):    - Isolate Parse:  8 ms
+I/flutter ( 9689):    - Processed Txs:  5 rows
+I/flutter ( 9689): =========================================
+I/flutter ( 9689): 
+E/GoogleApiManager( 9689): Failed to get service from broker. 
+E/GoogleApiManager( 9689): java.lang.SecurityException: Unknown calling package name 'com.google.android.gms'.
+E/GoogleApiManager( 9689): 	at android.os.Parcel.createExceptionOrNull(Parcel.java:3369)
+E/GoogleApiManager( 9689): 	at android.os.Parcel.createException(Parcel.java:3353)
+E/GoogleApiManager( 9689): 	at android.os.Parcel.readException(Parcel.java:3336)
+E/GoogleApiManager( 9689): 	at android.os.Parcel.readException(Parcel.java:3278)
+E/GoogleApiManager( 9689): 	at bhay.a(:com.google.android.gms@260931035@26.09.31 (260400-877989800):36)
+E/GoogleApiManager( 9689): 	at bgyz.z(:com.google.android.gms@260931035@26.09.31 (260400-877989800):143)
+E/GoogleApiManager( 9689): 	at bgfe.run(:com.google.android.gms@260931035@26.09.31 (260400-877989800):42)
+E/GoogleApiManager( 9689): 	at android.os.Handler.handleCallback(Handler.java:1027)
+E/GoogleApiManager( 9689): 	at android.os.Handler.dispatchMessage(Handler.java:108)
+E/GoogleApiManager( 9689): 	at cvvk.mz(:com.google.android.gms@260931035@26.09.31 (260400-877989800):1)
+E/GoogleApiManager( 9689): 	at cvvk.dispatchMessage(:com.google.android.gms@260931035@26.09.31 (260400-877989800):5)
+E/GoogleApiManager( 9689): 	at android.os.Looper.loopOnce(Looper.java:298)
+E/GoogleApiManager( 9689): 	at android.os.Looper.loop(Looper.java:408)
+E/GoogleApiManager( 9689): 	at android.os.HandlerThread.run(HandlerThread.java:85)
+W/GoogleApiManager( 9689): Not showing notification since connectionResult is not user-facing: ConnectionResult{statusCode=DEVELOPER_ERROR, resolution=null, message=null, clientMethodKey=null}
+E/IJankManager( 9689): slideSceneEnd unknown scene 1003 mScene:-1
+D/OplusPredictiveBackController( 9689): should not HookOnBackInvokedCallbackEnabled for application com.example.digital_accounts.MainActivity@7537f96 hasOnBackInvokedCallBackEnabled
+D/WindowOnBackDispatcher( 9689):  predictive settings is disabled for com.example.digital_accounts
+D/OplusPredictiveBackController( 9689): should not HookOnBackInvokedCallbackEnabled for application com.example.digital_accounts.MainActivity@7537f96 hasOnBackInvokedCallBackEnabled
+D/WindowOnBackDispatcher( 9689):  predictive settings is disabled for com.example.digital_accounts
+D/Activity( 9689): dispatchKeyEvent to com.example.digital_accounts.MainActivity@7537f96 will call onBackPressed
+I/flutter ( 9689): Γ¥î [FCM] Update Error for admin: TimeoutException after 0:00:15.000000: Future not completed
+I/flutter ( 9689): Γ¥î [FCM] Update Error for admin: TimeoutException after 0:00:15.000000: Future not completed
+Lost connection to device.

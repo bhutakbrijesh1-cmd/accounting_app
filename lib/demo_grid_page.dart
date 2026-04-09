@@ -30,11 +30,20 @@ class MyGridPage extends StatelessWidget {
             const Color(0xFF0563C1), // Hyperlink
             const Color(0xFF954F72), // Followed Hyperlink
           ];
-          
+
           final names = [
-            'BG 1', 'Text 1', 'BG 2', 'Text 2',
-            'Accent 1', 'Accent 2', 'Accent 3', 'Accent 4',
-            'Accent 5', 'Accent 6', 'Link', 'F-Link'
+            'BG 1',
+            'Text 1',
+            'BG 2',
+            'Text 2',
+            'Accent 1',
+            'Accent 2',
+            'Accent 3',
+            'Accent 4',
+            'Accent 5',
+            'Accent 6',
+            'Link',
+            'F-Link',
           ];
 
           final color = colors[index];

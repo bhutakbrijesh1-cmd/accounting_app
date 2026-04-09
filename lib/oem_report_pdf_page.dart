@@ -1,9 +1,9 @@
-import 'dart:typed_data';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
+import 'package:intl/intl.dart';
 import 'number_formatting.dart';
 
 class OemPart {
@@ -92,7 +92,9 @@ class OemRow {
       date: map['date'] ?? '',
       details: map['details'] ?? '',
       ctns: map['ctns'] ?? '',
-      parts: List<OemPart>.from(map['parts']?.map((x) => OemPart.fromMap(x)) ?? []),
+      parts: List<OemPart>.from(
+        map['parts']?.map((x) => OemPart.fromMap(x)) ?? [],
+      ),
       isOpeningBalance: map['isOpeningBalance'] ?? false,
     );
   }
@@ -104,10 +106,7 @@ class OemReportData {
   final String reportDate;
   final List<OemRow> rows;
 
-  OemReportData({
-    required this.reportDate,
-    required this.rows,
-  });
+  OemReportData({required this.reportDate, required this.rows});
 
   Map<String, dynamic> toMap() {
     return {
@@ -138,7 +137,9 @@ class OemReportPdfPage extends StatefulWidget {
   State<OemReportPdfPage> createState() => _OemReportPdfPageState();
 
   // Static function moved to Widget class for access from Isolate
-  static Future<Uint8List> generateOemPdfIsolate(Map<String, dynamic> params) async {
+  static Future<Uint8List> generateOemPdfIsolate(
+    Map<String, dynamic> params,
+  ) async {
     final pdf = pw.Document();
     final font = pw.Font.helvetica();
     final boldFont = pw.Font.helveticaBold();
@@ -148,13 +149,16 @@ class OemReportPdfPage extends StatefulWidget {
     final PdfPageFormat format = isA5 ? PdfPageFormat.a5 : PdfPageFormat.a4;
     final bool isPreview = params['isPreview'] ?? false;
     final int previewLimit = params['previewLimit'] ?? 200;
-    
+
     // Optimized: Handled raw data or object list with minimal overhead
     final List<dynamic> reportsData = params['reports'];
     final List<OemReportData> reports;
-    
+
     if (reportsData.isNotEmpty && reportsData.first is Map) {
-      reports = reportsData.cast<Map<String, dynamic>>().map((e) => OemReportData.fromMap(e)).toList();
+      reports = reportsData
+          .cast<Map<String, dynamic>>()
+          .map((e) => OemReportData.fromMap(e))
+          .toList();
     } else {
       reports = reportsData.cast<OemReportData>();
     }
@@ -175,11 +179,13 @@ class OemReportPdfPage extends StatefulWidget {
     int processedRows = 0;
 
     for (var report in reports) {
-      final int remaining = isPreview ? (previewLimit - processedRows) : 1000000;
+      final int remaining = isPreview
+          ? (previewLimit - processedRows)
+          : 1000000;
       if (remaining <= 0) break;
 
       // Slice the report rows to strictly respect previewLimit
-      final List<OemRow> reportRows = isPreview 
+      final List<OemRow> reportRows = isPreview
           ? report.rows.take(remaining.clamp(0, report.rows.length)).toList()
           : report.rows;
 
@@ -199,9 +205,11 @@ class OemReportPdfPage extends StatefulWidget {
 
       for (int chunkIndex = 0; chunkIndex < totalChunks; chunkIndex++) {
         final int start = chunkIndex * chunkSize;
-        final int end = (start + chunkSize < reportRows.length) ? start + chunkSize : reportRows.length;
+        final int end = (start + chunkSize < reportRows.length)
+            ? start + chunkSize
+            : reportRows.length;
         final List<OemRow> chunkRows = reportRows.sublist(start, end);
-        
+
         pdf.addPage(
           pw.MultiPage(
             maxPages: 200,
@@ -213,12 +221,21 @@ class OemReportPdfPage extends StatefulWidget {
             header: (context) {
               return pw.Column(
                 children: [
-                  if (context.pageNumber == 1 || (reports.length > 1 && chunkIndex == 0 && context.pageNumber > 1)) ...[
+                  if (context.pageNumber == 1 ||
+                      (reports.length > 1 &&
+                          chunkIndex == 0 &&
+                          context.pageNumber > 1)) ...[
                     pw.Row(
                       mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
                       children: [
-                        pw.Text('ORDER & ESTIMATE MEMO', style: pw.TextStyle(fontSize: smallLabelSize)),
-                        pw.Text('Date: ${report.reportDate}', style: pw.TextStyle(fontSize: smallLabelSize)),
+                        pw.Text(
+                          'ORDER & ESTIMATE MEMO',
+                          style: pw.TextStyle(fontSize: smallLabelSize),
+                        ),
+                        pw.Text(
+                          'Date: ${report.reportDate}',
+                          style: pw.TextStyle(fontSize: smallLabelSize),
+                        ),
                       ],
                     ),
                     pw.SizedBox(height: isA5 ? 3 : 10),
@@ -246,15 +263,27 @@ class OemReportPdfPage extends StatefulWidget {
                     pw.Row(
                       mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
                       children: [
-                        pw.Text('${partyName.toUpperCase()} - ORDER & ESTIMATE MEMO', style: pw.TextStyle(fontSize: isA5 ? 8 : 10, fontWeight: pw.FontWeight.bold)),
-                        pw.Text('Date: ${report.reportDate}', style: pw.TextStyle(fontSize: smallLabelSize)),
+                        pw.Text(
+                          '${partyName.toUpperCase()} - ORDER & ESTIMATE MEMO',
+                          style: pw.TextStyle(
+                            fontSize: isA5 ? 8 : 10,
+                            fontWeight: pw.FontWeight.bold,
+                          ),
+                        ),
+                        pw.Text(
+                          'Date: ${report.reportDate}',
+                          style: pw.TextStyle(fontSize: smallLabelSize),
+                        ),
                       ],
                     ),
                     pw.SizedBox(height: isA5 ? 2 : 5),
                   ],
                   pw.Table(
                     tableWidth: pw.TableWidth.max,
-                    border: pw.TableBorder.all(color: PdfColors.black, width: 0.5),
+                    border: pw.TableBorder.all(
+                      color: PdfColors.black,
+                      width: 0.5,
+                    ),
                     columnWidths: {
                       0: const pw.FlexColumnWidth(1.2),
                       1: const pw.FlexColumnWidth(2.5),
@@ -266,21 +295,36 @@ class OemReportPdfPage extends StatefulWidget {
                     },
                     children: [
                       pw.TableRow(
-                        children: [
-                          'DATE', 'DETAILS', 'CTNS', 'AMOUNT', 'RATE', 'T.RATE', 'TOTAL'
-                        ].asMap().entries.map((entry) {
-                          final text = entry.value;
-                          final isTotal = text == 'TOTAL';
-                          return pw.Container(
-                            padding: pw.EdgeInsets.symmetric(horizontal: 2, vertical: isA5 ? 2 : 4),
-                            alignment: isTotal ? pw.Alignment.centerRight : pw.Alignment.center,
-                            child: pw.Text(
-                              text,
-                              style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: headerFontSize),
-                              softWrap: false,
-                            ),
-                          );
-                        }).toList(),
+                        children:
+                            [
+                              'DATE',
+                              'DETAILS',
+                              'CTNS',
+                              'AMOUNT',
+                              'RATE',
+                              'T.RATE',
+                              'TOTAL',
+                            ].asMap().entries.map((entry) {
+                              final text = entry.value;
+                              final isTotal = text == 'TOTAL';
+                              return pw.Container(
+                                padding: pw.EdgeInsets.symmetric(
+                                  horizontal: 2,
+                                  vertical: isA5 ? 2 : 4,
+                                ),
+                                alignment: isTotal
+                                    ? pw.Alignment.centerRight
+                                    : pw.Alignment.center,
+                                child: pw.Text(
+                                  text,
+                                  style: pw.TextStyle(
+                                    fontWeight: pw.FontWeight.bold,
+                                    fontSize: headerFontSize,
+                                  ),
+                                  softWrap: false,
+                                ),
+                              );
+                            }).toList(),
                       ),
                     ],
                   ),
@@ -308,7 +352,10 @@ class OemReportPdfPage extends StatefulWidget {
                       alignment: pw.Alignment.centerRight,
                       child: pw.Text(
                         'Page ${context.pageNumber} of ${context.pagesCount}',
-                        style: pw.TextStyle(fontSize: isA5 ? 8 : 10, color: PdfColors.grey700),
+                        style: pw.TextStyle(
+                          fontSize: isA5 ? 8 : 10,
+                          color: PdfColors.grey700,
+                        ),
                       ),
                     ),
                   ],
@@ -330,67 +377,182 @@ class OemReportPdfPage extends StatefulWidget {
                 },
                 children: [
                   ...chunkRows.expand((row) {
-                    final List<OemPart> nonGstParts = row.parts.where((p) => !p.isGst).toList();
-                    final List<OemPart> gstParts = row.parts.where((p) => p.isGst).toList();
+                    final List<OemPart> nonGstParts = row.parts
+                        .where((p) => !p.isGst)
+                        .toList();
+                    final List<OemPart> gstParts = row.parts
+                        .where((p) => p.isGst)
+                        .toList();
                     final List<pw.TableRow> groupedRows = [];
 
                     if (nonGstParts.isNotEmpty) {
-                      groupedRows.add(pw.TableRow(
-                        verticalAlignment: pw.TableCellVerticalAlignment.full,
-                        children: [
-                           _renderMultiLineCell(nonGstParts.asMap().entries.map((e) => e.key == 0 ? row.date : '"').toList(), align: pw.Alignment.center, fontSize: bodyFontSize, unitFontSize: unitFontSize, minHeight: rowMinHeight, cellPadding: cellPadding),
+                      groupedRows.add(
+                        pw.TableRow(
+                          verticalAlignment: pw.TableCellVerticalAlignment.full,
+                          children: [
+                            _renderMultiLineCell(
+                              nonGstParts
+                                  .asMap()
+                                  .entries
+                                  .map((e) => e.key == 0 ? row.date : '"')
+                                  .toList(),
+                              align: pw.Alignment.center,
+                              fontSize: bodyFontSize,
+                              unitFontSize: unitFontSize,
+                              minHeight: rowMinHeight,
+                              cellPadding: cellPadding,
+                            ),
                             pw.Container(
                               alignment: pw.Alignment.center,
-                              padding: pw.EdgeInsets.symmetric(horizontal: 4, vertical: isA5 ? 2 : 4),
-                              child: _renderDetailsStatic(row.details, bodyFontSize, isA5: isA5),
+                              padding: pw.EdgeInsets.symmetric(
+                                horizontal: 4,
+                                vertical: isA5 ? 2 : 4,
+                              ),
+                              child: _renderDetailsStatic(
+                                row.details,
+                                bodyFontSize,
+                                isA5: isA5,
+                              ),
                             ),
-                           _renderMultiLineCell(nonGstParts.asMap().entries.map((e) => e.key == 0 ? row.ctns : '"').toList(), align: pw.Alignment.center, fontSize: bodyFontSize, unitFontSize: unitFontSize, minHeight: rowMinHeight, cellPadding: cellPadding),
-                           _renderMultiLineCell(
-                               nonGstParts.map((p) => p.amount).toList(),
-                               units: nonGstParts.map((p) => p.unit).toList(),
-                               align: pw.Alignment.center,
-                               fontSize: bodyFontSize,
-                               unitFontSize: unitFontSize,
-                               minHeight: rowMinHeight,
-                               cellPadding: cellPadding,
-                             ),
-                            _renderMultiLineCell(nonGstParts.map((p) => p.rate).toList(), align: pw.Alignment.center, fontSize: bodyFontSize, unitFontSize: unitFontSize, minHeight: rowMinHeight, cellPadding: cellPadding),
-                            _renderMultiLineCell(nonGstParts.map((p) => p.tRate).toList(), align: pw.Alignment.center, fontSize: bodyFontSize, unitFontSize: unitFontSize, minHeight: rowMinHeight, cellPadding: cellPadding),
-                            _renderMultiLineCell(nonGstParts.map((p) => p.total).toList(), align: pw.Alignment.centerRight, isBold: true, fontSize: bodyFontSize, unitFontSize: unitFontSize, minHeight: rowMinHeight, cellPadding: cellPadding),
-                        ],
-                      ));
+                            _renderMultiLineCell(
+                              nonGstParts
+                                  .asMap()
+                                  .entries
+                                  .map((e) => e.key == 0 ? row.ctns : '"')
+                                  .toList(),
+                              align: pw.Alignment.center,
+                              fontSize: bodyFontSize,
+                              unitFontSize: unitFontSize,
+                              minHeight: rowMinHeight,
+                              cellPadding: cellPadding,
+                            ),
+                            _renderMultiLineCell(
+                              nonGstParts.map((p) => p.amount).toList(),
+                              units: nonGstParts.map((p) => p.unit).toList(),
+                              align: pw.Alignment.center,
+                              fontSize: bodyFontSize,
+                              unitFontSize: unitFontSize,
+                              minHeight: rowMinHeight,
+                              cellPadding: cellPadding,
+                            ),
+                            _renderMultiLineCell(
+                              nonGstParts.map((p) => p.rate).toList(),
+                              align: pw.Alignment.center,
+                              fontSize: bodyFontSize,
+                              unitFontSize: unitFontSize,
+                              minHeight: rowMinHeight,
+                              cellPadding: cellPadding,
+                            ),
+                            _renderMultiLineCell(
+                              nonGstParts.map((p) => p.tRate).toList(),
+                              align: pw.Alignment.center,
+                              fontSize: bodyFontSize,
+                              unitFontSize: unitFontSize,
+                              minHeight: rowMinHeight,
+                              cellPadding: cellPadding,
+                            ),
+                            _renderMultiLineCell(
+                              nonGstParts.map((p) => p.total).toList(),
+                              align: pw.Alignment.centerRight,
+                              isBold: true,
+                              fontSize: bodyFontSize,
+                              unitFontSize: unitFontSize,
+                              minHeight: rowMinHeight,
+                              cellPadding: cellPadding,
+                            ),
+                          ],
+                        ),
+                      );
                     }
 
                     for (var gstPart in gstParts) {
-                      groupedRows.add(pw.TableRow(
-                        verticalAlignment: pw.TableCellVerticalAlignment.middle,
-                        children: [
-                          _renderTableCell('"', align: pw.Alignment.center, fontSize: bodyFontSize, minHeight: rowMinHeight, cellPadding: cellPadding, borderBottom: false),
-                          pw.Container(
-                            alignment: pw.Alignment.center,
-                            padding: pw.EdgeInsets.symmetric(horizontal: 2, vertical: cellPadding),
-                            child: _renderDetailsStatic(gstPart.details, bodyFontSize, isA5: isA5),
-                          ),
-                          _renderTableCell('"', align: pw.Alignment.center, fontSize: bodyFontSize, minHeight: rowMinHeight, cellPadding: cellPadding, borderBottom: false),
-                          _renderTableCell(gstPart.amount, unit: gstPart.unit, align: pw.Alignment.center, fontSize: bodyFontSize, unitFontSize: unitFontSize, minHeight: rowMinHeight, cellPadding: cellPadding, borderBottom: false),
-                          _renderTableCell(gstPart.rate, align: pw.Alignment.center, fontSize: bodyFontSize, minHeight: rowMinHeight, cellPadding: cellPadding, borderBottom: false),
-                          _renderTableCell(gstPart.tRate, align: pw.Alignment.center, fontSize: bodyFontSize, minHeight: rowMinHeight, cellPadding: cellPadding, borderBottom: false),
-                          _renderTableCell(gstPart.total, align: pw.Alignment.centerRight, isBold: true, fontSize: bodyFontSize, minHeight: rowMinHeight, cellPadding: cellPadding, borderBottom: false),
-                        ],
-                      ));
+                      groupedRows.add(
+                        pw.TableRow(
+                          verticalAlignment:
+                              pw.TableCellVerticalAlignment.middle,
+                          children: [
+                            _renderTableCell(
+                              '"',
+                              align: pw.Alignment.center,
+                              fontSize: bodyFontSize,
+                              minHeight: rowMinHeight,
+                              cellPadding: cellPadding,
+                              borderBottom: false,
+                            ),
+                            pw.Container(
+                              alignment: pw.Alignment.center,
+                              padding: pw.EdgeInsets.symmetric(
+                                horizontal: 2,
+                                vertical: cellPadding,
+                              ),
+                              child: _renderDetailsStatic(
+                                gstPart.details,
+                                bodyFontSize,
+                                isA5: isA5,
+                              ),
+                            ),
+                            _renderTableCell(
+                              '"',
+                              align: pw.Alignment.center,
+                              fontSize: bodyFontSize,
+                              minHeight: rowMinHeight,
+                              cellPadding: cellPadding,
+                              borderBottom: false,
+                            ),
+                            _renderTableCell(
+                              gstPart.amount,
+                              unit: gstPart.unit,
+                              align: pw.Alignment.center,
+                              fontSize: bodyFontSize,
+                              unitFontSize: unitFontSize,
+                              minHeight: rowMinHeight,
+                              cellPadding: cellPadding,
+                              borderBottom: false,
+                            ),
+                            _renderTableCell(
+                              gstPart.rate,
+                              align: pw.Alignment.center,
+                              fontSize: bodyFontSize,
+                              minHeight: rowMinHeight,
+                              cellPadding: cellPadding,
+                              borderBottom: false,
+                            ),
+                            _renderTableCell(
+                              gstPart.tRate,
+                              align: pw.Alignment.center,
+                              fontSize: bodyFontSize,
+                              minHeight: rowMinHeight,
+                              cellPadding: cellPadding,
+                              borderBottom: false,
+                            ),
+                            _renderTableCell(
+                              gstPart.total,
+                              align: pw.Alignment.centerRight,
+                              isBold: true,
+                              fontSize: bodyFontSize,
+                              minHeight: rowMinHeight,
+                              cellPadding: cellPadding,
+                              borderBottom: false,
+                            ),
+                          ],
+                        ),
+                      );
                     }
                     return groupedRows;
-                  }).toList(),
+                  }),
                 ],
               ),
               if (chunkIndex == totalChunks - 1)
                 pw.Table(
                   tableWidth: pw.TableWidth.max,
-                  border: pw.TableBorder(
+                  border: const pw.TableBorder(
                     left: pw.BorderSide(color: PdfColors.black, width: 0.5),
                     right: pw.BorderSide(color: PdfColors.black, width: 0.5),
                     bottom: pw.BorderSide(color: PdfColors.black, width: 0.5),
-                    verticalInside: pw.BorderSide(color: PdfColors.black, width: 0.5),
+                    verticalInside: pw.BorderSide(
+                      color: PdfColors.black,
+                      width: 0.5,
+                    ),
                   ),
                   columnWidths: {
                     0: const pw.FlexColumnWidth(8.7),
@@ -405,7 +567,11 @@ class OemReportPdfPage extends StatefulWidget {
                           alignment: pw.Alignment.center,
                           child: pw.Text(
                             'CLOSING BALANCE',
-                            style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: footerLabelSize, color: PdfColors.red700)
+                            style: pw.TextStyle(
+                              fontWeight: pw.FontWeight.bold,
+                              fontSize: footerLabelSize,
+                              color: PdfColors.red700,
+                            ),
                           ),
                         ),
                         pw.Container(
@@ -419,7 +585,9 @@ class OemReportPdfPage extends StatefulWidget {
                               style: pw.TextStyle(
                                 fontWeight: pw.FontWeight.bold,
                                 fontSize: footerValueSize,
-                                color: gTotal < 0 ? PdfColors.red : PdfColors.black,
+                                color: gTotal < 0
+                                    ? PdfColors.red
+                                    : PdfColors.black,
                               ),
                               softWrap: false,
                             ),
@@ -439,40 +607,47 @@ class OemReportPdfPage extends StatefulWidget {
     return pdf.save();
   }
 
-  static pw.Widget _renderMultiLineCell(List<String> values, {
-      List<String>? units, 
-      pw.Alignment align = pw.Alignment.center, 
-      bool isBold = false, 
-      double fontSize = 11, 
-      double unitFontSize = 7.5,
-      double minHeight = 21.0,
-      double cellPadding = 2.0,
-    }) {
-      // Optimized: Use Column instead of Table. Nested tables are extremely expensive.
-      return pw.Column(
-        mainAxisSize: pw.MainAxisSize.min,
-        children: values.asMap().entries.map((entry) {
-          final index = entry.key;
-          final value = entry.value;
-          final unit = (units != null && index < units.length) ? units[index] : '';
-          final isLast = index == values.length - 1;
-          
-          return _renderTableCell(
-            value,
-            unit: unit,
-            align: align,
-            isBold: isBold,
-            fontSize: fontSize,
-            unitFontSize: unitFontSize,
-            minHeight: minHeight,
-            cellPadding: cellPadding,
-            borderBottom: !isLast, 
-          );
-        }).toList(),
-      );
-    }
+  static pw.Widget _renderMultiLineCell(
+    List<String> values, {
+    List<String>? units,
+    pw.Alignment align = pw.Alignment.center,
+    bool isBold = false,
+    double fontSize = 11,
+    double unitFontSize = 7.5,
+    double minHeight = 21.0,
+    double cellPadding = 2.0,
+  }) {
+    // Optimized: Use Column instead of Table. Nested tables are extremely expensive.
+    return pw.Column(
+      mainAxisSize: pw.MainAxisSize.min,
+      children: values.asMap().entries.map((entry) {
+        final index = entry.key;
+        final value = entry.value;
+        final unit = (units != null && index < units.length)
+            ? units[index]
+            : '';
+        final isLast = index == values.length - 1;
 
-  static pw.Widget _renderDetailsStatic(String text, double fontSize, {required bool isA5}) {
+        return _renderTableCell(
+          value,
+          unit: unit,
+          align: align,
+          isBold: isBold,
+          fontSize: fontSize,
+          unitFontSize: unitFontSize,
+          minHeight: minHeight,
+          cellPadding: cellPadding,
+          borderBottom: !isLast,
+        );
+      }).toList(),
+    );
+  }
+
+  static pw.Widget _renderDetailsStatic(
+    String text,
+    double fontSize, {
+    required bool isA5,
+  }) {
     if (text.isEmpty) return pw.SizedBox();
     final bracketRegex = RegExp(r'\[(.*?)\]');
     final matches = bracketRegex.allMatches(text);
@@ -494,27 +669,33 @@ class OemReportPdfPage extends StatefulWidget {
         if (mainText.isNotEmpty)
           pw.Text(
             _customWrapStatic(mainText, isA5: isA5),
-            style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: fontSize),
+            style: pw.TextStyle(
+              fontWeight: pw.FontWeight.bold,
+              fontSize: fontSize,
+            ),
             textAlign: pw.TextAlign.center,
           ),
-        ...subtitles.map((sub) => pw.Text(
-          sub,
-          style: pw.TextStyle(
-            fontWeight: pw.FontWeight.normal, 
-            fontSize: fontSize * 0.85, 
-            color: PdfColors.black,
+        ...subtitles.map(
+          (sub) => pw.Text(
+            sub,
+            style: pw.TextStyle(
+              fontWeight: pw.FontWeight.normal,
+              fontSize: fontSize * 0.85,
+              color: PdfColors.black,
+            ),
+            textAlign: pw.TextAlign.center,
           ),
-          textAlign: pw.TextAlign.center,
-        )),
+        ),
       ],
     );
   }
 
-  static pw.Widget _renderTableCell(String text, {
+  static pw.Widget _renderTableCell(
+    String text, {
     String unit = '',
-    pw.Alignment align = pw.Alignment.center, 
-    bool isBold = false, 
-    bool wrap = false, 
+    pw.Alignment align = pw.Alignment.center,
+    bool isBold = false,
+    bool wrap = false,
     double fontSize = 13,
     double unitFontSize = 7.5,
     double minHeight = 21.0,
@@ -530,14 +711,18 @@ class OemReportPdfPage extends StatefulWidget {
         color: isNegative ? PdfColors.red : PdfColors.black,
       ),
       softWrap: wrap,
-      textAlign: align == pw.Alignment.center 
-          ? pw.TextAlign.center 
-          : (align == pw.Alignment.centerRight ? pw.TextAlign.right : pw.TextAlign.left),
+      textAlign: align == pw.Alignment.center
+          ? pw.TextAlign.center
+          : (align == pw.Alignment.centerRight
+                ? pw.TextAlign.right
+                : pw.TextAlign.left),
     );
 
     pw.Widget content;
     if (unit.isNotEmpty) {
-      final List<String> unitLines = unit == 'kg/pcs/mtr' ? ['kg/pc', 'mtr'] : [unit];
+      final List<String> unitLines = unit == 'kg/pcs/mtr'
+          ? ['kg/pc', 'mtr']
+          : [unit];
       content = pw.Row(
         mainAxisAlignment: pw.MainAxisAlignment.center,
         crossAxisAlignment: pw.CrossAxisAlignment.center,
@@ -549,14 +734,18 @@ class OemReportPdfPage extends StatefulWidget {
           pw.Column(
             mainAxisSize: pw.MainAxisSize.min,
             crossAxisAlignment: pw.CrossAxisAlignment.center,
-            children: unitLines.map((line) => pw.Text(
-              line,
-              style: pw.TextStyle(
-                fontSize: unitFontSize,
-                color: PdfColors.black,
-                fontWeight: pw.FontWeight.normal,
-              ),
-            )).toList(),
+            children: unitLines
+                .map(
+                  (line) => pw.Text(
+                    line,
+                    style: pw.TextStyle(
+                      fontSize: unitFontSize,
+                      color: PdfColors.black,
+                      fontWeight: pw.FontWeight.normal,
+                    ),
+                  ),
+                )
+                .toList(),
           ),
         ],
       );
@@ -566,19 +755,23 @@ class OemReportPdfPage extends StatefulWidget {
 
     return pw.Container(
       width: double.infinity,
-      constraints: pw.BoxConstraints(minHeight: minHeight), 
+      constraints: pw.BoxConstraints(minHeight: minHeight),
       padding: pw.EdgeInsets.symmetric(horizontal: 2, vertical: cellPadding),
       alignment: align,
-      decoration: borderBottom ? const pw.BoxDecoration(
-        border: pw.Border(bottom: pw.BorderSide(color: PdfColors.black, width: 0.5)),
-      ) : null,
+      decoration: borderBottom
+          ? const pw.BoxDecoration(
+              border: pw.Border(
+                bottom: pw.BorderSide(color: PdfColors.black, width: 0.5),
+              ),
+            )
+          : null,
       child: (wrap || text.isEmpty)
-        ? content
-        : pw.FittedBox(
-            fit: pw.BoxFit.scaleDown,
-            alignment: align,
-            child: content,
-          ),
+          ? content
+          : pw.FittedBox(
+              fit: pw.BoxFit.scaleDown,
+              alignment: align,
+              child: content,
+            ),
     );
   }
 
@@ -626,7 +819,9 @@ class _OemReportPdfPageState extends State<OemReportPdfPage> {
       if (!mounted) break;
 
       setState(() {
-        _previewLimit = (_previewLimit + 300 > _totalRows) ? _totalRows : _previewLimit + 300;
+        _previewLimit = (_previewLimit + 300 > _totalRows)
+            ? _totalRows
+            : _previewLimit + 300;
       });
     }
 
@@ -637,35 +832,102 @@ class _OemReportPdfPageState extends State<OemReportPdfPage> {
     }
   }
 
-  Future<Uint8List> _buildPdf(PdfPageFormat format, {bool isPreview = false, int? customLimit}) async {
+  Future<Uint8List> _buildPdf(
+    PdfPageFormat format, {
+    bool isPreview = false,
+    int? customLimit,
+  }) async {
     // Optimized: Only call toMap() for full generation (share/print) to keep main thread fast for preview.
     // For preview, we pass the data and let the isolate handle it.
     final params = {
       'partyName': widget.partyName,
-      'reports': isPreview ? widget.reports : widget.reports.map((e) => e.toMap()).toList(),
+      'reports': isPreview
+          ? widget.reports
+          : widget.reports.map((e) => e.toMap()).toList(),
       'format': format == PdfPageFormat.a5 ? 'a5' : 'a4',
       'isPreview': isPreview,
       'previewLimit': isPreview ? (customLimit ?? _previewLimit) : 1000000,
     };
 
-    return await compute(OemReportPdfPage.generateOemPdfIsolate, params);
+    return compute(OemReportPdfPage.generateOemPdfIsolate, params);
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      extendBodyBehindAppBar: true,
       appBar: AppBar(
-        title: const Text('OEM REPORT'),
+        title: const Text(
+          'OEM REPORT',
+          style: TextStyle(
+            color: Colors.white,
+            fontWeight: FontWeight.w900,
+            letterSpacing: 1.2,
+            fontSize: 18,
+            shadows: [
+              Shadow(
+                color: Colors.black45,
+                blurRadius: 4,
+                offset: Offset(0, 2),
+              ),
+            ],
+          ),
+        ),
+        flexibleSpace: Container(
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                Color(0xFF0A192F), // Deep Navy
+                Color(0xFF1A237E), // Royal Blue
+              ],
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.3),
+                blurRadius: 10,
+                offset: const Offset(0, 4),
+              ),
+            ],
+          ),
+        ),
+        backgroundColor: const Color(0xFF0A192F),
+        elevation: 0,
+        leading: IconButton(
+          icon: const Icon(
+            Icons.arrow_back_ios_new_rounded,
+            color: Colors.white,
+            size: 20,
+          ),
+          onPressed: () => Navigator.pop(context),
+        ),
         actions: [
           PopupMenuButton<String>(
-            icon: const Icon(Icons.more_vert),
+            icon: const Icon(Icons.more_vert_rounded, color: Colors.white),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
             onSelected: (value) async {
               if (value == 'share') {
-                final pdfBytes = await _buildPdf(_currentFormat, isPreview: false);
-                await Printing.sharePdf(bytes: pdfBytes, filename: 'OEM_Report.pdf');
+                final pdfBytes = await _buildPdf(
+                  _currentFormat,
+                  isPreview: false,
+                );
+                await Printing.sharePdf(
+                  bytes: pdfBytes,
+                  filename:
+                      'OEM_Report_${DateFormat('ddMMyyyy').format(DateTime.now())}.pdf',
+                );
               } else if (value == 'print') {
-                final pdfBytes = await _buildPdf(_currentFormat, isPreview: false);
-                await Printing.layoutPdf(onLayout: (format) async => pdfBytes);
+                final pdfBytes = await _buildPdf(
+                  _currentFormat,
+                  isPreview: false,
+                );
+                await Printing.layoutPdf(
+                  onLayout: (format) async => pdfBytes,
+                  name: 'OEM_Report',
+                );
               }
             },
             itemBuilder: (context) => [
@@ -673,9 +935,12 @@ class _OemReportPdfPageState extends State<OemReportPdfPage> {
                 value: 'share',
                 child: Row(
                   children: [
-                    Icon(Icons.share, color: Colors.black54),
+                    Icon(Icons.share_rounded, color: Colors.black87, size: 20),
                     SizedBox(width: 12),
-                    Text('Share Full PDF'),
+                    Text(
+                      'Share Full PDF',
+                      style: TextStyle(fontWeight: FontWeight.w600),
+                    ),
                   ],
                 ),
               ),
@@ -683,33 +948,86 @@ class _OemReportPdfPageState extends State<OemReportPdfPage> {
                 value: 'print',
                 child: Row(
                   children: [
-                    Icon(Icons.print, color: Colors.black54),
+                    Icon(Icons.print_rounded, color: Colors.black87, size: 20),
                     SizedBox(width: 12),
-                    Text('Print Full PDF'),
+                    Text(
+                      'Print Full PDF',
+                      style: TextStyle(fontWeight: FontWeight.w600),
+                    ),
                   ],
                 ),
               ),
             ],
           ),
+          const SizedBox(width: 8),
         ],
       ),
       body: Stack(
         children: [
-          PdfPreview(
-            maxPageWidth: 700,
-            build: (format) => _buildPdf(format, isPreview: true),
-            allowPrinting: false,
-            allowSharing: false,
-            initialPageFormat: PdfPageFormat.a4,
-            onPageFormatChanged: (format) {
-              setState(() {
-                _currentFormat = format;
-              });
-            },
-            pageFormats: const {
-              'A4': PdfPageFormat.a4,
-              'A5': PdfPageFormat.a5,
-            },
+          Container(
+            color: const Color(0xFFF1F5F9),
+            child: Theme(
+              data: Theme.of(context).copyWith(
+                appBarTheme: const AppBarTheme(toolbarHeight: 20),
+                bottomAppBarTheme: const BottomAppBarThemeData(
+                  height: 20,
+                  padding: EdgeInsets.zero,
+                ),
+                navigationBarTheme: NavigationBarThemeData(
+                  height: 20,
+                  labelBehavior: NavigationDestinationLabelBehavior.alwaysHide,
+                  iconTheme: WidgetStateProperty.all(
+                    const IconThemeData(size: 14),
+                  ),
+                ),
+                visualDensity: const VisualDensity(
+                  horizontal: -4,
+                  vertical: -4,
+                ),
+                materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                iconTheme: const IconThemeData(size: 14),
+                textTheme: const TextTheme(
+                  labelLarge: TextStyle(fontSize: 10),
+                  bodyMedium: TextStyle(fontSize: 10),
+                ),
+              ),
+              child: PdfPreview(
+                maxPageWidth: 700,
+                build: (format) => _buildPdf(format, isPreview: true),
+                canDebug: false,
+                allowPrinting: false,
+                allowSharing: false,
+                canChangeOrientation: false,
+                initialPageFormat: PdfPageFormat.a4,
+                onPageFormatChanged: (format) {
+                  setState(() {
+                    _currentFormat = format;
+                  });
+                },
+                pageFormats: const {
+                  'A4': PdfPageFormat.a4,
+                  'A5': PdfPageFormat.a5,
+                },
+                pdfFileName:
+                    'OEM_Report_${DateFormat('ddMMyyyy').format(DateTime.now())}.pdf',
+                loadingWidget: const Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      CircularProgressIndicator(color: Color(0xFF1A237E)),
+                      SizedBox(height: 16),
+                      Text(
+                        'Generating Preview...',
+                        style: TextStyle(
+                          color: Color(0xFF0A192F),
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
           ),
           if (_isPreloading)
             Positioned(
@@ -718,13 +1036,20 @@ class _OemReportPdfPageState extends State<OemReportPdfPage> {
               right: 20,
               child: Center(
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 6,
+                  ),
                   decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(20),
                     boxShadow: [
-                      BoxShadow(color: Colors.black.withValues(alpha: 0.1), blurRadius: 8, offset: const Offset(0, 2))
-                    ]
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.1),
+                        blurRadius: 4,
+                        offset: const Offset(0, 2),
+                      ),
+                    ],
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
@@ -732,12 +1057,19 @@ class _OemReportPdfPageState extends State<OemReportPdfPage> {
                       const SizedBox(
                         width: 14,
                         height: 14,
-                        child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFFC62828)),
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: Color(0xFFC62828),
+                        ),
                       ),
                       const SizedBox(width: 10),
                       Text(
                         'Progressive Loading: $_previewLimit / $_totalRows',
-                        style: const TextStyle(color: Color(0xFFC62828), fontSize: 12, fontWeight: FontWeight.bold),
+                        style: const TextStyle(
+                          color: Color(0xFFC62828),
+                          fontSize: 12,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                     ],
                   ),
