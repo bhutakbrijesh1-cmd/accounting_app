@@ -64,7 +64,7 @@ class _LoginPageState extends State<LoginPage>
 
       Navigator.pushReplacement(
         context,
-        MaterialPageRoute(builder: (context) => const DashboardPage()),
+        MaterialPageRoute(builder: (context) => const MainShell()),
       );
     } else if (isParty && mounted) {
       final name = prefs.getString('logged_in_party_name') ?? '';
@@ -192,7 +192,7 @@ class _LoginPageState extends State<LoginPage>
 
           Navigator.pushReplacement(
             context,
-            MaterialPageRoute(builder: (context) => const DashboardPage()),
+            MaterialPageRoute(builder: (context) => const MainShell()),
           );
         }
         return;
@@ -273,7 +273,7 @@ class _LoginPageState extends State<LoginPage>
 
           Navigator.pushReplacement(
             context,
-            MaterialPageRoute(builder: (context) => const DashboardPage()),
+            MaterialPageRoute(builder: (context) => const MainShell()),
           );
         }
         return;

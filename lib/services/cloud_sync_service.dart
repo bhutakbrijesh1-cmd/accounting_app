@@ -101,6 +101,8 @@ class CloudSyncService {
   }
 
   static bool _globalStreamsStarted = false;
+  static bool _realtimeListenersSet = false;
+  static RealtimeChannel? _globalChannel;
 
   static Future<void> stopAllSyncs() async {
     _globalSyncTimer?.cancel();
@@ -108,7 +110,18 @@ class CloudSyncService {
     _syncingParties.clear();
     isUploading.value = false;
     isDownloading.value = false;
-    debugPrint('🛑 [SYNC] All background sync timers killed.');
+
+    // ⚡ Reset channel and listener flags so next login gets a clean slate
+    if (_globalChannel != null) {
+      try {
+        await _supabase.removeChannel(_globalChannel!);
+      } catch (_) {}
+      _globalChannel = null;
+    }
+    _globalStreamsStarted = false;
+    _realtimeListenersSet = false;
+    _serverIdToLocalId.clear();
+    debugPrint('🛑 [SYNC] All sync state fully cleared (channels + flags + cache).');
   }
 
   static Future<void> startGlobalSync() async {
@@ -141,12 +154,22 @@ class CloudSyncService {
     }
 
     // CONNECTIVITY LISTENER: Immediately sync when Supabase reconnects
-    _supabase.realtime.onOpen(() {
-      debugPrint(
-        '📡 Supabase Realtime Connected. Starting immediate upload of unsynced data...',
-      );
-      uploadUnsynced();
-    });
+    // ⚡ BUG FIX: Register ONCE to prevent duplicate listeners from multiple startGlobalSync calls
+    if (!_realtimeListenersSet) {
+      _realtimeListenersSet = true;
+      _supabase.realtime.onOpen(() {
+        debugPrint(
+          '📡 Supabase Realtime Connected. Starting immediate upload of unsynced data...',
+        );
+        uploadUnsynced();
+      });
+      _supabase.realtime.onClose((_) {
+        debugPrint('🔌 [REALTIME] Connection closed. Will reconnect automatically.');
+      });
+      _supabase.realtime.onError((err) {
+        debugPrint('❌ [REALTIME] Connection error: $err');
+      });
+    }
 
     // BACKUP TIMER: Periodic check every 15 seconds for pending data (Increased from 5s to reduce overhead)
     _globalSyncTimer?.cancel();
@@ -440,8 +463,22 @@ class CloudSyncService {
 
     debugPrint('📡 Initiating Resilient Global Sync Monitor...');
 
+    // ⚡ BUG FIX: Remove the old/broken channel BEFORE creating a new one.
+    // Without this, _supabase.channel() returns the cached stale channel and we
+    // pile duplicate event handlers on it, causing missed or duplicate events.
+    if (_globalChannel != null) {
+      try {
+        _supabase.removeChannel(_globalChannel!);
+        debugPrint('🧹 [REALTIME] Removed stale global channel before retry.');
+      } catch (e) {
+        debugPrint('⚠️ [REALTIME] Could not remove old channel: $e');
+      }
+      _globalChannel = null;
+    }
+
     final db = DatabaseHelper.instance;
     final channel = _supabase.channel('public:global_sync');
+    _globalChannel = channel;
 
     // 1. Unified Transaction Sync (Main & Bin)
     channel.onPostgresChanges(
@@ -687,15 +724,19 @@ class CloudSyncService {
     // Initial Subscription with RE-TRY logic
     channel.subscribe((status, [error]) {
       if (status == RealtimeSubscribeStatus.subscribed) {
-        debugPrint('✅ RESILIENT SYNC CONNECTED');
+        debugPrint('✅ RESILIENT SYNC CONNECTED — Channel is live and receiving events.');
       } else if (status == RealtimeSubscribeStatus.timedOut) {
-        debugPrint('⚠️ SYNC TIMEOUT. Retrying...');
+        debugPrint('⚠️ SYNC TIMEOUT. Resetting and retrying in 3s...');
+        // ⚡ BUG FIX: Set false FIRST so _setupGlobalStreams can actually re-run.
+        // _globalChannel is cleared inside _setupGlobalStreams before reconnecting.
         _globalStreamsStarted = false;
         Future.delayed(const Duration(seconds: 3), () => _setupGlobalStreams());
       } else if (status == RealtimeSubscribeStatus.channelError) {
-        debugPrint('❌ SYNC ERROR: $error. Retrying...');
+        debugPrint('❌ SYNC ERROR: $error. Resetting and retrying in 5s...');
         _globalStreamsStarted = false;
         Future.delayed(const Duration(seconds: 5), () => _setupGlobalStreams());
+      } else {
+        debugPrint('📡 [REALTIME] Channel status: $status');
       }
     });
   }
@@ -1311,9 +1352,14 @@ class CloudSyncService {
         'transactions',
         'PENDING_UPDATE',
       );
+      final deleteTXs = await db.getItemsBySyncStatus(
+        'transactions',
+        'PENDING_DELETE',
+      );
       final List<Map<String, dynamic>> allPendingTx = [
         ...pendingTXs,
         ...updateTXs,
+        ...deleteTXs,
       ];
 
       if (allPendingTx.isNotEmpty) {
@@ -1357,7 +1403,8 @@ class CloudSyncService {
               );
           if (latest.isEmpty ||
               (latest.first['sync_status'] != 'PENDING_INSERT' &&
-                  latest.first['sync_status'] != 'PENDING_UPDATE')) {
+                  latest.first['sync_status'] != 'PENDING_UPDATE' &&
+                  latest.first['sync_status'] != 'PENDING_DELETE')) {
             continue;
           }
 
@@ -1383,6 +1430,8 @@ class CloudSyncService {
             'is_pending': currentTx['is_pending'] == 1,
             'is_deleted': currentTx['is_deleted'] == 1,
             'sort_order': currentTx['sort_order'],
+            'deleted_by_name': currentTx['deleted_by_name'],
+            'last_modified_by': currentTx['last_modified_by'],
             'updated_at':
                 currentTx['updated_at'] ??
                 DateTime.now().toUtc().toIso8601String(),
@@ -1489,32 +1538,46 @@ class CloudSyncService {
       // ═══════════════════════════════════════════════════════
       // STEP F: PUSH PENDING DELETES (SOFT DELETES)
       // ═══════════════════════════════════════════════════════
-      final deleteParties = await db.getItemsBySyncStatus('parties', 'PENDING_DELETE');
+      final deleteParties = await db.getItemsBySyncStatus(
+        'parties',
+        'PENDING_DELETE',
+      );
       for (int i = 0; i < deleteParties.length; i += 500) {
         final chunk = deleteParties.skip(i).take(500).toList();
         final List<String> serverIds = [];
         final List<int> localIds = [];
-        
+
         for (var p in chunk) {
           final sId = p['server_id']?.toString();
           if (sId != null && sId.isNotEmpty) {
             serverIds.add(sId);
             localIds.add(p['id'] as int);
           } else {
-             // Local-only, just fake sync it so it gets processed
-             await db.markSyncedByLocalId('parties', p['id'] as int, expectedStatus: 'PENDING_DELETE');
+            // Local-only, just fake sync it so it gets processed
+            await db.markSyncedByLocalId(
+              'parties',
+              p['id'] as int,
+              expectedStatus: 'PENDING_DELETE',
+            );
           }
         }
-        
+
         if (serverIds.isNotEmpty) {
           try {
-            await _supabase.from('parties').update({
-              'is_deleted': true,
-              'updated_at': DateTime.now().toUtc().toIso8601String(),
-            }).inFilter('id', serverIds);
-            
+            await _supabase
+                .from('parties')
+                .update({
+                  'is_deleted': true,
+                  'updated_at': DateTime.now().toUtc().toIso8601String(),
+                })
+                .inFilter('id', serverIds);
+
             for (int lId in localIds) {
-              await db.markSyncedByLocalId('parties', lId, expectedStatus: 'PENDING_DELETE');
+              await db.markSyncedByLocalId(
+                'parties',
+                lId,
+                expectedStatus: 'PENDING_DELETE',
+              );
             }
             syncedCount += serverIds.length;
           } catch (e) {
@@ -1524,65 +1587,18 @@ class CloudSyncService {
         }
       }
 
-      final deleteTXs = await db.getItemsBySyncStatus('transactions', 'PENDING_DELETE');
-      for (int i = 0; i < deleteTXs.length; i += 500) {
-        final chunk = deleteTXs.skip(i).take(500).toList();
-        final List<String> serverIds = [];
-        final List<int> localIds = [];
-        String? latestAdminName;
-        
-        for (var tx in chunk) {
-          final txServerId = tx['app_sync_id']?.toString();
-          final localTxId = tx['id'] as int;
-          if (txServerId != null && txServerId.isNotEmpty) {
-            serverIds.add(txServerId);
-            localIds.add(localTxId);
-            if (tx['deleted_by_name'] != null) {
-               latestAdminName = tx['deleted_by_name']?.toString();
-            }
-          } else {
-             // Local-only, delete directly
-             await db.hardDeleteByLocalId('transactions', localTxId);
-             syncedCount++;
-          }
-        }
-        
-        if (serverIds.isNotEmpty) {
-          try {
-            final updateData = {
-              'is_deleted': true,
-              'updated_at': DateTime.now().toUtc().toIso8601String(),
-            };
-            if (latestAdminName != null) {
-              updateData['deleted_by_name'] = latestAdminName;
-            }
-            
-            await _supabase.from('transactions').update(updateData).inFilter('id', serverIds);
-            
-            for (int lId in localIds) {
-               await db.hardDeleteByLocalId('transactions', lId); // As per original design, hard delete locally after soft delete in cloud
-            }
-            syncedCount += serverIds.length;
-          } catch (e) {
-            errorCount += serverIds.length;
-            debugPrint('[SYNC-F] Bulk TX delete failed: $e');
-            // STILL local hard delete them to prevent stuck items
-            for (int lId in localIds) {
-               await db.hardDeleteByLocalId('transactions', lId);
-            }
-          }
-        }
-      }
-
       // ═══════════════════════════════════════════════════════
       // STEP G: PUSH OFFLINE PERMANENT DELETES (HARD DELETES)
       // ═══════════════════════════════════════════════════════
-      final hardDeleteParties = await db.getItemsBySyncStatus('parties', 'PENDING_HARD_DELETE');
+      final hardDeleteParties = await db.getItemsBySyncStatus(
+        'parties',
+        'PENDING_HARD_DELETE',
+      );
       for (int i = 0; i < hardDeleteParties.length; i += 500) {
         final chunk = hardDeleteParties.skip(i).take(500).toList();
         final List<String> serverIds = [];
         final List<int> localIds = [];
-        
+
         for (var p in chunk) {
           final sId = p['server_id']?.toString();
           final localId = p['id'] as int;
@@ -1591,7 +1607,7 @@ class CloudSyncService {
             serverIds.add(sId);
           }
         }
-        
+
         if (serverIds.isNotEmpty) {
           try {
             await _supabase.from('parties').delete().inFilter('id', serverIds);
@@ -1601,18 +1617,25 @@ class CloudSyncService {
             debugPrint('[SYNC-G] Bulk hard delete parties failed: $e');
           }
         }
-        
+
         for (int lId in localIds) {
-           await (await db.database).delete('parties', where: 'id = ?', whereArgs: [lId]);
+          await (await db.database).delete(
+            'parties',
+            where: 'id = ?',
+            whereArgs: [lId],
+          );
         }
       }
 
-      final hardDeleteTXs = await db.getItemsBySyncStatus('transactions', 'PENDING_HARD_DELETE');
+      final hardDeleteTXs = await db.getItemsBySyncStatus(
+        'transactions',
+        'PENDING_HARD_DELETE',
+      );
       for (int i = 0; i < hardDeleteTXs.length; i += 500) {
         final chunk = hardDeleteTXs.skip(i).take(500).toList();
         final List<String> serverIds = [];
         final List<int> localIds = [];
-        
+
         for (var tx in chunk) {
           final sId = tx['app_sync_id']?.toString();
           final localId = tx['id'] as int;
@@ -1621,19 +1644,26 @@ class CloudSyncService {
             serverIds.add(sId);
           }
         }
-        
+
         if (serverIds.isNotEmpty) {
           try {
-            await _supabase.from('transactions').delete().inFilter('id', serverIds);
+            await _supabase
+                .from('transactions')
+                .delete()
+                .inFilter('id', serverIds);
             syncedCount += serverIds.length;
-          } catch(e) {
+          } catch (e) {
             errorCount += serverIds.length;
             debugPrint('[SYNC-G] Bulk hard delete TXs failed: $e');
           }
         }
-        
+
         for (int lId in localIds) {
-           await (await db.database).delete('transactions', where: 'id = ?', whereArgs: [lId]);
+          await (await db.database).delete(
+            'transactions',
+            where: 'id = ?',
+            whereArgs: [lId],
+          );
         }
       }
 
@@ -1787,4 +1817,93 @@ class CloudSyncService {
     }
     return id;
   }
+
+  /// Forces a full re-download of all cloud data by resetting the sync watermarks.
+  /// Useful for fresh device setup or if local data is corrupted / out of sync.
+  static Future<void> forceFullResync() async {
+    try {
+      debugPrint('🔄 [FORCE-RESYNC] Starting full cloud re-download...');
+      final prefs = await SharedPreferences.getInstance();
+
+      // 1. Reset sync watermarks so startGlobalSync catches up from the beginning
+      await prefs.remove('last_party_catchup');
+      await prefs.remove('last_tx_catchup');
+
+      // 2. Run integrity reconciliation (downloads anything missing locally)
+      await IntegritySyncService.reconcileAll();
+
+      // 3. Re-run the global sync catch-up to pull any remaining records
+      isDownloading.value = false; // Release guard so startGlobalSync can run
+      await startGlobalSync();
+
+      debugPrint('✅ [FORCE-RESYNC] Complete.');
+    } catch (e) {
+      debugPrint('❌ [FORCE-RESYNC] Error: $e');
+      rethrow;
+    }
+  }
+
+  /// Permanently deletes a batch of transactions from cloud + inserts tombstones.
+  /// Used by the Recycle Bin bulk-delete action.
+  static Future<void> hardDeleteTransactionsBatch(
+    List<String> serverIds,
+  ) async {
+    if (serverIds.isEmpty) return;
+
+    try {
+      final db = DatabaseHelper.instance;
+      final prefs = await SharedPreferences.getInstance();
+      final adminId = prefs.getString('admin_id');
+      final now = DateTime.now().toUtc().toIso8601String();
+
+      debugPrint(
+        '🗑️ [BIN-BATCH] Permanently deleting ${serverIds.length} transactions...',
+      );
+
+      // Process in chunks of 100 to stay within Supabase payload limits
+      for (int i = 0; i < serverIds.length; i += 100) {
+        final chunk = serverIds.sublist(
+          i,
+          i + 100 > serverIds.length ? serverIds.length : i + 100,
+        );
+
+        // 1. DELETE from cloud transactions table
+        try {
+          await _supabase.from('transactions').delete().inFilter('id', chunk);
+        } catch (e) {
+          debugPrint('⚠️ [BIN-BATCH] Cloud delete chunk error: $e');
+        }
+
+        // 2. Insert tombstones (signals other devices to delete locally)
+        final tombstoneRows = chunk
+            .map(
+              (id) => {
+                'deleted_record_id': id,
+                'table_name': 'transactions',
+                'deleted_by': adminId,
+                'deleted_at': now,
+              },
+            )
+            .toList();
+        try {
+          await _supabase.from('sync_tombstones').insert(tombstoneRows);
+        } catch (e) {
+          debugPrint('⚠️ [BIN-BATCH] Tombstone insert chunk error: $e');
+        }
+
+        // 3. Clean up locally (main table + bin sync table)
+        for (final sId in chunk) {
+          await db.hardDeleteByServerId('transactions', sId);
+        }
+      }
+
+      // Trigger UI refresh
+      GlobalRefreshNotifier.instance.notifyRefresh();
+      debugPrint('✅ [BIN-BATCH] Permanent deletion complete.');
+    } catch (e) {
+      debugPrint('❌ [BIN-BATCH] Fatal error: $e');
+      rethrow;
+    }
+  }
 }
+

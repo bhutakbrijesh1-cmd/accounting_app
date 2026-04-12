@@ -226,6 +226,11 @@ class _PartyDetailsPageState extends State<PartyDetailsPage>
   final double _expandedHeight = 360.0; // Increased to prevent overflow
   final double _collapsedHeight = 100.0;
 
+  // Live-refresh subscriptions (kept alive for page lifetime)
+  StreamSubscription? _txChangeSub;
+  StreamSubscription? _partyChangeSub;
+  VoidCallback? _streamUpdate; // Points to stream's update() function
+
   // Filter State
   String? _sortColumn;
   bool _sortAscending = true;
@@ -278,8 +283,19 @@ class _PartyDetailsPageState extends State<PartyDetailsPage>
       });
     }
 
-    _refreshData();
+    _partyDataStream = _getPartyDataStream();
     _scrollController.addListener(_onScroll);
+
+    // ⚡ LIVE REFRESH: Subscribe ONCE to DB streams — fires on any change (local or cloud realtime)
+    // Routes through the stream's own debounced update() to prevent double fetches
+    _txChangeSub = DatabaseHelper.instance.transactionsStream.listen((_) {
+      debugPrint('🚨 [UI_STREAM] Transactions changed listener fired.');
+      if (mounted) _streamUpdate?.call();
+    });
+    _partyChangeSub = DatabaseHelper.instance.partiesStream.listen((_) {
+      debugPrint('🚨 [UI_STREAM] Parties changed listener fired.');
+      if (mounted) _streamUpdate?.call();
+    });
 
     // Link Scroll Controllers
     _headerScrollCtrl.addListener(() {
@@ -405,9 +421,8 @@ class _PartyDetailsPageState extends State<PartyDetailsPage>
       // Better: GlobalRefreshNotifier should manage the "shown" state.
     }
 
-    // Just update party name if it was changed/loaded, but don't recreate the entire stream
-    // as the stream already listens to transactionsStream and partiesStream internally.
-    if (mounted) setState(() {});
+    // Removed the full setState rebuild.
+    // The stream already listens to transactionsStream and partiesStream internally.
   }
 
   @override
@@ -445,6 +460,8 @@ class _PartyDetailsPageState extends State<PartyDetailsPage>
 
   @override
   void dispose() {
+    _txChangeSub?.cancel();
+    _partyChangeSub?.cancel();
     _orientationDebounceTimer?.cancel();
     _highlightTimer?.cancel();
     GlobalRefreshNotifier.instance.removeListener(_onGlobalRefresh);
@@ -1477,12 +1494,17 @@ class _PartyDetailsPageState extends State<PartyDetailsPage>
   }
 
   void _refreshData() {
-    setState(() {
-      _partyDataStream = _getPartyDataStream();
-      _expandedTxId = null;
-      _initialScrollDone = false;
-      _expansionJumpDone = false;
-    });
+    // DO NOT RECREATE STREAM: Request fresh data inside the existing stream.
+    _streamUpdate?.call();
+
+    // Safely update specific UI state flags if needed (don't break the list rendering structure!)
+    if (mounted) {
+      setState(() {
+        // _expandedTxId = null; // optional: depending on user tracking pattern, we might want to preserve this instead.
+        _initialScrollDone = false;
+        _expansionJumpDone = false;
+      });
+    }
   }
 
   void _scrollToHighlightedTx(
@@ -1608,7 +1630,6 @@ class _PartyDetailsPageState extends State<PartyDetailsPage>
     Future<void> update() async {
       Future<void> action() async {
         try {
-          // 1. Fetch FULL data immediately (No window load)
           final data = await _fetchPartyData(
             focusOnly: false,
             windowOnly: false,
@@ -1622,7 +1643,6 @@ class _PartyDetailsPageState extends State<PartyDetailsPage>
               );
             }
 
-            // 2. Once full data is here, jump straight to the row if needed
             if (widget.highlightTxId != null && !_initialScrollDone) {
               _initialScrollDone = true;
               WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -1639,27 +1659,17 @@ class _PartyDetailsPageState extends State<PartyDetailsPage>
 
       if (isInitialLoad) {
         isInitialLoad = false;
-        action(); // Fast initial load without debounce delay
+        action();
       } else {
         debouncer.run(action);
       }
     }
 
-    // Initial load
+    // ⚡ Initial load only — stream updates are handled by initState subscriptions
+    _streamUpdate = update;
     update();
 
-    final pSub = DatabaseHelper.instance.partiesStream.listen((_) {
-      debugPrint('🚨 [UI_STREAM] Parties changed listener fired.');
-      update();
-    });
-    final tSub = DatabaseHelper.instance.transactionsStream.listen((_) {
-      debugPrint('🚨 [UI_STREAM] Transactions changed listener fired.');
-      update();
-    });
-
     controller.onCancel = () {
-      pSub.cancel();
-      tSub.cancel();
       debouncer.dispose();
     };
 
@@ -1963,12 +1973,35 @@ class _PartyDetailsPageState extends State<PartyDetailsPage>
       _pendingDeletions.addAll(ids);
     });
 
-    for (final id in ids) {
-      // Start timers without individual SnackBars
-      _deleteTransaction(id, showSnackBar: false);
-    }
-
     _showUndoSnackBar(ids);
+
+    // Create a SINGLE timer for the bulk operation
+    // We arbitrarily register it under the first ID to be able to cancel it if UNDO is clicked.
+    // However, since UNDO is intended to cancel all, we should ensure all are managed.
+    final List<int> idList = ids.toList();
+    final firstId = idList.first;
+
+    _deleteTimers[firstId] = Timer(const Duration(seconds: 1), () async {
+      CloudSyncService.logMemberActivity(
+        'DELETE_TRANSACTION_BULK',
+        'Removed ${ids.length} transactions from $_currentPartyName',
+      );
+
+      await DatabaseHelper.instance.bulkDeleteTransactionsSoft(idList);
+
+      if (mounted) {
+        setState(() {
+          _pendingDeletions.removeAll(ids);
+          _deleteTimers.remove(firstId);
+          _hasChanges = true;
+        });
+      }
+    });
+
+    // Assign references of the same timer to other IDs so UNDO on any of them works.
+    for (var i = 1; i < idList.length; i++) {
+      _deleteTimers[idList[i]] = _deleteTimers[firstId]!;
+    }
   }
 
   void _showUndoSnackBar(Set<int> ids) {
@@ -4121,19 +4154,19 @@ class _PartyDetailsPageState extends State<PartyDetailsPage>
             child: StreamBuilder<Map<String, dynamic>>(
               stream: _partyDataStream,
               builder: (context, snapshot) {
-                // Sirf error aur waiting state check karein, complex conditions hata dein
                 if (snapshot.hasError) {
                   return Center(child: Text('Error: ${snapshot.error}'));
                 }
 
-                if (!snapshot.hasData) {
-                  return const Center(
-                    child: CircularProgressIndicator(color: Colors.blueAccent),
-                  );
-                }
-
-                // Data confidently get karein
-                final partyData = snapshot.data!;
+                // Smooth immediate UI render without blocking spinner
+                final partyData = snapshot.hasData
+                    ? snapshot.data!
+                    : {
+                        'total_debit': 0.0,
+                        'total_credit': 0.0,
+                        'balance': 0.0,
+                        'transactions': [],
+                      };
 
                 final totalDebit = tD(partyData['total_debit']);
                 final totalCredit = tD(partyData['total_credit']);
@@ -4573,75 +4606,84 @@ class _PartyDetailsPageState extends State<PartyDetailsPage>
   }
 
   Widget _buildSelectionAppBar() {
+    final allSelected = _selectedIds.containsAll(
+      _currentTransactions.map((tx) {
+        final id = tx['id'];
+        return (id is int) ? id : (int.tryParse(id?.toString() ?? '') ?? 0);
+      }),
+    );
+
     return SliverAppBar(
       pinned: true,
       floating: true,
       backgroundColor: const Color(0xFF1E293B),
       elevation: 10,
+      leadingWidth: 40,
       leading: IconButton(
-        icon: const Icon(Icons.close_rounded, color: Colors.white),
+        padding: EdgeInsets.zero,
+        icon: const Icon(Icons.close_rounded, color: Colors.white, size: 20),
         onPressed: _exitSelectionMode,
       ),
-      title: Text(
-        'Selected: ${_selectedIds.length}',
-        style: const TextStyle(
-          color: Colors.white,
-          fontWeight: FontWeight.bold,
-        ),
+      title: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+            decoration: BoxDecoration(
+              color: Colors.blueAccent.withValues(alpha: 0.25),
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(
+                color: Colors.blueAccent.withValues(alpha: 0.5),
+              ),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(
+                  Icons.check_circle_rounded,
+                  color: Colors.blueAccent,
+                  size: 14,
+                ),
+                const SizedBox(width: 5),
+                Text(
+                  '${_selectedIds.length} selected',
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w800,
+                    fontSize: 13,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
       actions: [
-        Padding(
-          padding: const EdgeInsets.symmetric(vertical: 8.0),
-          child: TextButton.icon(
+        // Select All / Deselect All — icon only with tooltip
+        Tooltip(
+          message: allSelected ? 'Deselect All' : 'Select All',
+          child: IconButton(
             onPressed: _toggleSelectAll,
             icon: Icon(
-              _selectedIds.containsAll(
-                    _currentTransactions.map((tx) {
-                      final id = tx['id'];
-                      return (id is int)
-                          ? id
-                          : (int.tryParse(id?.toString() ?? '') ?? 0);
-                    }),
-                  )
-                  ? Icons.deselect_rounded
-                  : Icons.select_all_rounded,
+              allSelected ? Icons.deselect_rounded : Icons.select_all_rounded,
               color: Colors.white,
-              size: 20,
-            ),
-            label: Text(
-              _selectedIds.containsAll(
-                    _currentTransactions.map((tx) => tx['id'] as int),
-                  )
-                  ? 'DESELECT ALL'
-                  : 'SELECT ALL',
-              style: const TextStyle(
-                color: Colors.white,
-                fontWeight: FontWeight.bold,
-                fontSize: 12,
-                letterSpacing: 0.5,
-              ),
-            ),
-            style: TextButton.styleFrom(
-              backgroundColor: Colors.white.withValues(alpha: 0.1),
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(20),
-                side: BorderSide(color: Colors.white.withValues(alpha: 0.2)),
-              ),
+              size: 22,
             ),
           ),
         ),
-        const SizedBox(width: 4),
         if (PermissionService.canDeleteData)
-          IconButton(
-            icon: const Icon(
-              Icons.delete_sweep_rounded,
-              color: Colors.redAccent,
+          Tooltip(
+            message: 'Delete Selected',
+            child: IconButton(
+              icon: const Icon(
+                Icons.delete_sweep_rounded,
+                color: Colors.redAccent,
+                size: 22,
+              ),
+              onPressed: _deleteSelectedTransactions,
             ),
-            onPressed: _deleteSelectedTransactions,
-            tooltip: 'Delete Selected',
           ),
-        const SizedBox(width: 8),
+        const SizedBox(width: 4),
       ],
     );
   }

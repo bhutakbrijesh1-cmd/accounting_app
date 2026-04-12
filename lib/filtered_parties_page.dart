@@ -12,7 +12,6 @@ import 'package:digital_accounts/database_helper.dart';
 import 'package:digital_accounts/services/cloud_sync_service.dart';
 import 'package:digital_accounts/services/permission_service.dart';
 import 'number_formatting.dart';
-import 'global_refresh_notifier.dart';
 import 'utils/adaptive_layout.dart';
 
 class FilteredPartiesPage extends StatefulWidget {
@@ -43,6 +42,8 @@ class _FilteredPartiesPageState extends State<FilteredPartiesPage> {
   final Map<int, Timer> _deleteTimers = {};
   List<Map<String, dynamic>> _allFilteredCurrent = [];
 
+  StreamSubscription? _dbSubscription;
+
   @override
   void initState() {
     super.initState();
@@ -63,13 +64,11 @@ class _FilteredPartiesPageState extends State<FilteredPartiesPage> {
     });
 
     _searchController.addListener(_onSearchChanged);
-    GlobalRefreshNotifier.instance.addListener(_onGlobalRefresh);
-  }
-
-  void _onGlobalRefresh() {
-    if (mounted) {
-      _refreshParties(reset: true);
-    }
+    _dbSubscription = DatabaseHelper.instance.partiesStream.listen((_) {
+      if (mounted) {
+        _refreshParties(reset: true);
+      }
+    });
   }
 
   Timer? _searchDebounce;
@@ -156,7 +155,7 @@ class _FilteredPartiesPageState extends State<FilteredPartiesPage> {
     _searchController.dispose();
     _scrollController.dispose();
     _searchDebounce?.cancel();
-    GlobalRefreshNotifier.instance.removeListener(_onGlobalRefresh);
+    _dbSubscription?.cancel();
     super.dispose();
   }
 

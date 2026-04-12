@@ -13,7 +13,6 @@ import 'number_formatting.dart';
 import 'utils/adaptive_layout.dart';
 import 'day_book_pdf_page.dart';
 import 'add_transaction_page.dart';
-import 'global_refresh_notifier.dart';
 
 enum DayBookPeriod { day, week, month, custom }
 
@@ -106,23 +105,12 @@ class _DayBookPageState extends State<DayBookPage> {
         _fetchTransactions(showLoading: false);
       }
     });
-
-    // LISTEN FOR GLOBAL REAL-TIME REFRESH
-    GlobalRefreshNotifier.instance.addListener(_onGlobalRefresh);
-  }
-
-  void _onGlobalRefresh() {
-    if (mounted) {
-      debugPrint('[DAYBOOK] Global Refresh Triggered');
-      _fetchTransactions(showLoading: false);
-    }
   }
 
   @override
   void dispose() {
     _searchController.dispose();
     _refreshSubscription?.cancel();
-    GlobalRefreshNotifier.instance.removeListener(_onGlobalRefresh);
     // Cancel all pending delete timers
     for (var timer in _deleteTimers.values) {
       timer.cancel();

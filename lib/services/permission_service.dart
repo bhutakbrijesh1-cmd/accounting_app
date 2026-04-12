@@ -25,16 +25,18 @@ class PermissionService {
   static const String ROLE_OBSERVER = 'VIEWER'; // Maps to 'viewer' in database
 
   // 1. [OBSERVER] - No rights (Read-Only). No Add/Edit/Delete/Import.
-  static bool get isReadOnly => _userRole == ROLE_OBSERVER;
+  static bool get isReadOnly => !_isAdminLoggedIn && _userRole == ROLE_OBSERVER;
 
   // 2. [RECORDER] - Can Add Only. Can Create Party. Cannot Edit/Delete.
   static bool get canAddTransaction =>
+      _isAdminLoggedIn ||
       _userRole == ROLE_MASTER ||
       _userRole == ROLE_PARTNER ||
       _userRole == ROLE_MANAGER ||
       _userRole == ROLE_RECORDER;
 
   static bool get canManageParties =>
+      _isAdminLoggedIn ||
       _userRole == ROLE_MASTER ||
       _userRole == ROLE_PARTNER ||
       _userRole == ROLE_MANAGER ||
@@ -42,29 +44,33 @@ class PermissionService {
 
   // 3. [MANAGER] - Full rights in ledger. No Admin Control.
   static bool get canEditTransaction =>
+      _isAdminLoggedIn ||
       _userRole == ROLE_MASTER ||
       _userRole == ROLE_PARTNER ||
       _userRole == ROLE_MANAGER; // Recorder cannot edit
 
   static bool get canDeleteData =>
+      _isAdminLoggedIn ||
       _userRole == ROLE_MASTER ||
       _userRole == ROLE_PARTNER ||
       _userRole == ROLE_MANAGER; // Recorder cannot delete
 
   // 4. [PARTNER] - Has Admin Control, but limited to Adding members.
   static bool get canAccessAdminControl =>
-      _userRole == ROLE_MASTER || _userRole == ROLE_PARTNER;
+      _isAdminLoggedIn || _userRole == ROLE_MASTER || _userRole == ROLE_PARTNER;
 
   static bool get canEditExistingMembers =>
+      _isAdminLoggedIn ||
       _userRole == ROLE_MASTER; // Partners can only Add, not Edit
 
   static bool get canAccessBin =>
+      _isAdminLoggedIn ||
       _userRole == ROLE_MASTER ||
       _userRole == ROLE_PARTNER ||
       _userRole == ROLE_MANAGER;
 
   // Master only for master authority logic
-  static bool get isMaster => _userRole == ROLE_MASTER;
+  static bool get isMaster => _isAdminLoggedIn || _userRole == ROLE_MASTER;
 
   // Helper to re-init if role changes (e.g. after login)
   static Future<void> refresh() async => init();

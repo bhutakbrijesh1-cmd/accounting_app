@@ -32,6 +32,7 @@ import 'services/notification_service.dart';
 import 'services/cloud_sync_service.dart';
 import 'login_page.dart';
 import 'services/call_provider.dart';
+import 'sync_report_page.dart';
 
 enum SortOption { az, za, newest, oldest }
 
@@ -106,9 +107,7 @@ class _MyAppState extends State<MyApp> {
         return Stack(
           children: [
             Positioned.fill(child: child ?? const SizedBox.shrink()),
-            const Positioned(
-              right: 8,
-              top: 40,
+            const DraggableSyncWrapper(
               child: Material(
                 type: MaterialType.transparency,
                 child: GlobalSyncIndicator(),
@@ -117,6 +116,46 @@ class _MyAppState extends State<MyApp> {
           ],
         );
       },
+    );
+  }
+}
+
+class DraggableSyncWrapper extends StatefulWidget {
+  final Widget child;
+  const DraggableSyncWrapper({super.key, required this.child});
+
+  @override
+  State<DraggableSyncWrapper> createState() => _DraggableSyncWrapperState();
+}
+
+class _DraggableSyncWrapperState extends State<DraggableSyncWrapper> {
+  Offset position = const Offset(0, 40);
+  bool _isInit = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_isInit) {
+      final size = MediaQuery.of(context).size;
+      // Start slightly pushed left so it normally sits at the top right, but not off screen
+      position = Offset(size.width - 120, 40);
+      _isInit = true;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Positioned(
+      left: position.dx,
+      top: position.dy,
+      child: GestureDetector(
+        onPanUpdate: (details) {
+          setState(() {
+            position += details.delta;
+          });
+        },
+        child: widget.child,
+      ),
     );
   }
 }
@@ -1894,7 +1933,9 @@ class _DashboardPageState extends State<DashboardPage>
             ],
           ),
         ),
-        floatingActionButton: PermissionService.isReadOnly
+        floatingActionButton: _isSelectionMode
+            ? null
+            : PermissionService.isReadOnly
             ? null
             : SpeedDial(
                 icon: Icons.add,
@@ -3025,6 +3066,204 @@ class _DashboardPageState extends State<DashboardPage>
   }
 }
 
+// ─── Main Shell (Persistent Bottom Nav like Kotak) ─────────────────────────
+class MainShell extends StatefulWidget {
+  const MainShell({super.key});
+
+  @override
+  State<MainShell> createState() => _MainShellState();
+}
+
+class _MainShellState extends State<MainShell> {
+  int _currentIndex = 0;
+
+  // One GlobalKey per tab — each tab gets its own Navigator
+  final List<GlobalKey<NavigatorState>> _navKeys = [
+    GlobalKey<NavigatorState>(),
+    GlobalKey<NavigatorState>(),
+    GlobalKey<NavigatorState>(),
+    GlobalKey<NavigatorState>(),
+  ];
+
+  final List<Widget> _pages = const [
+    DashboardPage(),
+    _FeaturesHubPage(),
+    _AdminTabPage(),
+    SyncReportPage(),
+  ];
+
+  Future<bool> _onWillPop() async {
+    final nav = _navKeys[_currentIndex].currentState;
+    if (nav != null && nav.canPop()) {
+      nav.pop();
+      return false;
+    }
+    if (_currentIndex != 0) {
+      setState(() => _currentIndex = 0);
+      return false;
+    }
+    return true;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    const activeColor = Color(0xFF1A237E);
+    const inactiveColor = Color(0xFF78909C);
+
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, result) async {
+        if (didPop) return;
+        final nav = _navKeys[_currentIndex].currentState;
+        if (nav != null && nav.canPop()) {
+          nav.pop();
+          return;
+        }
+        if (_currentIndex != 0) {
+          setState(() => _currentIndex = 0);
+          return;
+        }
+        // Let DashboardPage handle exit
+      },
+      child: Scaffold(
+        body: IndexedStack(
+          index: _currentIndex,
+          children: _pages.asMap().entries.map((entry) {
+            return Navigator(
+              key: _navKeys[entry.key],
+              onGenerateRoute: (settings) => MaterialPageRoute(
+                builder: (_) => entry.value,
+                settings: settings,
+              ),
+            );
+          }).toList(),
+        ),
+        bottomNavigationBar: Container(
+          decoration: BoxDecoration(
+            color: Colors.white,
+            border: Border(top: BorderSide(color: Colors.grey.shade200)),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.08),
+                blurRadius: 10,
+                offset: const Offset(0, -3),
+              ),
+            ],
+          ),
+          child: SafeArea(
+            top: false,
+            child: SizedBox(
+              height: 64,
+              child: Row(
+                children: [
+                  _navItem(
+                    0,
+                    Icons.home_rounded,
+                    Icons.home_outlined,
+                    'Dashboard',
+                    activeColor,
+                    inactiveColor,
+                  ),
+                  _navItem(
+                    1,
+                    Icons.apps,
+                    Icons.apps_outlined,
+                    'Features',
+                    activeColor,
+                    inactiveColor,
+                  ),
+                  if (PermissionService.canAccessAdminControl)
+                    _navItem(
+                      2,
+                      Icons.admin_panel_settings,
+                      Icons.admin_panel_settings_outlined,
+                      'Admin',
+                      activeColor,
+                      inactiveColor,
+                    ),
+                  _navItem(
+                    3,
+                    Icons.sync,
+                    Icons.sync_outlined,
+                    'Sync',
+                    Colors.teal,
+                    inactiveColor,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _navItem(
+    int index,
+    IconData activeIcon,
+    IconData icon,
+    String label,
+    Color activeColor,
+    Color inactiveColor,
+  ) {
+    final isActive = _currentIndex == index;
+    return Expanded(
+      child: InkWell(
+        onTap: () {
+          if (_currentIndex == index) {
+            // Double-tap: pop to root within this tab
+            _navKeys[index].currentState?.popUntil((route) => route.isFirst);
+          } else {
+            setState(() => _currentIndex = index);
+          }
+        },
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            AnimatedContainer(
+              duration: const Duration(milliseconds: 200),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+              decoration: BoxDecoration(
+                color: isActive
+                    ? activeColor.withOpacity(0.12)
+                    : Colors.transparent,
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: Icon(
+                isActive ? activeIcon : icon,
+                size: 22,
+                color: isActive ? activeColor : inactiveColor,
+              ),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 10,
+                fontWeight: isActive ? FontWeight.bold : FontWeight.normal,
+                color: isActive ? activeColor : inactiveColor,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// Wrapper for Admin tab (handles permission check)
+class _AdminTabPage extends StatelessWidget {
+  const _AdminTabPage();
+
+  @override
+  Widget build(BuildContext context) {
+    if (!PermissionService.canAccessAdminControl) {
+      return const Scaffold(body: Center(child: Text('Access Denied')));
+    }
+    return const AdminControlPage();
+  }
+}
+
 class GlobalSyncIndicator extends StatefulWidget {
   const GlobalSyncIndicator({super.key});
   @override
@@ -3166,6 +3405,263 @@ class _GlobalSyncIndicatorState extends State<GlobalSyncIndicator>
           },
         );
       },
+    );
+  }
+}
+
+// ─── Features Hub Page ───────────────────────────────────────────
+class _FeaturesHubPage extends StatelessWidget {
+  const _FeaturesHubPage();
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text(
+          'FEATURES',
+          style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 2),
+        ),
+        flexibleSpace: Container(
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              colors: [Color(0xFF0A192F), Color(0xFF1A237E)],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
+          ),
+        ),
+      ),
+      backgroundColor: const Color(0xFFF8F9FE),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          _buildSectionLabel('📊 Reports & Books'),
+          const SizedBox(height: 10),
+          GridView.count(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            crossAxisCount: 2,
+            mainAxisSpacing: 12,
+            crossAxisSpacing: 12,
+            childAspectRatio: 1.4,
+            children: [
+              _buildFeatureCard(
+                context,
+                icon: Icons.menu_book_rounded,
+                label: 'Day Book',
+                subtitle: 'Daily transactions log',
+                gradient: const [Color(0xFF1A237E), Color(0xFF283593)],
+                onTap: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const DayBookPage()),
+                ),
+              ),
+              _buildFeatureCard(
+                context,
+                icon: Icons.analytics_rounded,
+                label: 'Reports',
+                subtitle: 'Analytics & summaries',
+                gradient: const [Color(0xFF0D47A1), Color(0xFF1565C0)],
+                onTap: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const ReportsPage()),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 20),
+          _buildSectionLabel('⚙️ Operations'),
+          const SizedBox(height: 10),
+          GridView.count(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            crossAxisCount: 2,
+            mainAxisSpacing: 12,
+            crossAxisSpacing: 12,
+            childAspectRatio: 1.4,
+            children: [
+              if (PermissionService.canEditTransaction)
+                _buildFeatureCard(
+                  context,
+                  icon: Icons.pending_actions_rounded,
+                  label: 'Pending TX',
+                  subtitle: 'Uncleared transactions',
+                  gradient: const [Color(0xFFE65100), Color(0xFFEF6C00)],
+                  onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => const PendingTransactionsPage(),
+                    ),
+                  ),
+                ),
+              if (PermissionService.canAccessBin)
+                _buildFeatureCard(
+                  context,
+                  icon: Icons.delete_sweep_rounded,
+                  label: 'Recycle Bin',
+                  subtitle: 'Deleted items (30 days)',
+                  gradient: const [Color(0xFFB71C1C), Color(0xFFD32F2F)],
+                  onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const BinPage()),
+                  ),
+                ),
+              if (PermissionService.canManageParties)
+                _buildFeatureCard(
+                  context,
+                  icon: Icons.file_upload_outlined,
+                  label: 'Excel Import',
+                  subtitle: 'Bulk upload from Excel',
+                  gradient: const [Color(0xFF1B5E20), Color(0xFF2E7D32)],
+                  onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const ExcelImportPage()),
+                  ),
+                ),
+              _buildFeatureCard(
+                context,
+                icon: Icons.settings_rounded,
+                label: 'Settings',
+                subtitle: 'App preferences',
+                gradient: [Colors.grey.shade700, Colors.grey.shade800],
+                onTap: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const SettingsPage()),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 20),
+          _buildSectionLabel('👥 Admin & Portals'),
+          const SizedBox(height: 10),
+          GridView.count(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            crossAxisCount: 2,
+            mainAxisSpacing: 12,
+            crossAxisSpacing: 12,
+            childAspectRatio: 1.4,
+            children: [
+              if (PermissionService.canAccessAdminControl)
+                _buildFeatureCard(
+                  context,
+                  icon: Icons.admin_panel_settings_rounded,
+                  label: 'Admin Control',
+                  subtitle: 'Manage members & roles',
+                  gradient: const [Color(0xFF4A148C), Color(0xFF6A1B9A)],
+                  onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const AdminControlPage()),
+                  ),
+                ),
+              _buildFeatureCard(
+                context,
+                icon: Icons.people_alt_rounded,
+                label: 'Party Portal',
+                subtitle: 'Party login & access',
+                gradient: const [Color(0xFF00695C), Color(0xFF00897B)],
+                onTap: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const PartyPortalPage()),
+                ),
+              ),
+              if (PermissionService.canEditTransaction)
+                _buildFeatureCard(
+                  context,
+                  icon: Icons.pending_actions_rounded,
+                  label: 'Pending Requests',
+                  subtitle: 'Approval queue',
+                  gradient: const [Color(0xFFBF360C), Color(0xFFE64A19)],
+                  onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => const PendingRequestsPage(),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 80),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSectionLabel(String title) {
+    return Text(
+      title,
+      style: const TextStyle(
+        fontSize: 14,
+        fontWeight: FontWeight.bold,
+        color: Color(0xFF1A237E),
+        letterSpacing: 0.5,
+      ),
+    );
+  }
+
+  Widget _buildFeatureCard(
+    BuildContext context, {
+    required IconData icon,
+    required String label,
+    required String subtitle,
+    required List<Color> gradient,
+    required VoidCallback onTap,
+  }) {
+    return Material(
+      borderRadius: BorderRadius.circular(16),
+      elevation: 2,
+      shadowColor: gradient.first.withOpacity(0.3),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(16),
+        child: Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              colors: gradient,
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
+            borderRadius: BorderRadius.circular(16),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: Colors.white.withOpacity(0.2),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Icon(icon, color: Colors.white, size: 22),
+              ),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    label,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 14,
+                    ),
+                  ),
+                  Text(
+                    subtitle,
+                    style: TextStyle(
+                      color: Colors.white.withOpacity(0.75),
+                      fontSize: 10,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

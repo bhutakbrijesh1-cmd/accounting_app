@@ -106,15 +106,65 @@ class IntegritySyncService {
         }
       }
 
-      // Find missing in cloud (only if NOT marked as deleted in cloud)
+      // Find missing in cloud's ACTIVE list
       for (var id in localMap.keys) {
         if (!cloudMap.containsKey(id)) {
           toPush.add(id);
         }
       }
 
+      final List<String> actuallyToPush = [];
+      if (toPush.isNotEmpty) {
+        debugPrint(
+          '📤 [RECONCILE-TX] Detected ${toPush.length} transactions missing in active cloud. Checking cloud status...',
+        );
+
+        // Check if these missing IDs are actually just soft-deleted in the cloud
+        for (var i = 0; i < toPush.length; i += 100) {
+          final chunk = toPush.sublist(
+            i,
+            i + 100 > toPush.length ? toPush.length : i + 100,
+          );
+          try {
+            final cloudCheck = await _supabase
+                .from('transactions')
+                .select('id, is_deleted')
+                .inFilter('id', chunk);
+
+            final Set<String> cloudPresentIds = {};
+            for (var row in cloudCheck) {
+              final String rId = row['id'].toString();
+              cloudPresentIds.add(rId);
+
+              final bool isDel =
+                  row['is_deleted'] == true ||
+                  row['is_deleted'] == 1 ||
+                  row['is_deleted'] == 'true';
+
+              if (isDel) {
+                // Cloud says it's deleted! Apply deletion locally.
+                debugPrint(
+                  '🛡️ [RECONCILE] TX $rId is deleted in cloud. Applying locally.',
+                );
+                await _db.softDeleteTransactionByServerId(rId);
+              }
+            }
+
+            for (var id in chunk) {
+              if (!cloudPresentIds.contains(id)) {
+                actuallyToPush.add(id); // Truly missing from cloud
+              }
+            }
+          } catch (e) {
+            debugPrint('❌ [RECONCILE-TX] Cloud check error: $e');
+            // On error, let's assume they might need pushing later
+            actuallyToPush.addAll(chunk);
+          }
+        }
+      }
+
       debugPrint(
-        '📊 [RECONCILE-TX] To Pull: ${toPull.length}, To Push: ${toPush.length}',
+        '📊 [RECONCILE-TX] To Pull: ${toPull.length}, Truly To Push: ${actuallyToPush.length}',
       );
 
       // 3. Execute Targeted Sync
@@ -122,61 +172,84 @@ class IntegritySyncService {
         debugPrint(
           '📥 [RECONCILE-TX] Pulling ${toPull.length} missing/stale transactions...',
         );
-        final pulled = await _supabase
-            .from('transactions')
-            .select()
-            .inFilter('id', toPull);
+        for (int i = 0; i < toPull.length; i += 100) {
+          final chunk = toPull.sublist(
+            i,
+            i + 100 > toPull.length ? toPull.length : i + 100,
+          );
+          final pulled = await _supabase
+              .from('transactions')
+              .select()
+              .inFilter('id', chunk);
 
-        for (var txData in pulled) {
-          final tx = Map<String, dynamic>.from(txData);
-          final String txUuid = tx['id'].toString();
+          final dbInstance = await _db.database;
+          await dbInstance.transaction((txn) async {
+            for (var txData in pulled) {
+              final tx = Map<String, dynamic>.from(txData);
+              final String txUuid = tx['id'].toString();
 
-          // 🛡️ CRITICAL: Skip cloud-deleted records — do NOT pull them back!
-          final bool isCloudDeleted =
-              tx['is_deleted'] == true ||
-              tx['is_deleted'] == 1 ||
-              tx['is_deleted'] == 'true';
+              // 🛡️ CRITICAL: Skip cloud-deleted records — do NOT pull them back!
+              final bool isCloudDeleted =
+                  tx['is_deleted'] == true ||
+                  tx['is_deleted'] == 1 ||
+                  tx['is_deleted'] == 'true';
 
-          if (isCloudDeleted) {
-            debugPrint(
-              '🛡️ [RECONCILE] Skipping soft-deleted TX $txUuid from cloud pull',
-            );
-            // Just ensure it's marked deleted locally too
-            await _db.softDeleteTransactionByServerId(txUuid);
-            continue;
-          }
+              if (isCloudDeleted) {
+                debugPrint(
+                  '🛡️ [RECONCILE] Skipping soft-deleted TX $txUuid from cloud pull',
+                );
+                // Mark deleted directly via txn for speed
+                await txn.update(
+                  'transactions',
+                  {'is_deleted': 1, 'sync_status': 'SYNCED'},
+                  where: 'server_id = ? OR app_sync_id = ?',
+                  whereArgs: [txUuid, txUuid],
+                );
+                continue;
+              }
 
-          // Find local party ID from party UUID
-          final partySId = tx['party_id']?.toString();
-          if (partySId != null) {
-            final int? localPId = await _db.getLocalIdByServerId(
-              'parties',
-              partySId,
-            );
-            if (localPId != null) {
-              tx['party_id'] = localPId;
-              tx['app_sync_id'] = txUuid;
-              tx['server_id'] = txUuid;
-              tx['sync_status'] = 'SYNCED';
-              tx['is_deleted'] = 0;
-              tx['is_pending'] = (tx['is_pending'] == true) ? 1 : 0;
+              // Find local party ID from party UUID
+              final partySId = tx['party_id']?.toString();
+              if (partySId != null) {
+                // Read from txn for max isolation and speed
+                final existingParty = await txn.rawQuery(
+                  'SELECT id FROM parties WHERE server_id = ? LIMIT 1',
+                  [partySId],
+                );
+                final int? localPId = existingParty.isNotEmpty
+                    ? existingParty.first['id'] as int
+                    : null;
 
-              debugPrint(
-                '🔍 [INTEGRITY-DEBUG] TX $txUuid: is_deleted=${tx['is_deleted']}',
-              );
+                if (localPId != null) {
+                  tx['party_id'] = localPId;
+                  tx['app_sync_id'] = txUuid;
+                  tx['server_id'] = txUuid;
+                  tx['sync_status'] = 'SYNCED';
+                  tx['is_deleted'] = 0;
+                  tx['is_pending'] = (tx['is_pending'] == true) ? 1 : 0;
 
-              await _db.insertTransaction(tx, notify: false);
+                  debugPrint(
+                    '🔍 [INTEGRITY-DEBUG] TX $txUuid: is_deleted=${tx['is_deleted']}',
+                  );
+
+                  await _db.insertTransaction(tx, notify: false, txn: txn);
+                }
+              }
             }
-          }
+          });
         }
         _db.notifyTransactionsChanged();
       }
 
-      if (toPush.isNotEmpty) {
+      if (actuallyToPush.isNotEmpty) {
         debugPrint(
-          '📤 [RECONCILE-TX] Detected ${toPush.length} transactions missing in cloud. Triggering upload...',
+          '📤 [RECONCILE-TX] Detected ${actuallyToPush.length} transactions missing in cloud. Triggering upload...',
         );
-        // uploadUnsynced will handle this in the next refresh cycle
+        // Force them to be picked up by uploadUnsynced
+        await _db.bulkMarkPendingInsertByServerIds(
+          'transactions',
+          actuallyToPush,
+        );
         CloudSyncService.uploadUnsynced();
       }
     } catch (e) {

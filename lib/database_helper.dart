@@ -40,9 +40,9 @@ class DatabaseHelper {
   }
 
   Stream<List<Map<String, dynamic>>> getBinEntriesStream(String type) async* {
-    yield await getBinEntries(type);
+    yield await getBinEntries(type, limit: 1000000);
     await for (final _ in binStream) {
-      yield await getBinEntries(type);
+      yield await getBinEntries(type, limit: 1000000);
     }
   }
 
@@ -176,7 +176,7 @@ class DatabaseHelper {
     final String path = join(await getDatabasesPath(), 'accounting_app.db');
     return openDatabase(
       path,
-      version: 41,
+      version: 42,
       onCreate: _onCreate,
       onUpgrade: _onUpgrade,
       singleInstance: true,
@@ -193,6 +193,18 @@ class DatabaseHelper {
         try {
           await db.execute(
             'CREATE UNIQUE INDEX IF NOT EXISTS idx_tx_app_sync_id_unique ON transactions(app_sync_id) WHERE app_sync_id IS NOT NULL',
+          );
+        } catch (_) {}
+        // ⚡ SPEED index for Recycle Bin query (is_deleted + updated_at)
+        try {
+          await db.execute(
+            'CREATE INDEX IF NOT EXISTS idx_tx_deleted_at ON transactions(is_deleted, updated_at)',
+          );
+        } catch (_) {}
+        // ⚡ SPEED index for party join in bin query
+        try {
+          await db.execute(
+            'CREATE INDEX IF NOT EXISTS idx_tx_party_id ON transactions(party_id)',
           );
         } catch (_) {}
       },
@@ -270,6 +282,8 @@ class DatabaseHelper {
         metadata TEXT DEFAULT '{}',
         admin_id TEXT DEFAULT '',
         deleted_by_name TEXT, -- Metadata for attribution
+        voice_note_url TEXT,
+        voice_note_duration INTEGER,
         FOREIGN KEY (party_id) REFERENCES parties (id) ON DELETE CASCADE
       )
     ''');
@@ -829,6 +843,19 @@ class DatabaseHelper {
       );
       await _createAuditLogsTable(db);
     }
+    if (oldVersion < 42) {
+      debugPrint('🔧 [DB] V42 - Adding voice_note columns...');
+      try {
+        await db.execute(
+          'ALTER TABLE transactions ADD COLUMN voice_note_url TEXT',
+        );
+      } catch (_) {}
+      try {
+        await db.execute(
+          'ALTER TABLE transactions ADD COLUMN voice_note_duration INTEGER',
+        );
+      } catch (_) {}
+    }
   }
 
   Future<void> _createPartyNotesTable(Database db) async {
@@ -933,9 +960,29 @@ class DatabaseHelper {
 
   Future<void> restoreTransactionsBatch(List<int> ids) async {
     if (ids.isEmpty) return;
-    for (final id in ids) {
-      await restoreFromBin(id);
-    }
+    final db = await database;
+
+    await db.transaction((txn) async {
+      final batch = txn.batch();
+      for (final id in ids) {
+        batch.update(
+          'transactions',
+          {
+            'is_deleted': 0,
+            'sync_status': 'PENDING_UPDATE',
+            'updated_at': DateTime.now().toUtc().toIso8601String(),
+          },
+          where: 'id = ? AND is_deleted = 1',
+          whereArgs: [id],
+        );
+      }
+      await batch.commit(noResult: true);
+    });
+
+    notifyTransactionsChanged();
+    notifyPartiesChanged();
+    notifyBinChanged();
+    CloudSyncService.uploadUnsyncedFast();
   }
 
   Map<String, dynamic> _sanitizeMap(Map<String, dynamic> data) {
@@ -958,8 +1005,8 @@ class DatabaseHelper {
     // ATOMIC BATCH TRANSACTION
     await db.transaction((txn) async {
       final batch = txn.batch();
-      int baseSortOrder = DateTime.now().millisecondsSinceEpoch;
-      
+      final int baseSortOrder = DateTime.now().millisecondsSinceEpoch;
+
       for (int i = 0; i < transactions.length; i++) {
         final tx = transactions[i];
         final sanitized = _sanitizeMap(tx);
@@ -971,7 +1018,7 @@ class DatabaseHelper {
         sanitized['app_sync_id'] ??= const Uuid().v4();
         sanitized['sync_status'] = 'PENDING_INSERT';
         sanitized['is_synced'] = 0; // Explicitly mark for sync
-        
+
         // ✅ VERY IMPORTANT: Preserve Excel sequence/order
         if (sanitized['sort_order'] == null || sanitized['sort_order'] == 0) {
           sanitized['sort_order'] = baseSortOrder + i;
@@ -1027,17 +1074,38 @@ class DatabaseHelper {
 
     if (sId != null || aId != null) {
       final dbQuery = txn ?? await instance.database;
-      final tombstones = await dbQuery.query(
-        'sync_tombstones',
-        where: 'deleted_record_id = ? OR deleted_record_id = ?',
-        whereArgs: [sId ?? 'NONE', aId ?? 'NONE'],
-      );
 
-      if (tombstones.isNotEmpty) {
-        debugPrint(
-          '🛡️ [SHIELD] Blocking re-insertion of deleted record: ${sId ?? aId}',
+      final bool incomingIsAlive =
+          sanitized['is_deleted'] == 0 ||
+          sanitized['is_deleted'] == false ||
+          sanitized['is_deleted'] == null ||
+          sanitized['is_deleted'] == 'false';
+
+      if (isFromCloud && incomingIsAlive) {
+        // 🔥 CLOUD SAYS ALIVE -> DESTROY STALE LOCAL TOMBSTONES
+        await dbQuery.delete(
+          'sync_tombstones',
+          where: 'deleted_record_id = ? OR deleted_record_id = ?',
+          whereArgs: [sId ?? 'NONE', aId ?? 'NONE'],
         );
-        return 0; // Abort insertion
+        await dbQuery.delete(
+          'deleted_transactions_sync',
+          where: 'id = ? OR id = ?',
+          whereArgs: [sId ?? 'NONE', aId ?? 'NONE'],
+        );
+      } else {
+        final tombstones = await dbQuery.query(
+          'sync_tombstones',
+          where: 'deleted_record_id = ? OR deleted_record_id = ?',
+          whereArgs: [sId ?? 'NONE', aId ?? 'NONE'],
+        );
+
+        if (tombstones.isNotEmpty) {
+          debugPrint(
+            '🛡️ [SHIELD] Blocking re-insertion of deleted record: ${sId ?? aId}',
+          );
+          return 0; // Abort insertion
+        }
       }
     }
 
@@ -1061,7 +1129,13 @@ class DatabaseHelper {
         );
 
         // 🛡️ PREVENT DATA LOSS: Never overwrite local un-synced changes with older cloud data
+        // 🚨 EXCEPTION: If the cloud signal is a DELETE (is_deleted: true), we MUST accept it
+        // because deletion is a terminal state that should propagate.
+        final bool incomingIsDeleted =
+            sanitized['is_deleted'] == true || sanitized['is_deleted'] == 1;
+
         if (isFromCloud &&
+            !incomingIsDeleted &&
             (existingSyncStatus == 'PENDING_UPDATE' ||
                 existingSyncStatus == 'PENDING_DELETE' ||
                 existingSyncStatus == 'PENDING_INSERT' ||
@@ -1073,7 +1147,7 @@ class DatabaseHelper {
         }
 
         if (isFromCloud || (incomingIsAlive && existingIsDeleted)) {
-          return updateTransaction(existingId, sanitized, txn: txn);
+          return updateTransaction(existingId, sanitized, txn: txn, notify: notify);
         }
         return existingId;
       }
@@ -1111,7 +1185,7 @@ class DatabaseHelper {
         }
 
         if (isFromCloud || (incomingIsAlive && existingIsDeleted)) {
-          return updateTransaction(existingId, sanitized, txn: txn);
+          return updateTransaction(existingId, sanitized, txn: txn, notify: notify);
         }
         return existingId;
       }
@@ -1147,6 +1221,7 @@ class DatabaseHelper {
     int id,
     Map<String, dynamic> row, {
     Transaction? txn,
+    bool notify = true,
   }) async {
     final db = txn ?? await instance.database;
     final sanitized = _sanitizeMap(row);
@@ -1175,8 +1250,10 @@ class DatabaseHelper {
       CloudSyncService.uploadUnsyncedFast(); // ⚡ Fast path: skip tombstone pull
     }
 
-    notifyTransactionsChanged();
-    notifyPartiesChanged();
+    if (notify) {
+      notifyTransactionsChanged();
+      notifyPartiesChanged();
+    }
     return res;
   }
 
@@ -1196,6 +1273,7 @@ class DatabaseHelper {
         'is_deleted': 1,
         'sync_status': 'PENDING_UPDATE',
         'last_modified_by': userName,
+        'deleted_by_name': userName,
         'updated_at': DateTime.now().toUtc().toIso8601String(),
       };
 
@@ -1224,6 +1302,8 @@ class DatabaseHelper {
 
       notifyTransactionsChanged();
       notifyPartiesChanged();
+      notifyBinChanged(); // 🗑️ Mirror: deleted TX instantly appears in Recycle Bin on THIS device too
+      GlobalRefreshNotifier.instance.notifyRefresh(); // ✅ Instantly update UI
 
       // 3. Trigger immediate cloud push attempt
       CloudSyncService.uploadUnsyncedFast();
@@ -1248,6 +1328,76 @@ class DatabaseHelper {
       where: 'id = ?',
       whereArgs: [localId],
     );
+  }
+
+  Future<void> bulkMarkSyncedByLocalIds(
+    String table,
+    List<int> localIds,
+  ) async {
+    final db = await database;
+    await db.transaction((txn) async {
+      final batch = txn.batch();
+      for (var id in localIds) {
+        batch.update(
+          table,
+          {'sync_status': 'SYNCED'},
+          where: 'id = ?',
+          whereArgs: [id],
+        );
+      }
+      await batch.commit(noResult: true);
+    });
+  }
+
+  Future<void> bulkMarkPendingInsertByServerIds(
+    String table,
+    List<String> serverIds,
+  ) async {
+    final db = await database;
+    await db.transaction((txn) async {
+      final batch = txn.batch();
+      for (var sId in serverIds) {
+        batch.update(
+          table,
+          {'sync_status': 'PENDING_INSERT'},
+          where: 'server_id = ? OR app_sync_id = ?',
+          whereArgs: [sId, sId],
+        );
+      }
+      await batch.commit(noResult: true);
+    });
+  }
+
+  Future<void> bulkHardDeleteByLocalIds(
+    String table,
+    List<int> localIds,
+  ) async {
+    final db = await database;
+    await db.transaction((txn) async {
+      final batch = txn.batch();
+      for (var id in localIds) {
+        batch.delete(table, where: 'id = ?', whereArgs: [id]);
+      }
+      await batch.commit(noResult: true);
+    });
+  }
+
+  Future<void> bulkUpdateTransactionsServerIds(
+    List<Map<String, dynamic>> metaList,
+  ) async {
+    final db = await database;
+    await db.transaction((txn) async {
+      final batch = txn.batch();
+      for (var meta in metaList) {
+        batch.update(
+          'transactions',
+          {'server_id': meta['uuid'], 'sync_status': 'SYNCED'},
+          where: 'id = ?',
+          whereArgs: [meta['local_id']],
+        );
+      }
+      await batch.commit(noResult: true);
+    });
   }
 
   // --- Payment Mode Methods ---
@@ -1340,12 +1490,18 @@ class DatabaseHelper {
     return List.generate(maps.length, (i) => maps[i]['name'] as String);
   }
 
-  Future<int?> findPartyByName(String name) async {
+  Future<int?> findPartyByName(
+    String name, {
+    bool includeDeleted = false,
+  }) async {
     final db = await instance.database;
+    final whereClause = includeDeleted
+        ? 'name = ?'
+        : 'name = ? AND (is_deleted = 0 OR is_deleted IS NULL)';
     final List<Map<String, dynamic>> maps = await db.query(
       'parties',
       columns: ['id'],
-      where: 'name = ? AND (is_deleted = 0 OR is_deleted IS NULL)',
+      where: whereClause,
       whereArgs: [name.toUpperCase()],
       limit: 1,
     );
@@ -1392,8 +1548,19 @@ class DatabaseHelper {
 
   Future<int> findOrCreateParty(String name) async {
     final upperCaseName = name.toUpperCase();
-    final existingPartyId = await findPartyByName(upperCaseName);
+    final existingPartyId = await findPartyByName(
+      upperCaseName,
+      includeDeleted: true,
+    );
     if (existingPartyId != null) {
+      final db = await instance.database;
+      await db.update(
+        'parties',
+        {'is_deleted': 0},
+        where: 'id = ?',
+        whereArgs: [existingPartyId],
+      );
+      notifyPartiesChanged();
       return existingPartyId;
     } else {
       return createParty(upperCaseName);
@@ -1434,6 +1601,7 @@ class DatabaseHelper {
       'is_deleted': 1,
       'sync_status': 'PENDING_UPDATE',
       'last_modified_by': userName,
+      'deleted_by_name': userName,
       'updated_at': DateTime.now().toUtc().toIso8601String(),
     };
 
@@ -1466,6 +1634,7 @@ class DatabaseHelper {
 
     notifyPartiesChanged();
     notifyTransactionsChanged();
+    notifyBinChanged();
     CloudSyncService.uploadUnsyncedFast();
   }
 
@@ -1510,6 +1679,8 @@ class DatabaseHelper {
     int partyId, {
     DateTime? startDate,
     DateTime? endDate,
+    int? limit,
+    int? offset,
   }) async {
     final db = await instance.database;
     String whereClause;
@@ -1529,9 +1700,43 @@ class DatabaseHelper {
     }
     return db.query(
       'transactions',
+      columns: [
+        'id',
+        'party_id',
+        'date',
+        'details',
+        'ctns',
+        'amount',
+        'rate',
+        'cbm_kg',
+        'cbm_rate',
+        't_rate',
+        'invoice_no',
+        'gst',
+        'other_expenses',
+        'total_debit',
+        'credit',
+        'is_pending',
+        'highlighted_fields',
+        'highlight_color',
+        'cell_colors',
+        'cell_color',
+        'server_id',
+        'app_sync_id',
+        'sync_status',
+        'is_deleted',
+        'last_modified_by',
+        'updated_at',
+        'is_synced',
+        'sort_order',
+        'metadata',
+        'admin_id',
+      ],
       where: whereClause,
       whereArgs: whereArgs,
       orderBy: 'date ASC, sort_order ASC, server_id ASC, id ASC',
+      limit: limit,
+      offset: offset,
     );
   }
 
@@ -2025,21 +2230,42 @@ class DatabaseHelper {
   Future<int> deleteBinEntry(int id, {bool notify = true}) async {
     final db = await database;
     try {
-      final tx = await db.query('transactions', where: 'id = ?', whereArgs: [id]);
+      final tx = await db.query(
+        'transactions',
+        where: 'id = ?',
+        whereArgs: [id],
+      );
       if (tx.isNotEmpty) {
-        await db.update('transactions', {'sync_status': 'PENDING_HARD_DELETE', 'is_deleted': 2}, where: 'id = ?', whereArgs: [id]);
+        await db.update(
+          'transactions',
+          {'sync_status': 'PENDING_HARD_DELETE', 'is_deleted': 2},
+          where: 'id = ?',
+          whereArgs: [id],
+        );
         if (notify) notifyBinChanged();
         notifyTransactionsChanged();
+        GlobalRefreshNotifier.instance.notifyRefresh(); // ✅ Instantly update UI
         CloudSyncService.uploadUnsynced();
         return 1;
       }
 
       final p = await db.query('parties', where: 'id = ?', whereArgs: [id]);
       if (p.isNotEmpty) {
-        await db.update('transactions', {'sync_status': 'PENDING_HARD_DELETE', 'is_deleted': 2}, where: 'party_id = ?', whereArgs: [id]);
-        await db.update('parties', {'sync_status': 'PENDING_HARD_DELETE', 'is_deleted': 2}, where: 'id = ?', whereArgs: [id]);
+        await db.update(
+          'transactions',
+          {'sync_status': 'PENDING_HARD_DELETE', 'is_deleted': 2},
+          where: 'party_id = ?',
+          whereArgs: [id],
+        );
+        await db.update(
+          'parties',
+          {'sync_status': 'PENDING_HARD_DELETE', 'is_deleted': 2},
+          where: 'id = ?',
+          whereArgs: [id],
+        );
         if (notify) notifyBinChanged();
         notifyPartiesChanged();
+        GlobalRefreshNotifier.instance.notifyRefresh(); // ✅ Instantly update UI
         CloudSyncService.uploadUnsynced();
         return 1;
       }
@@ -2053,16 +2279,26 @@ class DatabaseHelper {
   Future<List<Map<String, dynamic>>> getBinEntriesFiltered(String type) =>
       getBinEntries(type);
 
-  Future<List<Map<String, dynamic>>> getBinEntries(String type) async {
+  Future<List<Map<String, dynamic>>> getBinEntries(
+    String type, {
+    int limit = 1000000,
+    int offset = 0,
+  }) async {
     final db = await database;
     if (type == 'deleted_transaction') {
-      final rows = await db.rawQuery('''
-        SELECT t.*, p.name as party_name 
+      final rows = await db.rawQuery(
+        '''
+        SELECT 
+          t.*,
+          p.name as party_name 
         FROM transactions t
         LEFT JOIN parties p ON t.party_id = p.id
         WHERE t.is_deleted = 1
         ORDER BY t.updated_at DESC
-      ''');
+        LIMIT ? OFFSET ?
+      ''',
+        [limit, offset],
+      );
       return rows.map((r) {
         return {
           'id': r['id'],
@@ -2080,13 +2316,15 @@ class DatabaseHelper {
         'parties',
         where: 'is_deleted = 1',
         orderBy: 'updated_at DESC',
+        limit: limit,
+        offset: offset,
       );
       return rows.map((r) {
         return {
           'id': r['id'],
           'item_type': 'deleted_party',
-          'party_name': r['name'],
-          'old_data': jsonEncode({'party': r}), // Match legacy format for UI
+          'party_name': r['name'] ?? 'Unknown',
+          'old_data': jsonEncode({'party': r}),
           'timestamp': r['updated_at'] ?? DateTime.now().toIso8601String(),
           'deleted_by_name': r['last_modified_by'] ?? 'Unknown',
           'description': 'Deleted Party',
@@ -2096,12 +2334,51 @@ class DatabaseHelper {
     return [];
   }
 
+  Future<void> bulkDeleteTransactionsSoft(List<int> ids) async {
+    final db = await database;
+    final prefs = await SharedPreferences.getInstance();
+    final userName =
+        prefs.getString('logged_in_user_name') ??
+        prefs.getString('logged_in_user') ??
+        'Unknown User';
+    final timestamp = DateTime.now().toUtc().toIso8601String();
+
+    await db.transaction((txn) async {
+      final batch = txn.batch();
+      for (var id in ids) {
+        batch.update(
+          'transactions',
+          {
+            'is_deleted': 1,
+            'sync_status': 'PENDING_UPDATE',
+            'last_modified_by': userName,
+            'deleted_by_name': userName,
+            'updated_at': timestamp,
+          },
+          where: 'id = ?',
+          whereArgs: [id],
+        );
+      }
+      await batch.commit(noResult: true);
+    });
+
+    notifyTransactionsChanged();
+    notifyPartiesChanged();
+    notifyBinChanged(); // 🗑️ Mirror: bulk-deleted TXs instantly appear in Recycle Bin
+    CloudSyncService.uploadUnsyncedFast();
+  }
+
   Future<void> bulkDeleteTransactionsPermanently(List<int> ids) async {
     final db = await database;
     await db.transaction((txn) async {
       final batch = txn.batch();
       for (var id in ids) {
-        batch.update('transactions', {'sync_status': 'PENDING_HARD_DELETE', 'is_deleted': 2}, where: 'id = ?', whereArgs: [id]);
+        batch.update(
+          'transactions',
+          {'sync_status': 'PENDING_HARD_DELETE', 'is_deleted': 2},
+          where: 'id = ?',
+          whereArgs: [id],
+        );
       }
       await batch.commit(noResult: true);
     });
@@ -2115,8 +2392,18 @@ class DatabaseHelper {
     await db.transaction((txn) async {
       final batch = txn.batch();
       for (var id in ids) {
-        batch.update('transactions', {'sync_status': 'PENDING_HARD_DELETE', 'is_deleted': 2}, where: 'party_id = ?', whereArgs: [id]);
-        batch.update('parties', {'sync_status': 'PENDING_HARD_DELETE', 'is_deleted': 2}, where: 'id = ?', whereArgs: [id]);
+        batch.update(
+          'transactions',
+          {'sync_status': 'PENDING_HARD_DELETE', 'is_deleted': 2},
+          where: 'party_id = ?',
+          whereArgs: [id],
+        );
+        batch.update(
+          'parties',
+          {'sync_status': 'PENDING_HARD_DELETE', 'is_deleted': 2},
+          where: 'id = ?',
+          whereArgs: [id],
+        );
       }
       await batch.commit(noResult: true);
     });
@@ -2154,8 +2441,6 @@ class DatabaseHelper {
 
     await db.delete(table, where: '$column = ?', whereArgs: [serverId]);
   }
-
-
 
   Future<List<String>> getStoredServerIdsForParty(int partyId) async {
     final db = await database;
@@ -2202,6 +2487,7 @@ class DatabaseHelper {
       } catch (_) {}
       notifyTransactionsChanged();
       notifyBinChanged();
+      GlobalRefreshNotifier.instance.notifyRefresh(); // ✅ Instantly update UI
       CloudSyncService.uploadUnsyncedFast();
       return id;
     }
@@ -2240,19 +2526,27 @@ class DatabaseHelper {
       notifyPartiesChanged();
       notifyTransactionsChanged();
       notifyBinChanged();
+      GlobalRefreshNotifier.instance.notifyRefresh(); // ✅ Instantly update UI
       CloudSyncService.uploadUnsyncedFast();
       return id;
     }
     return null;
   }
+
   Future<void> deleteAllFromRecycleBin() async {
     debugPrint('🧹 [DEEP_CLEAN] Starting full Recycle Bin purge...');
     final db = await database;
     try {
       await db.transaction((txn) async {
         final batch = txn.batch();
-        batch.update('transactions', {'sync_status': 'PENDING_HARD_DELETE', 'is_deleted': 2}, where: 'is_deleted = 1');
-        batch.update('parties', {'sync_status': 'PENDING_HARD_DELETE', 'is_deleted': 2}, where: 'is_deleted = 1');
+        batch.update('transactions', {
+          'sync_status': 'PENDING_HARD_DELETE',
+          'is_deleted': 2,
+        }, where: 'is_deleted = 1');
+        batch.update('parties', {
+          'sync_status': 'PENDING_HARD_DELETE',
+          'is_deleted': 2,
+        }, where: 'is_deleted = 1');
         await batch.commit(noResult: true);
       });
     } catch (e) {
@@ -2296,10 +2590,18 @@ class DatabaseHelper {
 
   Future<List<Map<String, dynamic>>> getItemsBySyncStatus(
     String table,
-    String status,
-  ) async {
+    String status, {
+    int? limit,
+    int? offset,
+  }) async {
     final db = await database;
-    return db.query(table, where: 'sync_status = ?', whereArgs: [status]);
+    return db.query(
+      table,
+      where: 'sync_status = ?',
+      whereArgs: [status],
+      limit: limit,
+      offset: offset,
+    );
   }
 
   Future<void> markSyncedByLocalId(
@@ -2447,6 +2749,13 @@ class DatabaseHelper {
     final db = await database;
     if (moveToBin) {
       // Logic to move to bin before deleting
+      final existing = await db.query(
+        'transactions',
+        columns: ['id', 'sync_status', 'is_deleted', 'updated_at'],
+        where: 'server_id = ? OR app_sync_id = ?',
+        whereArgs: [serverId, serverId],
+        limit: 1,
+      );
       final txs = await db.query(
         'transactions',
         where: 'server_id = ? OR app_sync_id = ?',
@@ -2511,6 +2820,7 @@ class DatabaseHelper {
       whereArgs: [serverId, serverId],
     );
     notifyTransactionsChanged();
+    notifyBinChanged(); // 🗑️ Mirror: realtime-deleted TX shows in Recycle Bin on receiving device
     debugPrint(
       '🗑️ [DB] Soft-deleted TX $serverId locally via realtime signal',
     );
@@ -2531,14 +2841,30 @@ class DatabaseHelper {
     await db.delete(table, where: 'id = ?', whereArgs: [id]);
   }
 
-  Future<List<Map<String, dynamic>>> getUnsyncedTransactions() async {
+  Future<List<Map<String, dynamic>>> getUnsyncedTransactions({
+    int? limit,
+    int? offset,
+  }) async {
     final db = await database;
-    return db.query('transactions', where: "sync_status != 'SYNCED'");
+    return db.query(
+      'transactions',
+      where: "sync_status != 'SYNCED'",
+      limit: limit,
+      offset: offset,
+    );
   }
 
-  Future<List<Map<String, dynamic>>> getUnsyncedParties() async {
+  Future<List<Map<String, dynamic>>> getUnsyncedParties({
+    int? limit,
+    int? offset,
+  }) async {
     final db = await database;
-    return db.query('parties', where: "sync_status != 'SYNCED'");
+    return db.query(
+      'parties',
+      where: "sync_status != 'SYNCED'",
+      limit: limit,
+      offset: offset,
+    );
   }
 
   Future<bool> insertDeletedSyncIfAbsent(
